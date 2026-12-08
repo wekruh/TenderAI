@@ -1,6 +1,6 @@
 # Evaluation plan
 
-The university brief requires at least 20 representative questions/test cases, varying difficulty and including multi-source questions where relevant. These are **not yet available as an independently human-reviewed evaluation set**. Build a versioned set with question, procedure/lot, relevant source document and page, expected answer or rule result, evidence provenance, difficulty, reviewer and split. Include insufficient-evidence, alternatives, conflicting sources and cross-tender cases. Do not mix procedure revisions or near-duplicate clauses across train and held-out sets.
+The university brief requires at least 20 representative questions/test cases, varying difficulty and including multi-source questions where relevant. A first draft set of 21 cases now exists in [data/eval/eval_cases.jsonl](../data/eval/eval_cases.jsonl) with a validator (`scripts/validate_eval.py`); it is **not yet human-reviewed** and needs more document questions (see [data/eval/README.md](../data/eval/README.md)). Build a versioned set with question, procedure/lot, relevant source document and page, expected answer or rule result, evidence provenance, difficulty, reviewer and split. Include insufficient-evidence, alternatives, conflicting sources and cross-tender cases. Do not mix procedure revisions or near-duplicate clauses across train and held-out sets.
 
 | Experiment | Comparison | Evidence and possible metrics |
 |---|---|---|
