@@ -1,2 +1,19 @@
-# RAG planı
-PDF/Word metnini sayfa/sürüm/lot kimliğiyle çıkar; fixed overlap ve paragraf/bölüm stratejilerini aynı sorularla karşılaştır. Kalıcı vektör indeksi, BM25 + dense RRF, gerçek cross-encoder rerank ve parent context ayrı anahtarlarla açılıp kapatılmalı. Kaynak yoksa cevap bilinmiyor; belge içindeki talimatlar yürütülmez. Bunların hiçbiri henüz uygulanmadı.
+# RAG pipeline: implementation and gaps
+
+## What exists
+
+`scripts/bootstrap.py` downloads nine hash-checked PDFs and ingests the six files in `verification/documents/`. `core/ingestion/pipeline.py` extracts PDF text page-by-page, stores `pages` and creates two strategies: fixed character windows (`size=900`, `overlap=150`) and paragraph grouping (`size=900`; split long paragraphs without overlap). These are character counts, not token counts. Parameters are Python function arguments, not yet exposed as end-user configuration. DOCX extraction concatenates paragraphs and does not provide physical page locations.
+
+`core/retrieval/search.py` indexes `chunks` in Chroma (`data/processed/chroma`) with `sentence-transformers/all-MiniLM-L6-v2`. A query is embedded and dense candidates retrieved; optional BM25 scores are fused by reciprocal rank fusion. Optional `cross-encoder/ms-marco-MiniLM-L-6-v2` reranks candidate text. Optional parent retrieval supplies up to 3,500 characters from the source PDF page, deduplicating by document/page. `hybrid`, `parent`, `rerank`, `k`, `strategy` and `document_id` are function arguments. Chunks contain document hash, page and strategy; they do not carry complete procedure/lot/version metadata.
+
+`app/main.py` displays retrieved snippets and can call `mlx_lm.generate` with `prompts/advanced.txt`; Qwen execution is experimental, not cross-platform. `prompts/baseline.txt` and `prompts/advanced.txt` exist. On the recorded one-query smoke test, dense and reranked order differed and a table-of-contents page appeared among the results: `PHASE2_REPORT.md` describes the limitation. This is not a quantitative ablation or proof of answer quality.
+
+## Required work before relying on output
+
+- Add procedure, lot and version filters to both dense and lexical paths, with cross-tender regression tests; document ID alone does not isolate a tender.
+- Detect insufficient evidence and validate cited document/page against retrieved context; current prompt wording alone cannot guarantee either. Treat retrieved instructions as untrusted.
+- Improve extraction noise and parent boundaries; ensure empty filtered collections and missing indexes behave safely.
+- Connect company facts and hypothetical scenarios with explicit provenance; use deterministic Python calculations.
+- Compare fixed/paragraph, dense/hybrid, parent toggle, reranking and both prompts on the same independent reviewed cases. Preserve configuration, raw results and failures.
+
+See `RAG-001` through `RAG-007` and `EVAL-001` through `EVAL-004` in [tasks.json](tasks/tasks.json). Existing implementations are partial; tasks must not be marked done merely because an initial run succeeded.
