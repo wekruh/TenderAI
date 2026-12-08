@@ -1,4 +1,4 @@
-import sys,pathlib,json,csv,io,subprocess,os
+import sys,pathlib,json,csv,io,subprocess,os,shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import streamlit as st
 from database.store import initialize,seed,record_review
@@ -56,6 +56,8 @@ else:
    prompt=(ROOT/'prompts/advanced.txt').read_text()+'\nQuestion: '+q+'\nEvidence:\n'+'\n'.join(f"[document {h['document_id']} page {h['page']}] {h['context'][:1500]}" for h in hits[:3])
    env=dict(os.environ);env['HF_HOME']=str(ROOT/'verification_phase2/model/cache')
    try:
-    out=subprocess.run([str(ROOT/'verification_phase2/model/venv/bin/mlx_lm.generate'),'--model','mlx-community/Qwen2.5-1.5B-Instruct-4bit','--max-tokens','200','--prompt',prompt],capture_output=True,text=True,timeout=120,env=env,check=True)
+    generator=shutil.which('mlx_lm.generate')
+    if not generator:raise OSError('MLX bulunamadı. Apple Silicon üzerinde aktif ortamda pip install mlx-lm çalıştırın; Windows CUDA jenerasyonu henüz desteklenmiyor.')
+    out=subprocess.run([generator,'--model','mlx-community/Qwen2.5-1.5B-Instruct-4bit','--max-tokens','200','--prompt',prompt],capture_output=True,text=True,timeout=120,env=env,check=True)
     st.code(out.stdout);st.warning('Kaynak referanslarını doğrulayın; model çıktısı otomatik olarak doğrulanmış değildir.')
    except (subprocess.SubprocessError,OSError) as exc:st.error(str(exc))
