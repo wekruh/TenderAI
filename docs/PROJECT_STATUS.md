@@ -6,3 +6,6 @@ Tamamlanan: 12 ay × 25 TED ilanı, ham kayıtlar; inceleme kuyruğu; SQLite DDL
 
 ## Team bootstrap
 A clean source copy was prepared using the existing Mac Python environment and cached models: nine official PDFs downloaded and hash-checked; 300 notices, 416 pages, 3,137 indexed chunks, 1,440 unreviewed candidates and five partial requirements loaded. Retrieval returned results and Streamlit opened. Candidate counts may vary with PDF extraction library versions. A fresh dependency installation and Windows setup have not been independently tested. Review records and company data remain local; there is no shared annotation database. Human review and full assignment validation are still pending.
+
+## Collaboration verification
+A separate GitHub clone with a new Python 3.12 environment was used to verify setup on macOS. Review exchange uses explicit CSV/JSONL export/import, checks source identity and reports conflicts without overwriting; it is not live sync or authenticated review. Windows setup and simultaneous edits on a shared database remain unverified. External collaborators must accept individual invitations to access the private repository.
