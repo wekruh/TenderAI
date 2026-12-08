@@ -1,2 +1,14 @@
-# Deney planı
-En az 20 bağımsız, prosedür bazlı ayrılmış ve kaynak sayfalı soru oluştur. Fixed/section, dense/hybrid, rerank öncesi/sonrası, parent etkisi, iki prompt, base/adaptör ve uçtan uca performansı aynı holdout üzerinde karşılaştır. Recall@k/MRR, alan F1, JSON geçerliliği, citation doğruluğu ve gecikmeyi veri/model/yapılandırma ve hata örnekleriyle kaydet. Henüz test seti veya ölçüm yok.
+# Evaluation plan
+
+The university brief requires at least 20 representative questions/test cases, varying difficulty and including multi-source questions where relevant. These are **not yet available as an independently human-reviewed evaluation set**. Build a versioned set with question, procedure/lot, relevant source document and page, expected answer or rule result, evidence provenance, difficulty, reviewer and split. Include insufficient-evidence, alternatives, conflicting sources and cross-tender cases. Do not mix procedure revisions or near-duplicate clauses across train and held-out sets.
+
+| Experiment | Comparison | Evidence and possible metrics |
+|---|---|---|
+| Chunking | fixed vs paragraph/section | Same held-out questions, chunk parameters, Recall@k or MRR and context examples. |
+| Retrieval/reranking | pre- vs post-cross-encoder | Candidate lists, scores, Recall@k/MRR and both successes and regressions. |
+| Advanced RAG | dense vs hybrid; parent off vs on | Identical corpus/queries and toggles; evaluate at least one technique against a baseline, ideally both. |
+| Prompt | baseline vs advanced | Identical inputs/settings; JSON validity, correctness, grounding and representative outputs. |
+| Fine-tuning | base vs adapted generative model | Same untouched procedure-held-out set; field accuracy/F1 and JSON validity, plus training setup and loss. |
+| End-to-end | integrated user journey | Correctness, source/page citation accuracy, groundedness, usefulness, latency and explicit unknown cases. |
+
+Select suitable metrics rather than claiming all metrics are mandatory. For each experiment retain dataset/version and split, model revision, configuration, commands, raw outputs, quantitative results when feasible, successful and unsuccessful examples, limitations and reviewer. A single smoke query or green unit tests are not a completed evaluation. Tasks `EVAL-001`–`EVAL-004`, `VAL-PHASE-07` and `VAL-FINAL` track implementation and independent validation.
