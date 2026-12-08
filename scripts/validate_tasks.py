@@ -1,6 +1,8 @@
 import json,pathlib,sys
 root=pathlib.Path(__file__).resolve().parents[1]; doc=json.loads((root/'docs/tasks/tasks.json').read_text());tasks=doc['tasks'];by={t['id']:t for t in tasks};errors=[]
 if len(by)!=len(tasks):errors.append('duplicate IDs')
+urls=[t.get('github_issue') for t in tasks if t.get('github_issue')]
+if len(urls)!=len(set(urls)):errors.append('duplicate GitHub issue mappings')
 required=['id','title','phase','area','status','priority','effort','objective','current_implementation','relevant_files','required_context','dependencies','implementation_requirements','out_of_scope','acceptance_criteria','required_tests','expected_deliverables','assignment_requirements','human_review_required','known_limitations','validation_evidence_required']
 for t in tasks:
  for k in required:
