@@ -1,7 +1,7 @@
 import sys,pathlib,json,csv,io,subprocess,os,shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import streamlit as st
-from database.store import initialize,seed,record_review
+from database.store import initialize,seed,record_review,import_reviews
 from core.decision_engine.validated import assess_requirement
 st.set_page_config(page_title='TenderAI',layout='wide');st.title('TenderAI — araştırma prototipi')
 c=initialize();seed(c)
@@ -26,6 +26,15 @@ if page=='İnceleme':
   st.caption('Skip: listeden başka bir kayıt seçin. Edit: JSON alanını değiştirip durum kaydedin.')
  export=[dict(x) for x in c.execute('select * from review_candidates')];st.download_button('JSONL indir','\n'.join(json.dumps(x,ensure_ascii=False) for x in export),file_name='review.jsonl')
  buf=io.StringIO();w=csv.DictWriter(buf,fieldnames=export[0].keys());w.writeheader();w.writerows(export);st.download_button('CSV indir',buf.getvalue(),file_name='review.csv')
+ st.divider();st.subheader('Ekip incelemelerini içe aktar')
+ st.caption('Yalnız güvendiğiniz ekip üyesinin JSONL veya CSV dışa aktarımını kullanın; dosyadaki inceleyen adı doğrulanamaz. Farklı veya bulunamayan kayıtlar değiştirilmez.')
+ upload=st.file_uploader('İnceleme dosyası',type=['jsonl','csv'])
+ if upload and st.button('İncelemeleri içe aktar'):
+  try:
+   text=upload.getvalue().decode('utf-8-sig')
+   records=list(csv.DictReader(io.StringIO(text))) if upload.name.lower().endswith('.csv') else [json.loads(line) for line in text.splitlines() if line.strip()]
+   st.success('İçe aktarma: '+str(import_reviews(c,records)))
+  except (ValueError,TypeError,UnicodeError,csv.Error) as e:st.error(str(e))
 elif page=='İlanlar':
  form=st.selectbox('İlan türü',['all','competition','result']);rows=c.execute('select id,published,form_type,procedure_id from notices '+('where form_type=?' if form!='all' else '')+' limit 100',() if form=='all' else (form,)).fetchall();st.dataframe([dict(r) for r in rows]);st.caption('İlanlar ve şartname kayıtları otomatik eşleştirilmiş değildir.')
 elif page=='Şirket ve senaryo':
