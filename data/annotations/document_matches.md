@@ -1,0 +1,4 @@
+# Yeni eşleşme adayları / doğrulama
+
+- EC-OP/2024/OP/0024: [AB kamu alımı kaydı](https://op.europa.eu/en/web/public-procurement/procurement-details/-/procurement/6cf3f598-764c-4615-9b35-5f61e76b1d01) ile [şartname](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/6cf3f598-764c-4615-9b35-5f61e76b1d01-CN/EC-OP2024OP0024%20-%20Tender%20specifications_update_23092024_trch_V1.pdf) aynı prosedür referansı ve UUID'yi taşıyor. PDF `verification_phase2/documents/EC_OP_2024_OP_0024.pdf`; ilan–şartname prosedür düzeyinde eşleşme doğrulandı. Lot/sürüm ve ilan numarası ayrıca doğrulanmalı.
+- EFSA/2025/OP/0001: [TED 481824-2025](https://ted.europa.eu/en/notice/481824-2025/html) ve indirilen şartnamede prosedür referansı var; [ilanın ikincil sunumu](https://ojeu.com/ojdblnk/view-notice.php?id=4762212) aynı belge portalını gösteriyor. Resmî ilan, lot ve belge sürümü bağımsız teyit edilene kadar aday.

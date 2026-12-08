@@ -1,0 +1,2 @@
+# Veri modeli
+`database/schema.sql` prosedür → ilan, lot ve sürümlü belge → kaynaklı gereksinim ile şirket ve senaryo tablolarını tanımlar. Foreign key ve lot bileşik anahtarı kullanılır. Ham API yanıtı korunur; procedure/lot eşleşmesi bilinmiyorsa uydurulmaz. JSON Schema `database/requirement.schema.json` minimum kayıt sözleşmesidir; mantık ağacı, sürüm geçmişi ve birim sözlüğü için genişletme gereklidir.

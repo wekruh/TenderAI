@@ -1,0 +1,7 @@
+# PyTorch CUDA kurulumu ayrıca rehberde; sürümler örnek, Windows üzerinde test edilmedi.
+transformers>=4.51,<5
+peft>=0.15,<1
+trl>=0.17,<0.18
+bitsandbytes>=0.45,<1
+datasets>=3,<5
+accelerate>=1,<2

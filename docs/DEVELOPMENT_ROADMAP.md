@@ -1,0 +1,2 @@
+# Yol haritası
+8–11 Aralık: kaynak eşleştirme, etiket denetimi ve şema; 12–16: belge ingestion, iki chunk, SQLite ve vektör indeksi; 17–20: hybrid, rerank, parent ve prompt deneyi; 21–23: eğitim verisi, gerçek eğitim ve holdout; 24–26: arayüz, deneyler, rapor ve prova; 27: teslim. Ekip kapasitesi bilinmiyor; 10 eşleşme ve insan etiketleme kritik yol, tarihler garanti değildir. 29–30 Aralık canlı sunum.

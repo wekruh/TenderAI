@@ -1,0 +1,1868 @@
+{
+  "status_source": "local snapshot; GitHub Issues/Project when synchronized",
+  "tasks": [
+    {
+      "id": "RES-001",
+      "title": "Audit existing feasibility evidence",
+      "phase": 0,
+      "area": "res",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Audit existing feasibility evidence.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "verification/FINAL_VERDICT.md",
+        "verification_phase2/FINAL_REPORT.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "Document real API, model and LoRA evidence and unresolved risks."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Document real API, model and LoRA evidence and unresolved risks."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-VALUE-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "INFRA-001",
+      "title": "Establish private GitHub collaboration",
+      "phase": 1,
+      "area": "infra",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Establish private GitHub collaboration.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "docs/GITHUB_SETUP_REPORT.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "Private repository, issue mappings and board access are verified."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Private repository, issue mappings and board access are verified."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-SUBMISSION-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "INFRA-002",
+      "title": "Make a clean cross-platform installation reproducible",
+      "phase": 1,
+      "area": "infra",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Make a clean cross-platform installation reproducible.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "requirements.txt",
+        "README.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "Mac and Windows setup paths specify dependencies and a clean install is tested on each available platform."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Mac and Windows setup paths specify dependencies and a clean install is tested on each available platform."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-SUBMISSION-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DATA-001",
+      "title": "Verify tender document and lot mappings",
+      "phase": 2,
+      "area": "data",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Verify tender document and lot mappings.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "data/annotations/document_matches.md",
+        "verification/DATASET_REPORT.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "Each accepted document has verifiable source, procedure, lot and version or explicit unknown."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Each accepted document has verifiable source, procedure, lot and version or explicit unknown."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-DATA-001"
+      ],
+      "human_review_required": true,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DATA-002",
+      "title": "Review source-backed requirement annotations",
+      "phase": 2,
+      "area": "data",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "medium",
+      "objective": "Review source-backed requirement annotations.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "data/annotations/document_matches.md",
+        "app/main.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-001"
+      ],
+      "implementation_requirements": [
+        "Human reviewers approve distinct source-backed records and preserve alternatives and uncertainty."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Human reviewers approve distinct source-backed records and preserve alternatives and uncertainty."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-DATA-001"
+      ],
+      "human_review_required": true,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DATA-003",
+      "title": "Prevent leakage in dataset splits",
+      "phase": 2,
+      "area": "data",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Prevent leakage in dataset splits.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "scripts/export_training.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-002"
+      ],
+      "implementation_requirements": [
+        "Procedure and duplicate text leakage checks pass for exported train, validation and test splits."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Procedure and duplicate text leakage checks pass for exported train, validation and test splits."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-FT-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DATA-004",
+      "title": "Import and reconcile live TED data safely",
+      "phase": 2,
+      "area": "data",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Import and reconcile live TED data safely.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "scripts/collect_ted.py",
+        "database/store.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "API imports preserve raw responses and distinguish competition, result, corrections and procedure IDs."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "API imports preserve raw responses and distinguish competition, result, corrections and procedure IDs."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-API-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DATA-005",
+      "title": "Verify document ingestion and metadata",
+      "phase": 2,
+      "area": "data",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Verify document ingestion and metadata.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/ingestion/pipeline.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-001"
+      ],
+      "implementation_requirements": [
+        "PDF and DOCX ingestion retains supported source and page or explicit unknown metadata; quality is measured."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "PDF and DOCX ingestion retains supported source and page or explicit unknown metadata; quality is measured."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-DATA-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "CORE-001",
+      "title": "Complete safe evidence and scope evaluation",
+      "phase": 3,
+      "area": "core",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Complete safe evidence and scope evaluation.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/decision_engine/validated.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-002"
+      ],
+      "implementation_requirements": [
+        "Tests cover nested logic, units, validity, evidence, target and lot unknown cases without false eligibility."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Tests cover nested logic, units, validity, evidence, target and lot unknown cases without false eligibility."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-DB-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "CORE-002",
+      "title": "Implement unique TenderGrowth comparisons",
+      "phase": 3,
+      "area": "core",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Implement unique TenderGrowth comparisons.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/decision_engine/validated.py",
+        "app/main.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "CORE-001"
+      ],
+      "implementation_requirements": [
+        "Single and combined scenarios count unique examined opportunities with unmet and unknown criteria."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Single and combined scenarios count unique examined opportunities with unmet and unknown criteria."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-VALUE-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "CORE-003",
+      "title": "Complete structured database workflows",
+      "phase": 3,
+      "area": "core",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Complete structured database workflows.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "database/store.py",
+        "database/schema.sql"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "Profiles, certificates, references, scenarios and source links persist and retrieve in integration tests."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Profiles, certificates, references, scenarios and source links persist and retrieve in integration tests."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-DB-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-001",
+      "title": "Evaluate and repair both chunking strategies",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Evaluate and repair both chunking strategies.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/ingestion/pipeline.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-005"
+      ],
+      "implementation_requirements": [
+        "Two configurable chunk strategies retain provenance and are compared on a held-out set."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Two configurable chunk strategies retain provenance and are compared on a held-out set."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-CHUNK-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-002",
+      "title": "Validate vector embeddings and indexing",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Validate vector embeddings and indexing.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/retrieval/search.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-005"
+      ],
+      "implementation_requirements": [
+        "A real embedding model indexes documents persistently and retrieves queries with reproducible evidence."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "A real embedding model indexes documents persistently and retrieves queries with reproducible evidence."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-EMBED-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-003",
+      "title": "Validate hybrid and parent retrieval",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Validate hybrid and parent retrieval.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/retrieval/search.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RAG-002"
+      ],
+      "implementation_requirements": [
+        "BM25 dense fusion and parent retrieval can be toggled independently and compared against baseline."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "BM25 dense fusion and parent retrieval can be toggled independently and compared against baseline."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-RAG-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-004",
+      "title": "Prevent cross-tender retrieval leakage",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "medium",
+      "objective": "Prevent cross-tender retrieval leakage.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/retrieval/search.py",
+        "database/schema.sql"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-001",
+        "RAG-002"
+      ],
+      "implementation_requirements": [
+        "Procedure, lot and version metadata filters exclude unrelated documents in regression tests."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Procedure, lot and version metadata filters exclude unrelated documents in regression tests."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-RAG-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-005",
+      "title": "Validate cross-encoder reranking",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Validate cross-encoder reranking.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/retrieval/search.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RAG-002"
+      ],
+      "implementation_requirements": [
+        "Real cross-encoder scores and before/after rankings are persisted and compared."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Real cross-encoder scores and before/after rankings are persisted and compared."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-RERANK-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-006",
+      "title": "Ground answers and validate citations",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Ground answers and validate citations.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "core/retrieval/search.py",
+        "prompts/advanced.txt",
+        "app/main.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RAG-004"
+      ],
+      "implementation_requirements": [
+        "Untrusted text cannot alter instructions; invalid citations and insufficient evidence are detected."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Untrusted text cannot alter instructions; invalid citations and insufficient evidence are detected."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-GEN-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "RAG-007",
+      "title": "Compare two prompt configurations",
+      "phase": 4,
+      "area": "rag",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Compare two prompt configurations.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "prompts/baseline.txt",
+        "prompts/advanced.txt"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RAG-006"
+      ],
+      "implementation_requirements": [
+        "Both prompts are tested on identical held-out cases with outputs and differences recorded."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Both prompts are tested on identical held-out cases with outputs and differences recorded."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-PROMPT-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "FT-001",
+      "title": "Validate Windows QLoRA environment and script",
+      "phase": 5,
+      "area": "ft",
+      "status": "ready",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Validate Windows QLoRA environment and script.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "verification_phase2/code/windows_train.py",
+        "verification_phase2/WINDOWS_GPU_TRAINING_GUIDE.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [],
+      "implementation_requirements": [
+        "A real supported GPU run records environment, VRAM and script compatibility or documented blocker."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "A real supported GPU run records environment, VRAM and script compatibility or documented blocker."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-FT-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "FT-002",
+      "title": "Train and retain a generative adapter",
+      "phase": 5,
+      "area": "ft",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "medium",
+      "objective": "Train and retain a generative adapter.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "verification_phase2/code/windows_train.py",
+        "scripts/export_training.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-003",
+        "FT-001"
+      ],
+      "implementation_requirements": [
+        "Actual training stores configuration, loss, validation results and reproducible adapter artifacts."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Actual training stores configuration, loss, validation results and reproducible adapter artifacts."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-FT-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "FT-003",
+      "title": "Evaluate and integrate trained adapter",
+      "phase": 5,
+      "area": "ft",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Evaluate and integrate trained adapter.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "app/main.py",
+        "scripts/rag_smoke.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "FT-002"
+      ],
+      "implementation_requirements": [
+        "Base and trained models use identical independent held-out examples and adapter runs in the application."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Base and trained models use identical independent held-out examples and adapter runs in the application."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-FT-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "UI-001",
+      "title": "Complete company and tender workflows",
+      "phase": 6,
+      "area": "ui",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Complete company and tender workflows.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "app/main.py",
+        "database/store.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "CORE-003",
+        "DATA-004"
+      ],
+      "implementation_requirements": [
+        "Create/edit a profile, select a real notice and inspect its linked source and requirements in a user test."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Create/edit a profile, select a real notice and inspect its linked source and requirements in a user test."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-UI-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "UI-002",
+      "title": "Integrate scenario and grounded assistant workflow",
+      "phase": 6,
+      "area": "ui",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Integrate scenario and grounded assistant workflow.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "app/main.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "CORE-002",
+        "RAG-006",
+        "UI-001"
+      ],
+      "implementation_requirements": [
+        "User compares scenarios and asks a grounded question with sources and uncertainty in one integrated flow."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "User compares scenarios and asks a grounded question with sources and uncertainty in one integrated flow."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-UI-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "EVAL-001",
+      "title": "Create independent evaluation ground truth",
+      "phase": 7,
+      "area": "eval",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "medium",
+      "objective": "Create independent evaluation ground truth.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "docs/EVALUATION_PLAN.md",
+        "data/annotations/document_matches.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-002"
+      ],
+      "implementation_requirements": [
+        "At least 20 reviewed diverse cases include source and multi-source cases where applicable."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "At least 20 reviewed diverse cases include source and multi-source cases where applicable."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-EVAL-001"
+      ],
+      "human_review_required": true,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "EVAL-002",
+      "title": "Run retrieval and chunking ablations",
+      "phase": 7,
+      "area": "eval",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Run retrieval and chunking ablations.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "docs/EVALUATION_PLAN.md",
+        "scripts/rag_smoke.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "EVAL-001",
+        "RAG-001",
+        "RAG-003",
+        "RAG-005"
+      ],
+      "implementation_requirements": [
+        "Chunking, dense/hybrid, parent and rerank comparisons record configurations, raw output and metrics."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Chunking, dense/hybrid, parent and rerank comparisons record configurations, raw output and metrics."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-EVAL-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "EVAL-003",
+      "title": "Run prompt and model comparisons",
+      "phase": 7,
+      "area": "eval",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Run prompt and model comparisons.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "docs/EVALUATION_PLAN.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "EVAL-001",
+        "RAG-007",
+        "FT-003"
+      ],
+      "implementation_requirements": [
+        "Both prompts and both model variants are compared on fixed holdout with errors and metrics."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Both prompts and both model variants are compared on fixed holdout with errors and metrics."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-EVAL-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "EVAL-004",
+      "title": "Evaluate end-to-end application",
+      "phase": 7,
+      "area": "eval",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Evaluate end-to-end application.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "docs/EVALUATION_PLAN.md",
+        "app/main.py"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "EVAL-001",
+        "UI-002"
+      ],
+      "implementation_requirements": [
+        "Report correctness, grounding, citations, usefulness and successful and failed examples."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Report correctness, grounding, citations, usefulness and successful and failed examples."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-EVAL-001"
+      ],
+      "human_review_required": false,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "DOC-001",
+      "title": "Prepare reproducible final deliverables",
+      "phase": 8,
+      "area": "doc",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "medium",
+      "objective": "Prepare reproducible final deliverables.",
+      "current_implementation": "See relevant files and docs/PROJECT_STATUS.md; verify actual state.",
+      "relevant_files": [
+        "README.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "required_context": [
+        "AGENTS.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "EVAL-002",
+        "EVAL-003",
+        "EVAL-004"
+      ],
+      "implementation_requirements": [
+        "Code, setup, 5\u20138 page report, results, training artifacts and live demo instructions are complete."
+      ],
+      "out_of_scope": [
+        "Unrelated product features or unverified claims"
+      ],
+      "acceptance_criteria": [
+        "Code, setup, 5\u20138 page report, results, training artifacts and live demo instructions are complete."
+      ],
+      "required_tests": [
+        "Relevant unit and integration tests; record real-data tests when applicable"
+      ],
+      "expected_deliverables": [
+        "Implementation, tests, documentation and validation evidence"
+      ],
+      "assignment_requirements": [
+        "REQ-SUBMISSION-001"
+      ],
+      "human_review_required": true,
+      "known_limitations": [
+        "No completion is implied by existing prototype"
+      ],
+      "validation_evidence_required": [
+        "Commands, actual results, revision and required reviewer approval"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-00",
+      "title": "Independently validate phase 00",
+      "phase": 0,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RES-001"
+      ],
+      "implementation_requirements": [
+        "Verify real TED API, actual documents and text, PoC, model inference, LoRA smoke test, competitor analysis, qualified originality and open risks."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify real TED API, actual documents and text, PoC, model inference, LoRA smoke test, competitor analysis, qualified originality and open risks.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify real TED API, actual documents and text, PoC, model inference, LoRA smoke test, competitor analysis, qualified originality and open risks."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-01",
+      "title": "Independently validate phase 01",
+      "phase": 1,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "INFRA-001",
+        "INFRA-002"
+      ],
+      "implementation_requirements": [
+        "Verify repository, GitHub access, secret exclusions, clean install, platform setup, schema, CI and dependency graph."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify repository, GitHub access, secret exclusions, clean install, platform setup, schema, CI and dependency graph.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify repository, GitHub access, secret exclusions, clean install, platform setup, schema, CI and dependency graph."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-02",
+      "title": "Independently validate phase 02",
+      "phase": 2,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DATA-001",
+        "DATA-002",
+        "DATA-003",
+        "DATA-004",
+        "DATA-005"
+      ],
+      "implementation_requirements": [
+        "Verify source provenance, meaningful documents, API integration, lot/version metadata, human labels, duplicates and leakage-free splits."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify source provenance, meaningful documents, API integration, lot/version metadata, human labels, duplicates and leakage-free splits.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify source provenance, meaningful documents, API integration, lot/version metadata, human labels, duplicates and leakage-free splits."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-03",
+      "title": "Independently validate phase 03",
+      "phase": 3,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "CORE-001",
+        "CORE-002",
+        "CORE-003"
+      ],
+      "implementation_requirements": [
+        "Verify structured DB, evidence, AND/OR, units, validity, lot scope, unknown, scenario uniqueness and real-source regression cases."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify structured DB, evidence, AND/OR, units, validity, lot scope, unknown, scenario uniqueness and real-source regression cases.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify structured DB, evidence, AND/OR, units, validity, lot scope, unknown, scenario uniqueness and real-source regression cases."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-04",
+      "title": "Independently validate phase 04",
+      "phase": 4,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "RAG-001",
+        "RAG-002",
+        "RAG-003",
+        "RAG-004",
+        "RAG-005",
+        "RAG-006",
+        "RAG-007"
+      ],
+      "implementation_requirements": [
+        "Run real document/model RAG; verify two chunk strategies, embeddings, vector store, BM25, hybrid, parent, reranking, scope filters, citations and insufficient evidence."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Run real document/model RAG; verify two chunk strategies, embeddings, vector store, BM25, hybrid, parent, reranking, scope filters, citations and insufficient evidence.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Run real document/model RAG; verify two chunk strategies, embeddings, vector store, BM25, hybrid, parent, reranking, scope filters, citations and insufficient evidence."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-05",
+      "title": "Independently validate phase 05",
+      "phase": 5,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "FT-001",
+        "FT-002",
+        "FT-003"
+      ],
+      "implementation_requirements": [
+        "Verify actual generative fine-tuning, dataset provenance and splits, hyperparameters, loss, artifact, identical held-out comparison and application integration."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify actual generative fine-tuning, dataset provenance and splits, hyperparameters, loss, artifact, identical held-out comparison and application integration.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify actual generative fine-tuning, dataset provenance and splits, hyperparameters, loss, artifact, identical held-out comparison and application integration."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-06",
+      "title": "Independently validate phase 06",
+      "phase": 6,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "UI-001",
+        "UI-002"
+      ],
+      "implementation_requirements": [
+        "Exercise complete human workflow from company creation through real tender, requirements, scenario and grounded answer; HTTP startup alone is insufficient."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Exercise complete human workflow from company creation through real tender, requirements, scenario and grounded answer; HTTP startup alone is insufficient.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Exercise complete human workflow from company creation through real tender, requirements, scenario and grounded answer; HTTP startup alone is insufficient."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-07",
+      "title": "Independently validate phase 07",
+      "phase": 7,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "EVAL-001",
+        "EVAL-002",
+        "EVAL-003",
+        "EVAL-004"
+      ],
+      "implementation_requirements": [
+        "Verify at least 20 reviewed diverse cases, all mandatory ablations, appropriate metrics, raw results and representative failures."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify at least 20 reviewed diverse cases, all mandatory ablations, appropriate metrics, raw results and representative failures.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify at least 20 reviewed diverse cases, all mandatory ablations, appropriate metrics, raw results and representative failures."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-PHASE-08",
+      "title": "Independently validate phase 08",
+      "phase": 8,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "high",
+      "effort": "medium",
+      "objective": "Independently verify phase acceptance with real evidence.",
+      "current_implementation": "No phase validation has been approved.",
+      "relevant_files": [
+        "docs/VALIDATION_FRAMEWORK.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "required_context": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md"
+      ],
+      "dependencies": [
+        "DOC-001"
+      ],
+      "implementation_requirements": [
+        "Verify clean installation, privacy, final code, 5\u20138 page report, reproducible evaluation, fine-tuning artifacts, live demo and submission package."
+      ],
+      "out_of_scope": [
+        "Do not mark incomplete criteria passed"
+      ],
+      "acceptance_criteria": [
+        "Verify clean installation, privacy, final code, 5\u20138 page report, reproducible evaluation, fine-tuning artifacts, live demo and submission package.",
+        "Every required prerequisite and human review is complete and a validation report records actual results."
+      ],
+      "required_tests": [
+        "Verify clean installation, privacy, final code, 5\u20138 page report, reproducible evaluation, fine-tuning artifacts, live demo and submission package."
+      ],
+      "expected_deliverables": [
+        "Independent validation report with pass/fail/blocked and corrective tasks"
+      ],
+      "assignment_requirements": [],
+      "human_review_required": true,
+      "known_limitations": [
+        "Closed implementation issues alone do not validate a phase"
+      ],
+      "validation_evidence_required": [
+        "Actual commands, results, revision, review and report"
+      ],
+      "github_issue": null
+    },
+    {
+      "id": "VAL-FINAL",
+      "title": "Final assignment compliance and submission readiness",
+      "phase": 8,
+      "area": "validation",
+      "status": "blocked",
+      "priority": "critical",
+      "effort": "large",
+      "objective": "Audit every mandatory PDF requirement and delivery artifact.",
+      "current_implementation": "Not validated.",
+      "relevant_files": [
+        "docs/ASSIGNMENT_REQUIREMENTS.md",
+        "docs/VALIDATION_FRAMEWORK.md"
+      ],
+      "required_context": [
+        "docs/PROJECT_STATUS.md"
+      ],
+      "dependencies": [
+        "VAL-PHASE-00",
+        "VAL-PHASE-01",
+        "VAL-PHASE-02",
+        "VAL-PHASE-03",
+        "VAL-PHASE-04",
+        "VAL-PHASE-05",
+        "VAL-PHASE-06",
+        "VAL-PHASE-07",
+        "VAL-PHASE-08"
+      ],
+      "implementation_requirements": [
+        "Verify every mandatory requirement, experiments, integrated live demo and submission artifacts."
+      ],
+      "out_of_scope": [
+        "Do not infer completion from issue states"
+      ],
+      "acceptance_criteria": [
+        "All mandatory requirements have independent evidence and human submission approval."
+      ],
+      "required_tests": [
+        "Clean install, real data/model integration and live demo"
+      ],
+      "expected_deliverables": [
+        "Final compliance report and human decision"
+      ],
+      "assignment_requirements": [
+        "REQ-VALUE-001",
+        "REQ-DATA-001",
+        "REQ-DB-001",
+        "REQ-API-001",
+        "REQ-GEN-001",
+        "REQ-EMBED-001",
+        "REQ-CHUNK-001",
+        "REQ-RERANK-001",
+        "REQ-RAG-001",
+        "REQ-PROMPT-001",
+        "REQ-FT-001",
+        "REQ-EVAL-001",
+        "REQ-UI-001",
+        "REQ-SUBMISSION-001"
+      ],
+      "human_review_required": true,
+      "known_limitations": [
+        "Submission readiness is not established"
+      ],
+      "validation_evidence_required": [
+        "Per-requirement evidence, test output and human approval"
+      ],
+      "github_issue": null
+    }
+  ]
+}

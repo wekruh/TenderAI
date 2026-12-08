@@ -1,0 +1,131 @@
+[
+  {
+    "id": "euspa_t5",
+    "tender": "EUSPA/OP/04/25",
+    "type": "organization_security",
+    "mandatory": "mandatory",
+    "page": 40,
+    "document": "../../verification/documents/EUSPA_OP_04_25.pdf",
+    "original_text": "The Tenderer must have ISO 27001 certification or equivalent or be ISO 27001 compliant",
+    "alternatives": [
+      "iso27001",
+      "iso_equivalent",
+      "iso_compliant"
+    ],
+    "scope": "company",
+    "url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/euspaop0425-ict-support-services",
+    "expression": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "field": "iso27001_certificate",
+          "value": true
+        },
+        {
+          "op": "eq",
+          "field": "iso27001_equivalent_accepted",
+          "value": true
+        },
+        {
+          "op": "eq",
+          "field": "iso27001_compliant_accepted",
+          "value": true
+        }
+      ]
+    },
+    "origin": "real_document_manual",
+    "review_status": "partial_manual_review",
+    "exhaustive": false
+  },
+  {
+    "id": "hpc_f1",
+    "tender": "EUROHPC/2026/OP/0004",
+    "type": "financial_turnover",
+    "mandatory": "mandatory",
+    "page": 17,
+    "document": "../../verification/documents/EuroHPC_admin.pdf",
+    "original_text": "Average yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000.",
+    "alternatives": [
+      "two_year_average_above_650000",
+      "latest_year_above_650000"
+    ],
+    "url": "https://www.eurohpc-ju.europa.eu/eurohpc-peer-review-platform-0_en",
+    "expression": {
+      "op": "or",
+      "args": [
+        {
+          "op": "gt",
+          "field": "turnover_two_year_average_eur",
+          "value": 650000
+        },
+        {
+          "op": "gt",
+          "field": "turnover_last_year_eur",
+          "value": 650000
+        }
+      ]
+    },
+    "origin": "real_document_manual",
+    "review_status": "partial_manual_review",
+    "scope": "company",
+    "exhaustive": false
+  },
+  {
+    "id": "hpc_t1",
+    "tender": "EUROHPC/2026/OP/0004",
+    "type": "past_project_reference",
+    "mandatory": "mandatory",
+    "page": 18,
+    "document": "../../verification/documents/EuroHPC_admin.pdf",
+    "original_text": "At least 1 similar (in scope and complexity) project operational in the last three years preceding the tender submission deadline.",
+    "context": "peer-reviewed evaluation platform for supercomputing resource allocation in Europe; project list evidence",
+    "url": "https://www.eurohpc-ju.europa.eu/eurohpc-peer-review-platform-0_en",
+    "expression": {
+      "op": "ge",
+      "field": "hpc_peer_review_similar_projects",
+      "value": 1
+    },
+    "origin": "real_document_manual",
+    "review_status": "partial_manual_review",
+    "scope": "company",
+    "exhaustive": false
+  },
+  {
+    "id": "eurofound_b2",
+    "tender": "210901/8077",
+    "historical": false,
+    "type": "expert_staff",
+    "mandatory": "mandatory",
+    "page": 31,
+    "document": "../../verification/documents/Eurofound_210901_8077.pdf",
+    "original_text": "At least 3 years of professional experience in developing data pipelines;",
+    "context": "data engineer plus cloud, Python, SQL, version control and C1 English; deadline 14 Jan 2027",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/097a8d00-7c33-4e21-805e-cb84af372688-CN",
+    "expression": {
+      "op": "ge",
+      "field": "data_engineer_pipeline_years",
+      "value": 3
+    },
+    "origin": "real_document_manual",
+    "review_status": "partial_manual_review",
+    "scope": "staff",
+    "exhaustive": false
+  },
+  {
+    "id": "euspa_t6",
+    "tender": "EUSPA/OP/04/25",
+    "type": "software_project_reference",
+    "mandatory": "mandatory",
+    "page": 41,
+    "document": "../../verification/documents/EUSPA_OP_04_25.pdf",
+    "original_text": "The Tenderer must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years.",
+    "context": "additional technology, architecture and reference letters apply; selected extract, not modelled",
+    "url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/euspaop0425-ict-support-services",
+    "expression": null,
+    "origin": "real_document_manual",
+    "review_status": "partial_manual_review",
+    "scope": "company",
+    "exhaustive": false
+  }
+]

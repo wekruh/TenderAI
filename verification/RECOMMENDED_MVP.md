@@ -1,0 +1,7 @@
+# Önerilen MVP ve karar kapıları
+
+8 Aralık'tan 27 Aralık'a 19 takvim günü var; ekip ve kullanılabilir saatler bilinmiyor. Tek dil İngilizce, seçilmiş 5+ bağımsız doğrulanmış ihale, sayfa ve lot kanıtı, az sayıda yapılandırılmış kriter, kullanıcı düzeltmeli şirket profilleri ve kısmi koşul analizine odaklanın. Ürün/kurum sertifikasını ayırın. Yatırımı senaryo olarak uygulayıp 'seçili engeller kalktı / diğerleri bilinmiyor' gösterin. Tekrarlanan lotlar ve bilinmeyenler sayılmalı. İhaleyi kazanma, hukuki uygunluk veya yatırım getirisi iddia etmeyin.
+
+9–10 Aralık: 5 doğru eşleşme ve madde/alternatif insan etiketi; ödev PDF’inde doğrulanmış gereksinimleri uygulama planıyla eşleştir. 11 Aralık: RTX VRAM kontrolü, küçük model gerçek eğitim adımları, adapter saklama ve inference testi. Bu kapı geçilmezse geliştirme/konu seçimini yeniden değerlendirin. 12–17: SQLite + iki chunking + vektör indeks + hibrit/parent ve reranker; veri sızıntısız retrieval ölçümü. 18–21: en az 20 soru, etiketlenmiş eğitim/test ayrımı, fine-tuning ve aynı holdout karşılaştırması. 22–25: basit arayüz ve senaryo, belirsizlik ve kaynak; bütünleşik deneyler. 26–27: rapor, kurulum, demo provası ve teslim. Bu takvim iş gücü ve ölçülen eğitim süresi yokluğunda tahmindir.
+
+Kapsam dışı: tüm AB dillerinde otomasyon, TenderCash, teklif üretimi ve sürekli tarama. API başarısı ve geniş sayfa hacmi, etiket kalitesi ile ödevde istenen eğitim ve ölçümün yerine geçmez.

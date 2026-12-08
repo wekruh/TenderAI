@@ -1,0 +1,2 @@
+# Veri stratejisi
+2024–2026 dört ay/yıl örneklemesi 300 ilan; tek ayda son 25 ilanın yanlılığı sürer. Competition/result ve düzeltmeleri ayır; prosedür ve lot kimlikleri doğrulanmadan birleştirme yapma. 1.434 aday `data/annotations/review_queue.csv`: insan onayı değildir. Beş kısmi gerçek kayıt `verification_phase2/REQUIREMENTS_DATASET.json`. Önce kaynak/lot/sürüm ve anlam bütünlüğü doğrula; 100 kayıt hedefi kaliteyi geçersiz kılamaz.

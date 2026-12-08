@@ -1,0 +1,13 @@
+{
+  "status": "partial_manual_web_observation_not_api_response",
+  "notices": [
+    {
+      "publication_number": "839629-2025",
+      "country": "Ireland",
+      "estimated_value_eur": 7000000,
+      "duration_years": 7,
+      "source_url": "https://ted.europa.eu/udl?uri=TED%3ANOTICE%3A839629-2025%3APDF%3AEN%3AHTML",
+      "procurement_documents_url": "https://www.etenders.gov.ie/epps/cft/listContractDocuments.do?resourceId=7085709"
+    }
+  ]
+}

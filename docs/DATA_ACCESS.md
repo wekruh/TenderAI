@@ -1,0 +1,7 @@
+# Local data and reproducibility
+
+Sensitive company profiles, SQLite/Chroma stores, raw responses, model weights, caches and source PDF/Word files are excluded from Git. Existing copies have not been deleted. Source PDFs are subject to redistribution review; acquire them from official URLs and verify hashes in [document inventory](SOURCE_DOCUMENTS.json). Source links and matching evidence also appear in `verification/DATASET_REPORT.md` and `data/annotations/document_matches.md`.
+
+Current scripts expect source PDFs at `verification/documents/`, TED notices at `data/processed/notices.json`, and review candidates at `data/annotations/review_queue.csv`. Recreate TED data with `python scripts/collect_ted.py`, then combine its 12 responses into notices.json; candidate CSV derives from `verification_phase2/data/requirement_candidates_unreviewed.json` which is locally retained but excluded from Git. A complete automatic clean-clone bootstrap is not yet available: INFRA-002 and DATA-005 track that gap. Do not invent missing metadata or copy review decisions into Git without authorization.
+
+`verification_phase2/model/adapters` and logs are locally retained, excluded from Git. Preserve through a separately access-controlled handoff after licensing/privacy review; record model, source, hyperparameters and SHA-256. MLX adapters are not automatically compatible with CUDA. `verification_phase2/code/windows_train.py` and its guide remain source files; Windows execution has not been verified. See model cards and official sources before downloads.

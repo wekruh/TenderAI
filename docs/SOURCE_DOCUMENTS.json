@@ -1,0 +1,47 @@
+[
+  {
+    "path": "verification/documents/EUSPA_OP_04_25.pdf",
+    "sha256": "12e49df2b1c4b6ab3517dee1710af6dd4fe201d44865ddf702b8d07f4cc2a831",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification/documents/Eurofound_210901_8077.pdf",
+    "sha256": "c56d399dc64e5f09a2b449eef232e56010ed07a6b72ad57f9aa7009965d95713",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification/documents/EuroHPC_tech.pdf",
+    "sha256": "522a82f6adc499d03ec00c1d97845a30c3cc9f4d84bf077f5dceb4f4191eb6cc",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification/documents/EuroHPC_admin.pdf",
+    "sha256": "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification/documents/EACEA_2024_OP_0003.pdf",
+    "sha256": "a727e0d9078916959ee69b1d388cb9e30d6c060ec3c968a9c0db1d8b898e283c",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification/documents/ITO_RPA.pdf",
+    "sha256": "e693be227d6633302e271bd83187a75eb08d35914faa4dd3d1b1f71957c5f4fc",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification_phase2/documents/BUDG_2026_OP_0013.pdf",
+    "sha256": "690039640077647e995dc33252b5eb39a7eec21df3707688ec2bba0f28e26782",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification_phase2/documents/EC_OP_2024_OP_0024.pdf",
+    "sha256": "8b96d22e8293f16156e356dc331c0785c57237e1e23c183c74781c05e8d490d5",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  },
+  {
+    "path": "verification_phase2/documents/EFSA_2025_OP_0001.pdf",
+    "sha256": "b416ea747d71470f4e5ee5a416b4d37e3cdb7cf0d9a7d3f9ed85d4417793ec80",
+    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+  }
+]

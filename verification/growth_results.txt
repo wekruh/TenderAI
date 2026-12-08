@@ -1,0 +1,18 @@
+Alfa mevcut ek: 0 
+Alfa iso27001 ek: 1 EUSPA/OP/04/25
+Alfa iso9001 ek: 0 
+Alfa uzman ek: 0 
+Alfa teknik ek: 0 
+Alfa birlesik ek: 1 EUSPA/OP/04/25
+Beta mevcut ek: 0 
+Beta iso27001 ek: 1 EUSPA/OP/04/25
+Beta iso9001 ek: 0 
+Beta uzman ek: 0 
+Beta teknik ek: 0 
+Beta birlesik ek: 1 EUSPA/OP/04/25
+Gamma mevcut ek: 0 
+Gamma iso27001 ek: 0 
+Gamma iso9001 ek: 0 
+Gamma uzman ek: 0 
+Gamma teknik ek: 0 
+Gamma birlesik ek: 0 

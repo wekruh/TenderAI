@@ -1,0 +1,30 @@
+[
+  {
+    "tender_id": "839629-2025",
+    "requirement_type": "technical",
+    "requirement_name": "Solution alignment with ISO 27001",
+    "mandatory": true,
+    "minimum_value": null,
+    "unit": null,
+    "equivalent_evidence_accepted": null,
+    "source_document": "TED 839629-2025 notice; not detailed specification",
+    "page_number": 1,
+    "original_text": "The solution must align with ISO 27001 standards",
+    "confidence": "high for wording; not evidence of company certificate requirement",
+    "source_url": "https://ted.europa.eu/udl?uri=TED%3ANOTICE%3A839629-2025%3APDF%3AEN%3AHTML"
+  },
+  {
+    "tender_id": "unknown_ITO_RPA",
+    "requirement_type": "technical",
+    "requirement_name": "AI integration commitment",
+    "mandatory": true,
+    "minimum_value": null,
+    "unit": null,
+    "equivalent_evidence_accepted": null,
+    "source_document": "İTO RPA technical specification",
+    "page_number": 7,
+    "original_text": "Kurulacak olan RPA yazılımının yapay zeka entegrasyonuna sahip olduğunu taahhüt etmek",
+    "confidence": "high for text; legal scope requires review",
+    "source_url": "https://www.ito.org.tr/documents/Duyurular/2025_dokumanlar/stanbul-tcaret-odasi-yapay-zeka-destekl-robotk-surec-otomasyonu-rpa-hzmet-alimi-teknk-sartnames.pdf"
+  }
+]

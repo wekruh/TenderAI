@@ -1,0 +1,8 @@
+﻿Ürün,Kaynak,Hedef kullanıcı,Beyan edilen özellikler,Firma eşleştirme,Tek ihale açık analizi,Tarihsel çoklu yatırım simülasyonu,Fiyat,Kanıt sınırı
+GetBidRadar,https://www.getbidradar.com/,Teklif ekipleri,"Belge çıkarımı, firma eşleştirme, ISO eksikliği",Evet,Evet,Bilinmiyor,Bilinmiyor,"Web beyanı, test edilmedi"
+İhaleZeka,https://www.ihalezeka.com/,Türkiye ve yurtdışı teklif verenler,"İlan ve firma karşılaştırma, eksik/bilinmiyor, ortak önerisi",Evet,Evet,Bilinmiyor,Ücretsiz deneme ve ücretli planlar,"Web beyanı, test edilmedi"
+TenderWolf,https://www.tenderwolf.com/en/solutions/tender-evaluation/,Avrupa teklif ekipleri,"Yeterlilik, teslim kapasitesi, tarihsel rakip",Evet,Evet,Bilinmiyor,Kredili ücretsiz plan ve diğer planlar,"Web beyanı, test edilmedi"
+İhaleOn,https://app.ihaleon.com/yapay-zeka,Türkiye ihale tedarikçileri,"Firma eşleşmesi, sonuç geçmişi ve iş ortaklığı",Evet,Evet,Bilinmiyor,Ücretsiz deneme; güncel fiyatı kontrol et,"Web beyanı, test edilmedi"
+Tendermeister,https://tendermeister.com/tr/ihale-teklif-hazirlama-yazilimi/,Türkiye teklif ekipleri,"Şartname özeti, firma uyumu, teklif hazırlığı",Evet,Evet,Bilinmiyor,Ücretsiz deneme; diğer fiyatlar kontrol edilmeli,"Web beyanı, test edilmedi"
+İhale Kaptanı,https://ihalekaptani.com/,Türkiye teklif ekipleri,PDF/DOCX şartname ve risk analizi,Bilinmiyor,Bilinmiyor,Bilinmiyor,"Tek seferlik analiz, fiyatı kontrol et","Web beyanı, test edilmedi"
+BidPilot,https://github.com/GiorgosPanagopoulos/bidpilot,Geliştirici ve teklif sahipleri,"TED, semantik eşleşme, uygunluk motoru, kapasite açığı",Evet,Evet,Bilinmiyor,Depo lisansını ve servis masraflarını kontrol et,"README beyanı, kod çalıştırılmadı"

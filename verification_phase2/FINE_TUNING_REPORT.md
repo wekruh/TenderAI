@@ -1,0 +1,15 @@
+# Küçük model ve eğitim doğrulaması
+
+## Ortam ve gerçek denemeler
+
+MacBook Air M2, 16 GB birleşik bellek, macOS 15.7.7. Ayrı Python 3.12 ortamına MLX 0.32.5 ve mlx-lm 0.32.2 kuruldu. `mlx-community/Qwen2.5-1.5B-Instruct-4bit` indirildi ve gerçek EuroHPC cirosu pasajında inference yapıldı (`model/inference.log`): 85 prompt ve 64 çıktı tokeni, 1,067 GB raporlanan MLX tepe bellek. Model 650.000 tutarını ve iki zaman çerçevesini üretti, ancak alternatif OR mantığını açık göstermedi ve “above” sınırını `min` alanına indirgedi; bu haliyle güvenilir otomatik etiket değil.
+
+Gerçek LoRA smoke test: dört katman, rank 8, batch 1, 512 dizi sınırı, Adam lr 1e-5, 10 adım, 2 eğitim örneği ve 2 doğrulama örneği. `model/train.log`, `model/adapters/adapters.safetensors` ve ayar dosyası saklandı. İlk doğrulama loss 3,302; 5. adım 2,931; 10. adım 2,253. Eğitim loss'u örnekler arasında oynadı, 10. adım 2,894. Bu küçücük veri ve farklı örneklerden oluşan adım değerleri öğrenme genellemesi kanıtlamaz. Belleği ölçmek için ayrı 3 adımlık aynı ayarlı koşu `/usr/bin/time -l` ile tekrarlandı: maksimum RSS 1.164.836.864 bayt, süreç tepe footprint 1.781.977.472 bayt, 15,21 saniye (`model/memory_train.log`). Bunlar 10 adımlık koşunun ölçümleri değildir; diğer uygulamalar ve sistem toplamı dahil değildir.
+
+Eurofound'dan ayrı tutulmuş tek personel metninde aynı prompt ile temel ve adapter inference `model/holdout_base.log`, `model/holdout_adapter.log` dosyalarında. Her ikisi deneyim ve 3 yıl ifadesini metinsel olarak yakaladı; hedef şemadaki sayısal alan/operatörü üretmedi, iki çıktı da kod blokları içinde JSON döndürdü. Tek örnek ve değişken üretim istatistiksel iyileşme kanıtı değildir; uçtan uca kıyas, hassasiyet/geri çağırma, citation doğruluğu ve kabul kalitesi ölçülmedi.
+
+## Eğitim verisi ve sınırları
+
+`training/train.jsonl` 2 gerçek EUSPA örneği, `valid.jsonl` 2 gerçek EuroHPC örneği, `test.jsonl` 1 gerçek Eurofound örneği. `metadata` kaynak, sayfa, prosedür ve `real_document_manual` işaretini taşır. Sentetik örnek eklenmedi; şirket profilleri eğitim verisi değildir. Prosedür kümeleri kesişmiyor, ama kaynaklar yalnızca üç prosedür ve 5 pasaj; etiketler kısmen elle gözden geçirildi, bir madde expression=null, tüm alternatifler ve kapsam doğrulanmadı. 1434 otomatik aday ayrı dosyada ve eğitimden hariç. Set model kalitesi geliştirmek veya ödevin deneysel değerlendirmesi için kesinlikle yetersiz; alıntıları, sayfa sınırlarını, lot ve düzeltmeleri uzmanla gözden geçirip çok daha fazla bağımsız prosedür etiketleyin.
+
+Çalıştırma komutu `HF_HOME="$PWD/verification_phase2/model/cache" verification_phase2/model/venv/bin/mlx_lm.lora --model mlx-community/Qwen2.5-1.5B-Instruct-4bit --train --data verification_phase2/training --batch-size 1 --num-layers 4 --iters 10 --steps-per-report 1 --steps-per-eval 5 --val-batches 2 --max-seq-length 512 --adapter-path verification_phase2/model/adapters`. [MLX LoRA kılavuzu](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md). Windows RTX 4060'a erişim yok, eğitim yapılmadı; ayrı rehbere bakın.

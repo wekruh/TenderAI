@@ -1,0 +1,13 @@
+{
+  "query": "classification-cpv IN (72000000, 72200000, 72210000, 48000000)",
+  "fields": [
+    "publication-number",
+    "publication-date",
+    "notice-title",
+    "classification-cpv"
+  ],
+  "page": 1,
+  "limit": 100,
+  "scope": "ALL",
+  "paginationMode": "PAGE_NUMBER"
+}

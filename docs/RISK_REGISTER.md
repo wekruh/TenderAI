@@ -1,0 +1,2 @@
+# Riskler
+Yüksek: 10 bağımsız eşleşme ve kaynaklı etiket yok → resmi ilan/lot ve insan incelemesi. Yüksek: fine-tuning verisi yetersiz → prosedür bazlı ayrım ve denetim. Yüksek: geçersiz uygunluk iddiası → unknown ve kaynaklı kısmi sonuç. Orta: TED örneklem yanlılığı → ay ve ülke bazlı örnekle. Orta: 27 Aralık zaman riski → kritik yol ve kapsam sınırı. Orta: gizlilik/prompt injection → minimum veri ve güvenilmeyen belge sınırı.

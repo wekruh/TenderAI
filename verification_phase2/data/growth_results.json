@@ -1,0 +1,367 @@
+{
+  "synthetic_profiles": {
+    "Alpha": {
+      "iso27001_certificate": false,
+      "iso27001_equivalent_accepted": false,
+      "iso27001_compliant_accepted": false,
+      "turnover_last_year_eur": 400000,
+      "turnover_two_year_average_eur": 400000,
+      "hpc_peer_review_similar_projects": 0
+    },
+    "Beta": {
+      "iso27001_certificate": false,
+      "iso27001_equivalent_accepted": false,
+      "iso27001_compliant_accepted": false,
+      "turnover_last_year_eur": 800000,
+      "turnover_two_year_average_eur": 800000,
+      "hpc_peer_review_similar_projects": 1
+    },
+    "Gamma": {
+      "iso27001_certificate": true,
+      "iso27001_equivalent_accepted": false,
+      "iso27001_compliant_accepted": false,
+      "turnover_last_year_eur": 800000,
+      "turnover_two_year_average_eur": 800000,
+      "hpc_peer_review_similar_projects": 0
+    }
+  },
+  "scenarios": {
+    "baseline": {},
+    "iso27001": {
+      "iso27001_certificate": true
+    },
+    "iso9001": {
+      "iso9001_certificate": true
+    },
+    "staff": {
+      "data_engineer_pipeline_years": 3
+    },
+    "technical": {
+      "technical_capacity": true
+    },
+    "combined": {
+      "iso27001_certificate": true,
+      "iso9001_certificate": true,
+      "data_engineer_pipeline_years": 3,
+      "technical_capacity": true
+    }
+  },
+  "results": [
+    {
+      "profile": "Alpha",
+      "scenario": "baseline",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [],
+      "unmet": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Alpha",
+      "scenario": "iso27001",
+      "resolved_requirements": [
+        "euspa_t5"
+      ],
+      "tenders_with_resolved_selected_barriers": [
+        "EUSPA/OP/04/25"
+      ],
+      "count": 1,
+      "met": [
+        "euspa_t5"
+      ],
+      "unmet": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Alpha",
+      "scenario": "iso9001",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [],
+      "unmet": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Alpha",
+      "scenario": "staff",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [],
+      "unmet": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Alpha",
+      "scenario": "technical",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [],
+      "unmet": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Alpha",
+      "scenario": "combined",
+      "resolved_requirements": [
+        "euspa_t5"
+      ],
+      "tenders_with_resolved_selected_barriers": [
+        "EUSPA/OP/04/25"
+      ],
+      "count": 1,
+      "met": [
+        "euspa_t5"
+      ],
+      "unmet": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "baseline",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [
+        "euspa_t5"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "iso27001",
+      "resolved_requirements": [
+        "euspa_t5"
+      ],
+      "tenders_with_resolved_selected_barriers": [
+        "EUSPA/OP/04/25"
+      ],
+      "count": 1,
+      "met": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "iso9001",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [
+        "euspa_t5"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "staff",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [
+        "euspa_t5"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "technical",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [
+        "euspa_t5"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Beta",
+      "scenario": "combined",
+      "resolved_requirements": [
+        "euspa_t5"
+      ],
+      "tenders_with_resolved_selected_barriers": [
+        "EUSPA/OP/04/25"
+      ],
+      "count": 1,
+      "met": [
+        "euspa_t5",
+        "hpc_f1",
+        "hpc_t1"
+      ],
+      "unmet": [],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "baseline",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "iso27001",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "iso9001",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "staff",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "technical",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "combined",
+      "resolved_requirements": [],
+      "tenders_with_resolved_selected_barriers": [],
+      "count": 0,
+      "met": [
+        "euspa_t5",
+        "hpc_f1"
+      ],
+      "unmet": [
+        "hpc_t1"
+      ],
+      "unknown": [
+        "euspa_t6"
+      ]
+    }
+  ]
+}

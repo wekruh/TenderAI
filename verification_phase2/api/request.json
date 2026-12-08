@@ -1,0 +1,17 @@
+{
+  "query": "(classification-cpv IN (72000000, 72200000, 72210000, 48000000)) AND publication-date >= 20240101 AND publication-date <= 20261208 SORT BY publication-date DESC",
+  "fields": [
+    "publication-number",
+    "publication-date",
+    "notice-title",
+    "classification-cpv",
+    "notice-type",
+    "form-type",
+    "buyer-name",
+    "procedure-identifier"
+  ],
+  "page": 1,
+  "limit": 250,
+  "scope": "ALL",
+  "paginationMode": "PAGE_NUMBER"
+}

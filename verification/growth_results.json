@@ -1,0 +1,234 @@
+{
+  "profiles_synthetic": {
+    "Alfa": {
+      "iso27001": false,
+      "iso_equivalent": false,
+      "iso_compliant": false,
+      "peer_reference": false,
+      "turnover_eur": 400000
+    },
+    "Beta": {
+      "iso27001": false,
+      "iso_equivalent": false,
+      "iso_compliant": false,
+      "peer_reference": true,
+      "turnover_eur": 900000
+    },
+    "Gamma": {
+      "iso27001": true,
+      "iso_equivalent": false,
+      "iso_compliant": false,
+      "peer_reference": false,
+      "turnover_eur": 800000
+    }
+  },
+  "scenarios_synthetic": {
+    "mevcut": {},
+    "iso27001": {
+      "iso27001": true
+    },
+    "iso9001": {
+      "iso9001": true
+    },
+    "uzman": {
+      "expert": true
+    },
+    "teknik": {
+      "technical": true
+    },
+    "birlesik": {
+      "iso27001": true,
+      "iso9001": true,
+      "expert": true,
+      "technical": true
+    }
+  },
+  "selected_tenders": [
+    "EUSPA/OP/04/25",
+    "EUROHPC/2026/OP/0004"
+  ],
+  "results": [
+    {
+      "profile": "Alfa",
+      "scenario": "mevcut",
+      "selected_criteria_passed": [],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Alfa",
+      "scenario": "iso27001",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_count": 1,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Alfa",
+      "scenario": "iso9001",
+      "selected_criteria_passed": [],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Alfa",
+      "scenario": "uzman",
+      "selected_criteria_passed": [],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Alfa",
+      "scenario": "teknik",
+      "selected_criteria_passed": [],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Alfa",
+      "scenario": "birlesik",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_count": 1,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "mevcut",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "iso27001",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004",
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_count": 1,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "iso9001",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "uzman",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "teknik",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Beta",
+      "scenario": "birlesik",
+      "selected_criteria_passed": [
+        "EUROHPC/2026/OP/0004",
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_count": 1,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "mevcut",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "iso27001",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "iso9001",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "uzman",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "teknik",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    },
+    {
+      "profile": "Gamma",
+      "scenario": "birlesik",
+      "selected_criteria_passed": [
+        "EUSPA/OP/04/25"
+      ],
+      "extra_tenders": [],
+      "extra_count": 0,
+      "status": "TAM KAPSAM BİLİNMİYOR"
+    }
+  ]
+}

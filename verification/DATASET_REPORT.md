@@ -1,0 +1,15 @@
+# Belge ve çıkarım doğrulaması
+
+PDF sayfaları ve metin çıkarımı `documents/text_inventory.json` içinde tekrarlanabilir biçimde ölçüldü; 200 karakter eşiği kullanılabilir metin için kaba göstergedir, sayfaların anlamlı içeriğini tek başına garanti etmez. PDF sayfa numaraları 1 tabanlıdır. Aşağıdaki kaynaklar resmî kurumlardan indirilmiştir; aynı ihalenin iki dosyası iki ihale sayılmaz.
+
+| İhale / resmî kaynak | Dosya | Sayfa / 200+ karakterli | Eşleştirme ve sınırlama |
+|---|---|---|---|
+| [EUSPA/OP/04/25 ICT](https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/euspaop0425-ict-support-services) | EUSPA_OP_04_25.pdf | 68 / 68 | Kurum sayfası ve şartname aynı referansı taşıyor; farklı bölümlerdeki T5/T6 ve düzeltmeler/lotlar dikkatle ayrılmalı. |
+| [EUROHPC/2026/OP/0004](https://www.eurohpc-ju.europa.eu/eurohpc-peer-review-platform-0_en) | EuroHPC_admin.pdf; EuroHPC_tech.pdf | 50 / 48; 101 / 94 | Kurum sayfası iki dosyayı aynı çağrı altında listeliyor; idari belge kapak referansı eşleşiyor. |
+| [Eurofound 210901/8077](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/097a8d00-7c33-4e21-805e-cb84af372688-CN) | Eurofound_210901_8077.pdf | 34 / 34 | Belge referansı ve başlık kayıtlı; 14 Ocak 2027 son tarihli olduğundan geçmiş senaryodan çıkarıldı. |
+| [EACEA/2024/OP/0003 IT services](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/1e6736e5-a083-42b7-9e2c-86377d7ec088-CN/Annex%20I%20-Tender%20Specifications%20-%20Part%202%20Technical_V1.pdf) | EACEA_2024_OP_0003.pdf | 155 / 154 | Belge üzerindeki çağrı referansı var; ilanla bağımsız eşleşme henüz doğrulanmadı. |
+| [İTO RPA](https://www.ito.org.tr/documents/Duyurular/2025_dokumanlar/stanbul-tcaret-odasi-yapay-zeka-destekl-robotk-surec-otomasyonu-rpa-hzmet-alimi-teknk-sartnames.pdf) | ITO_RPA.pdf | 8 / 7 | Türkçe; ayrı ilan kimliği ve eşleşme henüz doğrulanmadı. |
+
+Toplam 416 PDF sayfası, 405 sayfada 200+ çıkarılmış karakter; bunlar beş aday ihale ve altı PDF'dir, ancak yalnızca ilk üç prosedür için kaynak sayfası/belge ilişkisi yeterince kurulmuştur. Dolayısıyla **en az beş bağımsız ilan-şartname eşleşmesi hedefi tamamlanmadı**. Gerçek içerik 40 sayfayı açıkça aşar, belge tekrarları ve şablon sayfaları ayrı sayılmalı. Metin çıkarımı ve madde örneklemesi yapıldı; tam içerik, OCR kaynaklı hatalar, lisans, tarihsel sürüm ve tüm düzeltmeler incelenmedi. Metinler `documents/*.txt` (sayfa ayracı form feed).
+
+`requirements.json` sayfa, alıntı, kapsam, zorunluluk ve alternatifleri içerir; temsilî beş madde tam etiketlenmiş veri seti değildir. EUSPA ISO 27001 seçeneği şirket seviyesinde; önceki TED 839629-2025 örneği ürün/çözümle ilgilidir. ISO 9001 şirket sertifikası, opsiyonel kriter, Eurofound ciro eşiği ve diğer kategoriler için bu küçük çıkarımda kanıt bulunmadı; yokluk şartın belgede olmadığı anlamına gelmez. Bütün alternatifler, sözleşme lotu, finansal kanıtlar ve ekler için insan doğrulaması gerekir.

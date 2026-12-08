@@ -1,0 +1,5 @@
+# TenderGrowth karşılaştırması
+
+`code/growth.py` aynı genel motorla 3 tamamen varsayımsal şirket × 6 senaryoyu iki geçmiş ihaleden seçilen gerçek maddelerde çalıştırır (`data/growth_results.json`). Alfa ve Beta ISO27001 ve birleşik senaryoda EUSPA seçili T5 maddesindeki bilinen engeli kaldırır: 1 prosedür; Gamma zaten sertifikalıdır: 0. ISO9001, uzman, teknik yatırımı için modelde destekli geçmiş kriter olmadığı için sonuç 0; bu yatırımın etkisiz olduğunu göstermez. Diğer EUSPA T6 koşulu değerlendirilmemiş/bilinmiyor, diğer ihale şartları eksik. Ek sayısı en az bir seçili başarısız kriteri karşılanana dönen benzersiz prosedür sayısıdır; tüm engellerin kalktığı iddia edilmez. Kazanma olasılığı, ihale uygunluğu veya yatırım getirisi değildir.
+
+EUSPA ISO27001 için sertifika, eşdeğer ya da uyumluluk seçenekleri ayrı kabul bayraklarıdır, hukukî kabul kanıtı varsayımsaldır. Senaryo uzman/teknik alanlarını değiştirir ama geçmiş set için sayısallaştırılmış kanıt yok; Eurofound 2027 son tarihli olduğundan dahil edilmez. Bu dar sonuçlar daha fazla doğrulanmış geçmiş şartla genişletilmelidir.

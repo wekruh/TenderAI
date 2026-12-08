@@ -1,0 +1,5 @@
+# Proje durumu — 8 Aralık 2026
+Tamamlanan: 12 ay × 25 TED ilanı, ham kayıtlar; inceleme kuyruğu; SQLite DDL/JSON schema; dört durumlu motor ve 10 test. Yeni EC-OP prosedür seviyesinde resmi eşleşme; lot ve sürüm doğrulaması açık. Önceki 3 eşleşme ve 5 kısmi kayıt mevcut; 100 doğrulanmış kayıt yok. Tam uygulama, RAG, 20 soru, gerçek eğitim seti ve Windows testi yok. Geçiş: kaynak eşleştirmelerini 10'a çıkar, insan onaylı kayıt üret, şema ve lot/kanıt doğrulamasını genişlet.
+
+## Faz 2 — 8 Aralık 2026
+300 ilan, 1.434 inceleme adayı ve 5 kısmi gerçek gereksinim SQLite'a alındı. Altı PDF'in 416 sayfası işlendi; fixed 1496, section 1641 chunk kalıcı Chroma indeksinde. BM25 + dense RRF, parent ve cross-encoder gerçek modelle bir örnek sorguda çalıştı; sonuçların kalitesi henüz doğrulanmış değil. Streamlit inceleme/ilan/profil/senaryo/arama prototipi, MLX üzerinden deneysel cevap var. 14 test geçti; tam uçtan uca kullanıcı akışı, 20 insan onaylı soru, lot filtreleme, güvenilir kaynaklı cevap ve eğitim verisi açık. İnsan onaylı aday sayısı sıfır. Tamamlanmamış özellikleri tamamlandı saymayın; ayrıntı `PHASE2_REPORT.md`.

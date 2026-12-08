@@ -1,0 +1,86 @@
+[
+  {
+    "id": "REQ-VALUE-001",
+    "description": "Functional, useful integrated application beyond a simple chatbot",
+    "pdf_page": 2,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-DATA-001",
+    "description": "PDF/Word, 30\u201340 meaningful pages, ingestion and provenance",
+    "pdf_page": 3,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-DB-001",
+    "description": "Structured database and meaningful records; separate vector database",
+    "pdf_page": 3,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-API-001",
+    "description": "Relevant external data API integrated meaningfully",
+    "pdf_page": 4,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-GEN-001",
+    "description": "Generative model with grounded answer generation",
+    "pdf_page": 4,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-EMBED-001",
+    "description": "Embeddings, persistent vector indexing and semantic retrieval",
+    "pdf_page": 4,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-CHUNK-001",
+    "description": "Implement and compare two chunking strategies",
+    "pdf_page": 5,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-RERANK-001",
+    "description": "Actual reranking and before/after comparison",
+    "pdf_page": 5,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-RAG-001",
+    "description": "Two advanced RAG techniques, one baseline comparison",
+    "pdf_page": 6,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-PROMPT-001",
+    "description": "Compare at least two prompt configurations",
+    "pdf_page": 7,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-FT-001",
+    "description": "Actual generative fine-tuning, held-out comparison and application integration",
+    "pdf_page": 7,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-EVAL-001",
+    "description": "At least 20 representative cases and required comparative experiments",
+    "pdf_page": 9,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-UI-001",
+    "description": "Integrated user interface and live demonstration",
+    "pdf_page": 8,
+    "mandatory": true
+  },
+  {
+    "id": "REQ-SUBMISSION-001",
+    "description": "Code, README, 5\u20138 page report, results, model artifacts and demo instructions",
+    "pdf_page": 1,
+    "mandatory": true
+  }
+]

@@ -1,0 +1,2 @@
+# Fine-tuning planı
+Qwen2.5 1.5B Instruct ile alıntıdan şemalı çıkarım; gerçek/sentetik ayrı, prosedür ve sürüm bazlı holdout. Önceki Mac LoRA 10 adımlık smoke test kalite kanıtı değil. RTX CUDA rehberi `verification_phase2/WINDOWS_GPU_TRAINING_GUIDE.md`; Windows eğitimi yapılmadı. Aynı testte base/adaptör JSON geçerliliği, alan F1 ve kaynak doğruluğu ölçülmeli; MLX adaptörü CUDA'ya otomatik taşınmaz.
