@@ -3,3 +3,6 @@ Tamamlanan: 12 ay × 25 TED ilanı, ham kayıtlar; inceleme kuyruğu; SQLite DDL
 
 ## Faz 2 — 8 Aralık 2026
 300 ilan, 1.434 inceleme adayı ve 5 kısmi gerçek gereksinim SQLite'a alındı. Altı PDF'in 416 sayfası işlendi; fixed 1496, section 1641 chunk kalıcı Chroma indeksinde. BM25 + dense RRF, parent ve cross-encoder gerçek modelle bir örnek sorguda çalıştı; sonuçların kalitesi henüz doğrulanmış değil. Streamlit inceleme/ilan/profil/senaryo/arama prototipi, MLX üzerinden deneysel cevap var. 14 test geçti; tam uçtan uca kullanıcı akışı, 20 insan onaylı soru, lot filtreleme, güvenilir kaynaklı cevap ve eğitim verisi açık. İnsan onaylı aday sayısı sıfır. Tamamlanmamış özellikleri tamamlandı saymayın; ayrıntı `PHASE2_REPORT.md`.
+
+## Team bootstrap
+A clean source copy was prepared using the existing Mac Python environment and cached models: nine official PDFs downloaded and hash-checked; 300 notices, 416 pages, 3,137 indexed chunks, 1,440 unreviewed candidates and five partial requirements loaded. Retrieval returned results and Streamlit opened. Candidate counts may vary with PDF extraction library versions. A fresh dependency installation and Windows setup have not been independently tested. Review records and company data remain local; there is no shared annotation database. Human review and full assignment validation are still pending.

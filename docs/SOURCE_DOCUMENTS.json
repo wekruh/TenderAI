@@ -2,46 +2,46 @@
   {
     "path": "verification/documents/EUSPA_OP_04_25.pdf",
     "sha256": "12e49df2b1c4b6ab3517dee1710af6dd4fe201d44865ddf702b8d07f4cc2a831",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://www.euspa.europa.eu/sites/default/files/documents/Annex%20I%20-%20Tender%20Specifications_after%20Corrigendum%202_V1.pdf"
   },
   {
     "path": "verification/documents/Eurofound_210901_8077.pdf",
     "sha256": "c56d399dc64e5f09a2b449eef232e56010ed07a6b72ad57f9aa7009965d95713",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/097a8d00-7c33-4e21-805e-cb84af372688-CN/2109018077%20%20-%20Part%20B%20-%20Tender%20Specifications%20-%20Data%20management%20services_V1.pdf"
   },
   {
     "path": "verification/documents/EuroHPC_tech.pdf",
     "sha256": "522a82f6adc499d03ec00c1d97845a30c3cc9f4d84bf077f5dceb4f4191eb6cc",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://www.eurohpc-ju.europa.eu/document/download/7ac44b38-89f7-44c8-bf35-5da82dc39c89_en?filename=Tender+Specifications-Technical+Part.pdf"
   },
   {
     "path": "verification/documents/EuroHPC_admin.pdf",
     "sha256": "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://www.eurohpc-ju.europa.eu/document/download/315d19b1-1816-4464-88d2-b3e61047674f_en?filename=Tender+Specifications+-+Administrative+Part.pdf"
   },
   {
     "path": "verification/documents/EACEA_2024_OP_0003.pdf",
     "sha256": "a727e0d9078916959ee69b1d388cb9e30d6c060ec3c968a9c0db1d8b898e283c",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/1e6736e5-a083-42b7-9e2c-86377d7ec088-CN/Annex%20I%20-Tender%20Specifications%20-%20Part%202%20Technical_V1.pdf"
   },
   {
     "path": "verification/documents/ITO_RPA.pdf",
     "sha256": "e693be227d6633302e271bd83187a75eb08d35914faa4dd3d1b1f71957c5f4fc",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://www.ito.org.tr/documents/Duyurular/2025_dokumanlar/stanbul-tcaret-odasi-yapay-zeka-destekl-robotk-surec-otomasyonu-rpa-hzmet-alimi-teknk-sartnames.pdf"
   },
   {
     "path": "verification_phase2/documents/BUDG_2026_OP_0013.pdf",
     "sha256": "690039640077647e995dc33252b5eb39a7eec21df3707688ec2bba0f28e26782",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/a84730c1-5ceb-422a-961a-11d7ba89a652-CN/00.%20Part%201%20-%20Administrative%20specifications%20-%20TS%20FAST%20III%20-%20V3_V3.pdf"
   },
   {
     "path": "verification_phase2/documents/EC_OP_2024_OP_0024.pdf",
     "sha256": "8b96d22e8293f16156e356dc331c0785c57237e1e23c183c74781c05e8d490d5",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/6cf3f598-764c-4615-9b35-5f61e76b1d01-CN/EC-OP2024OP0024%20-%20Tender%20specifications_update_23092024_trch_V1.pdf"
   },
   {
     "path": "verification_phase2/documents/EFSA_2025_OP_0001.pdf",
     "sha256": "b416ea747d71470f4e5ee5a416b4d37e3cdb7cf0d9a7d3f9ed85d4417793ec80",
-    "source": "See verification/DATASET_REPORT.md or verification_phase2/DATASET_REPORT.md; exact URL requires review"
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/ba9f4721-ba9c-42ea-87b2-e3096473af53-CN/02.%20Tender%20specifications_V1.pdf"
   }
 ]
