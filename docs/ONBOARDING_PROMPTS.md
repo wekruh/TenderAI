@@ -1,6 +1,17 @@
 # Example prompts
 
-- Onboarding: Read AGENTS.md and its onboarding order. Identify ready tasks; do not edit until assigned.
-- Implementation: Follow AGENTS.md and implement RAG-004; check dependencies, branch, test and prepare a linked PR.
-- Phase audit: Execute VAL-PHASE-04; verify real evidence, record failures and report PASSED, FAILED or BLOCKED.
-- Final audit: Execute VAL-FINAL against every mandatory university requirement; request human approval only after evidence is complete.
+## First contact
+
+> Read AGENTS.md and follow the onboarding order. Explain the current implementation and identify tasks that are ready after checking live issue status. Do not edit files until assigned.
+
+## Implementation
+
+> Follow AGENTS.md and inspect task CORE-003 and its GitHub Issue. Check dependencies and whether anyone is assigned. If it is available, create a task branch, implement only its scope, run the relevant tests and prepare a linked PR with actual results and limitations. Do not claim human review.
+
+## Phase validation
+
+> Follow AGENTS.md and inspect VAL-PHASE-04. Check prerequisites first. If they are incomplete, report BLOCKED with evidence; otherwise run the specified validation and report PASSED, FAILED or BLOCKED without self-approving human review.
+
+## Final assignment validation
+
+> Inspect VAL-FINAL against every mandatory requirement in the original university brief. Verify actual experiments, integrated demo and artifacts; report remaining gaps. Only a human can approve submission readiness after the evidence is complete.

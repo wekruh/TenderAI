@@ -1,9 +1,10 @@
-# Known issues
+# Known limitations
 
-- Procedure/lot retrieval filters, verified citations and reliable insufficient-evidence behavior remain incomplete; results can cross tenders.
-- 1,434 candidate annotations are unreviewed; five partially reviewed records are not a validated dataset. Lot and version links are incomplete.
-- SQLite/Chroma and source PDFs are local, excluded from Git; bootstrap relies on local or separately acquired data.
-- Streamlit prototype is not a verified end-to-end user workflow; review conflicts/access controls are missing.
-- Ten-step MLX training is a smoke test, not the final fine-tuning experiment; Windows CUDA has not been tested.
-- 20 independent evaluation cases and required ablations have not been completed.
-- Prior research contains machine-specific paths; it is retained locally, not published without review.
+- Retrieval has document ID filtering only; procedure/lot/version isolation, citation checking and reliable insufficient-evidence handling are incomplete. Cross-tender results can be misinterpreted. See `RAG-004` and `RAG-006`.
+- Candidate annotations are machine-generated and unreviewed; five partially reviewed records are not a validated dataset. Procedure/lot and document-version links remain incomplete (`DATA-001`, `DATA-002`). Candidate counts may vary by extraction library version.
+- Local SQLite, Chroma, PDFs and model weights are excluded from Git. Bootstrap downloads official files; a changed document hash or unavailable source can block it. Existing review decisions are local.
+- Review exports/imports are manual, compare IDs/source text and report conflicts without overwriting. Reviewer identity is not authenticated and simultaneous shared-DB editing is unverified. Only import a trusted teammate's export.
+- The Streamlit prototype is not a validated full user journey and lacks access controls. CI checks and page startup do not establish end-to-end usability.
+- The ten-step MLX LoRA run was a smoke test with too little data; Windows CUDA training/inference and final adapter integration have not been verified.
+- Twenty independent reviewed evaluation cases and required ablations have not been completed. No final assignment or phase validation has passed.
+- Earlier research may include host-specific links and reflects previous test dates; do not treat it as current implementation evidence without checking.
