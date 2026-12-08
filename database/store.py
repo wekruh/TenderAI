@@ -29,3 +29,32 @@ def record_review(c,id,reviewer,status,structured,notes):
  c.execute('UPDATE review_candidates SET status=?,reviewer=?,notes=?,structured_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(status,reviewer,notes,structured,id));c.commit()
 if __name__=='__main__':
  c=initialize();seed(c);print('notices',c.execute('select count(*) from notices').fetchone()[0],'candidates',c.execute('select count(*) from review_candidates').fetchone()[0])
+
+def import_reviews(c, rows):
+ """Import reviewed records from a trusted teammate without replacing local decisions.
+
+ IDs and source text must match. Conflicts are reported, never silently overwritten.
+ The caller must explain that an export is not identity-verified.
+ """
+ counts={'imported':0,'skipped':0,'conflicts':0};seen=set()
+ with c:
+  for item in rows:
+   ident=item.get('id');status=item.get('status')
+   if not ident or ident in seen:raise ValueError('Missing or duplicated candidate ID in file')
+   seen.add(ident)
+   if status not in ('approved','rejected','uncertain'):counts['skipped']+=1;continue
+   local=c.execute('SELECT * FROM review_candidates WHERE id=?',(ident,)).fetchone()
+   if not local or any(str(local[k])!=str(item.get(k,'')) for k in ('document','page','original_text')):
+    counts['conflicts']+=1;continue
+   reviewer=(item.get('reviewer') or '').strip();raw=item.get('structured_json') or '{}';notes=item.get('notes') or ''
+   if not reviewer:raise ValueError(f'{ident}: reviewer is required')
+   try:structured=json.loads(raw)
+   except (TypeError,ValueError) as e:raise ValueError(f'{ident}: invalid JSON') from e
+   if status=='approved' and not all(structured.get(k) for k in ('procedure_id','target','mandatory_status')):raise ValueError(f'{ident}: incomplete approved data')
+   if local['status']!='unreviewed':
+    if (local['status'],local['reviewer'],local['structured_json'] or '{}',local['notes'] or '')==(status,reviewer,raw,notes):counts['skipped']+=1
+    else:counts['conflicts']+=1
+    continue
+   c.execute('INSERT INTO review_events(candidate_id,reviewer,status,structured_json,notes) VALUES(?,?,?,?,?)',(ident,reviewer,status,raw,notes))
+   c.execute('UPDATE review_candidates SET status=?,reviewer=?,notes=?,structured_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',(status,reviewer,notes,raw,ident));counts['imported']+=1
+ return counts
