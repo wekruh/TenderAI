@@ -45,6 +45,13 @@ class TestMetrics(unittest.TestCase):
         m = aggregate([s])
         self.assertEqual(m['atom_precision'], 1.0); self.assertEqual(m['atom_recall'], 0.5)
 
+    def test_core_condition_ignores_missing_qualifier(self):
+        ref = {**REF, 'expression': {'op': 'ge', 'field': 'similar_projects', 'value': 2, 'window_years': 3, 'domain': 'software_development'}}
+        pred = {**REF, 'expression': {'op': 'ge', 'field': 'similar_projects', 'value': 2, 'window_years': 3}}
+        s = score_one(json.dumps(pred), ref)
+        self.assertEqual((s['atom_tp'], s['core_tp']), (0, 1))
+        self.assertEqual(aggregate([s])['core_f1'], 1.0)
+
     def test_invalid_output(self):
         s = score_one('I cannot answer', REF)
         self.assertFalse(s['json_valid']); self.assertFalse(s['type'])

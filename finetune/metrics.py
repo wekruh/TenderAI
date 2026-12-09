@@ -6,7 +6,8 @@ Per example:
 * type/scope/mandatory accuracy
 * null_correct   - predicted "no checkable condition" iff the reference says so
 * atoms          - each comparison becomes (field, op, value, attributes); micro precision/recall/F1
-* fields         - same, but only the field names (did it find the right things?)
+* core           - same, but only (field, operator, value): the condition is right even if a qualifier is missing
+* fields         - only the field names (did it find the right things?)
 * logic_correct  - top-level structure (and/or/single/null) matches
 * exact          - whole object equal after canonicalisation (arg order ignored)
 """
@@ -86,6 +87,10 @@ def score_one(prediction_text, reference):
     result['atom_tp'] = sum((pa & ra).values())
     result['atom_pred'] = sum(pa.values())
     result['atom_ref'] = sum(ra.values())
+    pc, rc = Counter(a[:4] for a in pa.elements()), Counter(a[:4] for a in ra.elements())
+    result['core_tp'] = sum((pc & rc).values())
+    result['core_pred'] = sum(pc.values())
+    result['core_ref'] = sum(rc.values())
     pf, rf = Counter(a[1] for a in pa.elements()), Counter(a[1] for a in ra.elements())
     result['field_tp'] = sum((pf & rf).values())
     result['field_pred'] = sum(pf.values())
@@ -107,7 +112,7 @@ def aggregate(scores):
     out = {'n': n}
     for key in ('json_valid', 'schema_valid', 'type', 'scope', 'mandatory', 'null_correct', 'logic_correct', 'exact'):
         out[key] = round(sum(s[key] for s in scores) / n, 4)
-    for name in ('atom', 'field'):
+    for name in ('atom', 'core', 'field'):
         p, r, f = _prf(sum(s[f'{name}_tp'] for s in scores), sum(s[f'{name}_pred'] for s in scores), sum(s[f'{name}_ref'] for s in scores))
         out[f'{name}_precision'], out[f'{name}_recall'], out[f'{name}_f1'] = round(p, 4), round(r, 4), round(f, 4)
     return out

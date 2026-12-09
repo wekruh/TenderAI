@@ -39,8 +39,9 @@ REAL = [
     {'id': 'eurofound_b2', 'procedure': '210901/8077', 'document': 'Eurofound_210901_8077', 'page': 31,
      'text': 'At least 3 years of professional experience in developing data pipelines;',
      'target': {'type': 'staff_experience', 'scope': 'staff', 'mandatory': 'mandatory', 'expression':
-                {'op': 'ge', 'field': 'experience_years', 'value': 3, 'role': 'data_engineer', 'domain': 'data_analytics'}},
-     'note': 'Role inferred from the surrounding Data Engineer profile on the same page; check.'},
+                {'op': 'ge', 'field': 'experience_years', 'value': 3, 'domain': 'data_analytics'}},
+     'note': 'The page lists this under the Data Engineer profile, but the excerpt itself names no role, so no role is labelled '
+             '(task rule: only what the excerpt states). Corrected 2026-12-09 after the first run; the correction applies to every model.'},
 ]
 
 

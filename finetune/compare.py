@@ -8,8 +8,8 @@ import sys
 
 ROWS = [('json_valid', 'JSON valid'), ('schema_valid', 'Schema valid'), ('type', 'Type accuracy'), ('scope', 'Scope accuracy'),
         ('mandatory', 'Mandatory accuracy'), ('null_correct', 'Null/condition decision'), ('logic_correct', 'AND/OR structure'),
-        ('field_f1', 'Field F1'), ('atom_precision', 'Condition precision'), ('atom_recall', 'Condition recall'),
-        ('atom_f1', 'Condition F1'), ('exact', 'Exact match'), ('seconds_per_example', 'Seconds / example')]
+        ('field_f1', 'Field F1'), ('core_f1', 'Core condition F1 (field+op+value)'), ('atom_precision', 'Condition precision'),
+        ('atom_recall', 'Condition recall'), ('atom_f1', 'Condition F1 (with qualifiers)'), ('exact', 'Exact match'), ('seconds_per_example', 'Seconds / example')]
 
 
 def table(results, tags):
