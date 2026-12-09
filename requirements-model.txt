@@ -1,0 +1,7 @@
+# Optional: run the fine-tuned extraction model in the app (CPU or CUDA).
+# CPU works on Windows/Linux/macOS; first use downloads Qwen2.5-1.5B-Instruct (~3 GB) to the Hugging Face cache
+# and needs ~7 GB free RAM. Expect roughly 10-40 s per excerpt on a laptop CPU.
+torch>=2.3
+transformers>=4.51
+peft>=0.13
+accelerate>=1.0
