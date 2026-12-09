@@ -17,6 +17,12 @@
 
 The real test set is too small: friend/teammate extraction of 30–50 more real excerpts from the PDFs (different procedures, including Turkish ITO text) into `data/finetune/test_real_extra.jsonl` is the next data step; run `python finetune/real_test.py` to rebuild. Labels must be verified by a named team member.
 
+### Training data v2 (prepared, not yet trained)
+
+`synthetic_v2.py` → `train_v2.jsonl` (1029 = run-1 train 862 + 167 train-only examples) targets the run-1 gaps: "X or equivalent" as one condition with `equivalent_accepted`, alternatives that stay **mandatory**, Turkish turnover/project/certificate clauses, and award-criterion text (no invented fields). Valid and synthetic-test files are unchanged, so run 2 is directly comparable to run 1. These templates were written after the run-1 error analysis; report that. In the notebook set `TRAIN_FILE='train_v2.jsonl'`, `TAG='finetuned_v2'` (already the default).
+
+**Award criteria rule:** price/quality weightings are not pass/fail requirements → `mandatory: optional`, `expression: null`. Minimum quality thresholds that exclude a tender ("below 60% not evaluated further") → `mandatory: mandatory`, `expression: null` (no company fact can satisfy them in advance).
+
 ## Run on Kaggle
 
 1. `python finetune/package_kaggle.py` → upload `tenderai_finetune_kaggle.zip` as a new Kaggle **Dataset** (name it `tenderai-finetune`).
@@ -26,6 +32,14 @@ The real test set is too small: friend/teammate extraction of 30–50 more real 
 `python finetune/rescore.py results/finetune` re-scores saved predictions without a GPU after a metric change or a documented label correction.
 
 Locally with a CUDA GPU the same commands work: `evaluate.py --tag base`, `train.py`, `evaluate.py --tag finetuned --adapter outputs/adapter`, `compare.py results/finetune`.
+
+## Use in the app (FT-003)
+
+1. Unzip `tenderai_ft_results.zip` and copy its `adapter/` folder to `models/tenderai-adapter/` (ignored by git), or set `TENDERAI_ADAPTER` to its path.
+2. `pip install -r requirements-model.txt` (CPU is enough; the first run downloads the ~3 GB base model and needs ~7 GB free RAM).
+3. `streamlit run app/main.py` → **Şart çıkarma (fine-tuned)**: pick a real excerpt or paste one, compare fine-tuned vs base side by side (same weights, adapter switched off), enter the company facts the requirement needs, and get a provisional `satisfied` / `not_satisfied` / `unknown` from the deterministic engine. Missing facts stay `unknown`; nothing is stored as human-verified.
+
+The adapter was trained on a 4-bit base; in the app it is applied to the fp32 (CPU) or fp16 (GPU) base. Outputs can differ slightly from the Kaggle evaluation.
 
 ## Metrics
 

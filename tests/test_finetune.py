@@ -96,5 +96,25 @@ class TestSyntheticData(unittest.TestCase):
         self.assertFalse(synthetic_inputs & {r['messages'][1]['content'] for r in real})
 
 
+class TestSyntheticV2(unittest.TestCase):
+    def test_v2_adds_train_only_examples_without_touching_held_out(self):
+        from finetune.synthetic_v2 import build_v2
+        train, extra = build_v2(per_template=2)
+        base = build()
+        self.assertEqual(len(train), len(base['train']) + len(extra))
+        held = {r['messages'][1]['content'] for s in ('valid', 'test_synthetic') for r in base[s]}
+        self.assertFalse(held & {r['messages'][1]['content'] for r in extra})
+        for r in extra:
+            self.assertEqual(validate_target(json.loads(r['messages'][-1]['content'])), [])
+        # building v2 must not change the v1 generator output
+        self.assertEqual(json.dumps(build()['test_synthetic']), json.dumps(base['test_synthetic']))
+
+    def test_or_equivalent_is_single_condition(self):
+        from finetune.synthetic_v2 import build_v2
+        _, extra = build_v2(per_template=1)
+        eq = [json.loads(r['messages'][-1]['content']) for r in extra if r['metadata']['family'] == 'v2_equivalent']
+        self.assertTrue(eq and all(t['expression'].get('equivalent_accepted') is True and t['expression']['op'] == 'contains' for t in eq))
+
+
 if __name__ == '__main__':
     unittest.main()

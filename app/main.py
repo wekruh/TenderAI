@@ -5,7 +5,7 @@ from database.store import initialize,seed,record_review,import_reviews
 from core.decision_engine.validated import assess_requirement
 st.set_page_config(page_title='TenderAI',layout='wide');st.title('TenderAI — araştırma prototipi')
 c=initialize();seed(c)
-page=st.sidebar.radio('Modül',['İnceleme','İlanlar','Şirket ve senaryo','Kaynaklı arama'])
+page=st.sidebar.radio('Modül',['İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
 if page=='İnceleme':
  st.caption('Yalnızca gerçek insan incelemesi onay sayılır. Önce adayları düzenleyin ve kaynak bağlamını kontrol edin.')
  stats=c.execute('select status,count(*) n from review_candidates group by status').fetchall();st.write({r['status']:r['n'] for r in stats})
@@ -25,7 +25,8 @@ if page=='İnceleme':
     except (ValueError,json.JSONDecodeError) as e:st.error(str(e))
   st.caption('Skip: listeden başka bir kayıt seçin. Edit: JSON alanını değiştirip durum kaydedin.')
  export=[dict(x) for x in c.execute('select * from review_candidates')];st.download_button('JSONL indir','\n'.join(json.dumps(x,ensure_ascii=False) for x in export),file_name='review.jsonl')
- buf=io.StringIO();w=csv.DictWriter(buf,fieldnames=export[0].keys());w.writeheader();w.writerows(export);st.download_button('CSV indir',buf.getvalue(),file_name='review.csv')
+ if export:
+  buf=io.StringIO();w=csv.DictWriter(buf,fieldnames=export[0].keys());w.writeheader();w.writerows(export);st.download_button('CSV indir',buf.getvalue(),file_name='review.csv')
  st.divider();st.subheader('Ekip incelemelerini içe aktar')
  st.caption('Yalnız güvendiğiniz ekip üyesinin JSONL veya CSV dışa aktarımını kullanın; dosyadaki inceleyen adı doğrulanamaz. Farklı veya bulunamayan kayıtlar değiştirilmez.')
  upload=st.file_uploader('İnceleme dosyası',type=['jsonl','csv'])
@@ -51,6 +52,9 @@ elif page=='Şirket ve senaryo':
      st.write(r['id'],'mevcut:',assess_requirement(req,f),'senaryo:',assess_requirement(req,{**f,**g}))
   except (ValueError,TypeError) as e:st.error(str(e))
  st.warning('Kısmi ve onay bekleyen kriterler; sonuç ihale uygunluğu değildir.')
+elif page=='Şart çıkarma (fine-tuned)':
+    from app.extraction_page import render
+    render(st)
 else:
  st.warning('Arama sonuçları insan tarafından incelenmemiş kaynak parçalarıdır.')
  q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);rerank=st.checkbox('Reranking',True)

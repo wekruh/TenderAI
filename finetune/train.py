@@ -86,6 +86,7 @@ def main():
     ap.add_argument('--model', default=DEFAULT_MODEL)
     ap.add_argument('--data', default='data/finetune')
     ap.add_argument('--output', default='outputs/adapter')
+    ap.add_argument('--train-file', default='train.jsonl', help='file in --data used for training (e.g. train_v2.jsonl)')
     ap.add_argument('--epochs', type=float, default=2)
     ap.add_argument('--lr', type=float, default=2e-4)
     ap.add_argument('--batch', type=int, default=4)
@@ -111,8 +112,9 @@ def main():
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     splits, skipped = {}, {}
+    files = {'train': data / a.train_file, 'valid': data / 'valid.jsonl'}
     for split in ('train', 'valid'):
-        rows = read_jsonl(data / f'{split}.jsonl')[:a.limit]
+        rows = read_jsonl(files[split])[:a.limit]
         enc = [encode(tokenizer, r['messages'], a.max_len) for r in rows]
         splits[split] = [e for e in enc if e]
         skipped[split] = len(enc) - len(splits[split])
@@ -160,7 +162,7 @@ def main():
         'lora': {'r': a.r, 'alpha': a.alpha, 'dropout': a.dropout, 'target_modules': lora.target_modules and sorted(lora.target_modules)},
         'hyperparameters': {k: getattr(a, k) for k in ('epochs', 'lr', 'batch', 'grad_accum', 'max_len', 'seed')},
         'effective_batch': a.batch * a.grad_accum, 'scheduler': 'cosine, warmup 5%',
-        'data': {s: {'file': str(data / f'{s}.jsonl'), 'sha256': sha256(data / f'{s}.jsonl'), 'examples': len(splits[s]), 'skipped_too_long': skipped[s]} for s in splits},
+        'data': {s: {'file': str(files[s]), 'sha256': sha256(files[s]), 'examples': len(splits[s]), 'skipped_too_long': skipped[s]} for s in splits},
         'max_train_tokens': max(lengths), 'train_loss': result.training_loss, 'final_eval_loss': final_eval.get('eval_loss'),
         'runtime_seconds': round(runtime, 1), 'peak_gpu_memory_gb': round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else None,
         'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu (smoke test)', 'python': platform.python_version(), 'torch': torch.__version__,
