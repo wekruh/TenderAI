@@ -21,11 +21,9 @@ def examples():
 
 
 def _extractor(st, base, adapter):
-    @st.cache_resource(show_spinner='Model yükleniyor (ilk seferde base model indirilir, ~3 GB)…')
-    def load(base, adapter):
-        from core.extraction.model_extractor import RequirementExtractor
-        return RequirementExtractor(base, adapter).load()
-    return load(base, adapter)
+    from app.model_cache import get_model
+    from core.extraction.model_extractor import RequirementExtractor
+    return RequirementExtractor(model=get_model(base, adapter))
 
 
 def _fact_input(st, fact, idx):

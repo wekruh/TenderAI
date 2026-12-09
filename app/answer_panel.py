@@ -1,0 +1,42 @@
+"""Grounded answer from retrieved pages, on any platform (replaces the macOS-only MLX call)."""
+from core.generation.answer import generate_answer
+from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
+
+PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı belirt)', 'baseline': 'Baseline (soru + kanıt)'}
+
+
+def render_answer(st, question, hits):
+    if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
+        return
+    prompt = st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True)
+    top = st.slider('Modele verilecek kaynak sayısı', 1, min(5, len(hits)), min(3, len(hits))) if len(hits) > 1 else 1
+    if not st.button('Yanıt üret'):
+        return
+    try:
+        from app.model_cache import get_model
+        model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER)
+    except ImportError:
+        st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
+        return
+    except OSError as e:
+        st.error(f'Model yüklenemedi: {e}')
+        return
+    with st.spinner('Yanıt üretiliyor…'):
+        result = generate_answer(model, question, hits[:top], prompt)
+    st.subheader('Yanıt')
+    st.write(result['answer'] or '(boş)')
+    if result['uncertainty']:
+        st.caption('Belirsizlik: ' + result['uncertainty'])
+    if prompt == 'advanced' and not result['json_valid']:
+        st.warning('Model istenen JSON biçiminde yanıt vermedi; ham metin gösteriliyor.')
+    ok = ', '.join(f'{d or "?"} s.{p}' for d, p in result['valid_citations'])
+    bad = ', '.join(f'{d or "?"} s.{p}' for d, p in result['invalid_citations'])
+    if ok:
+        st.success('Getirilen sayfalarla eşleşen atıflar: ' + ok)
+    if bad:
+        st.error('Getirilen sayfalarda olmayan atıflar (uydurma olabilir): ' + bad)
+    if not result['citations'] and not result['insufficient']:
+        st.warning('Yanıtta atıf yok.')
+    with st.expander('Ham model çıktısı'):
+        st.code(result['raw'])
+    st.warning('Model çıktısı otomatik olarak doğrulanmış değildir; kaynak sayfalarını kontrol edin. Uygunluk kararı değildir.')
