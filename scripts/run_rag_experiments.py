@@ -32,7 +32,8 @@ def main():
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
 
     cases = load()
-    errors, warnings, report = validate(cases)
+    # structure only: quote-on-page mismatches are reported by scripts/validate_eval.py and must not block the experiments
+    errors, warnings, report = validate(cases, check_pdfs=False)
     if errors:
         raise SystemExit('Evaluation set has errors; run python scripts/validate_eval.py\n' + '\n'.join(errors))
     from database.store import connect
@@ -41,9 +42,10 @@ def main():
         raise SystemExit('No chunks in the database. Run: python scripts/bootstrap.py')
     from core.retrieval.search import Search
     search = Search()
-    counts = {s: len(search.col.get(where={'strategy': s}, include=[])['ids']) for s in ('fixed', 'section')}
-    for strategy, n in counts.items():
-        if not n:
+    counts = {s: db.execute('select count(*) from chunks where strategy=?', (s,)).fetchone()[0] for s in ('fixed', 'section')}
+    indexed = {s: bool(search.col.get(where={'strategy': s}, limit=1)['ids']) for s in counts}
+    for strategy, ok in indexed.items():
+        if not ok:
             print('Indexing', strategy, search.index(strategy), flush=True)
 
     rcases = retrieval_cases(cases)
