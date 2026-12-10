@@ -25,7 +25,7 @@ Bootstrap downloads nine public source PDFs, checks their recorded hashes, build
 
 Answer generation and fine-tuned requirement extraction run on Windows, Linux and macOS (CPU or CUDA) with `python -m pip install -r requirements-model.txt`; the first use downloads Qwen2.5-1.5B-Instruct (~3 GB). Put the fine-tuned adapter in `models/tenderai-adapter/` ([finetune/README.md](finetune/README.md)). Fine-tuning itself runs on a Kaggle T4 notebook.
 
-**Experiments.** `python scripts/validate_eval.py` checks the evaluation set; `python scripts/run_rag_experiments.py [--generate]` runs the chunking, advanced-RAG, reranking and prompt comparisons and writes `results/rag/summary.md`. **Live TED API:** the *İlanlar* page has a live search (CPV codes, date range) that can save notices to the database.
+**Experiments.** No local setup needed: `scripts/kaggle_rag_experiments.ipynb` runs everything below on a Kaggle GPU (upload `git archive --format=zip HEAD` as a dataset, Internet on, Run All). Locally: `python scripts/validate_eval.py` checks the evaluation set; `python scripts/run_rag_experiments.py [--generate]` runs the chunking, advanced-RAG, reranking and prompt comparisons and writes `results/rag/summary.md`. **Live TED API:** the *İlanlar* page has a live search (CPV codes, date range) that can save notices to the database.
 
 ## Work together
 
