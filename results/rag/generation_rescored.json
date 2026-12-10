@@ -1,0 +1,581 @@
+[
+ {
+  "id": "D01",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "D02",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "D03",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.25,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.25,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "D04",
+  "prompt": "baseline",
+  "citations": [
+   [
+    "Eurofound_210901_8077",
+    31
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "D05",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.75,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.75,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "X01",
+  "prompt": "baseline",
+  "citations": [
+   [
+    null,
+    2
+   ],
+   [
+    null,
+    3
+   ],
+   [
+    null,
+    4
+   ]
+  ],
+  "invalid_citations": [
+   [
+    null,
+    2
+   ],
+   [
+    null,
+    3
+   ],
+   [
+    null,
+    4
+   ]
+  ],
+  "scores": {
+   "answer_point_coverage": 0.6666666666666666,
+   "cites_gold_page": false,
+   "has_unsupported_citation": true,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.6666666666666666,
+   "cites_gold_page": false,
+   "has_unsupported_citation": true,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "M01",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "M02",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "M03",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "M04",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "I01",
+  "prompt": "baseline",
+  "citations": [],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": null,
+   "cites_gold_page": null,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": null,
+   "cites_gold_page": null,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "D01",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EUSPA_OP_04_25",
+    40
+   ],
+   [
+    "EUSPA_OP_04_25",
+    47
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "D02",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "Eurofound_210901_8077",
+    30
+   ],
+   [
+    "EUSPA_OP_04_25",
+    38
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "D03",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EuroHPC_admin",
+    49
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "D04",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "Eurofound_210901_8077",
+    19
+   ],
+   [
+    "Eurofound_210901_8077",
+    32
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.5,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "D05",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EUSPA_OP_04_25",
+    51
+   ],
+   [
+    "EUSPA_OP_04_25",
+    50
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 1.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 1.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "X01",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EUSPA_OP_04_25",
+    41
+   ],
+   [
+    null,
+    41
+   ],
+   [
+    "EUSPA_OP_04_25",
+    51
+   ],
+   [
+    null,
+    51
+   ]
+  ],
+  "invalid_citations": [
+   [
+    null,
+    41
+   ],
+   [
+    null,
+    51
+   ]
+  ],
+  "scores": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": true,
+   "has_unsupported_citation": true,
+   "insufficient_correct": true,
+   "json_valid": false
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.3333333333333333,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": false
+  }
+ },
+ {
+  "id": "M01",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EuroHPC_admin",
+    17
+   ],
+   [
+    "EUSPA_OP_04_25",
+    49
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "M02",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EUSPA_OP_04_25",
+    40
+   ],
+   [
+    "EUSPA_OP_04_25",
+    50
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "M03",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "Eurofound_210901_8077",
+    19
+   ],
+   [
+    "Eurofound_210901_8077",
+    31
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "M04",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EuroHPC_admin",
+    49
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": 0.0,
+   "cites_gold_page": false,
+   "has_unsupported_citation": false,
+   "insufficient_correct": true,
+   "json_valid": true
+  }
+ },
+ {
+  "id": "I01",
+  "prompt": "advanced",
+  "citations": [
+   [
+    "EuroHPC_tech",
+    1
+   ],
+   [
+    "EuroHPC_admin",
+    1
+   ]
+  ],
+  "invalid_citations": [],
+  "scores": {
+   "answer_point_coverage": null,
+   "cites_gold_page": null,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": true
+  },
+  "scores_original": {
+   "answer_point_coverage": null,
+   "cites_gold_page": null,
+   "has_unsupported_citation": false,
+   "insufficient_correct": false,
+   "json_valid": true
+  }
+ }
+]

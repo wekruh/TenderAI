@@ -77,6 +77,9 @@ class TestValidation(unittest.TestCase):
 
     def test_normalize_pdf_text(self):
         self.assertIn(normalize('ISO 27001 certifi-\ncation   or equivalent'), normalize('must have ISO 27001 certification or equivalent.'))
+        # EUSPA_OP_04_25 p41: a narrow table column hyphenates words and leaves a space before the comma
+        pdf = 'T6 The Tenderer must pro-\nvide a reference to ex-\nactly 2 software devel-\nopment projects  in the \nleading role , success-\nfully executed'
+        self.assertIn(normalize('must provide a reference to exactly 2 software development projects in the leading role, successfully executed'), normalize(pdf))
 
     def test_load_reports_bad_line(self):
         with tempfile.TemporaryDirectory() as d:

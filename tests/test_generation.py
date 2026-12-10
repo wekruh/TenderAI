@@ -39,14 +39,19 @@ class TestAnswer(unittest.TestCase):
 
     def test_citation_check_flags_pages_not_retrieved(self):
         ok, bad = check_citations([('EuroHPC_admin', 17), ('EuroHPC_admin', 99), (None, 40)], HITS, NAMES)
-        self.assertEqual(ok, [('EuroHPC_admin', 17), (None, 40)])
-        self.assertEqual(bad, [('EuroHPC_admin', 99)])
+        self.assertEqual(ok, [('EuroHPC_admin', 17)])
+        self.assertEqual(bad, [('EuroHPC_admin', 99), (None, 40)])  # a bare page cannot be checked against the right tender
+
+    def test_parse_id_style_citations(self):
+        a = parse_answer(json.dumps({'answer': 'x', 'citations': [{'id': 'EuroHPC_admin_page_17', 'page': 17},
+                                                                  {'id': 'EUSPA_OP_04_25', 'page': 41}]}), 'advanced')
+        self.assertEqual(a['citations'], [('EuroHPC_admin', 17), ('EUSPA_OP_04_25', 41)])
 
     def test_generate_uses_base_model(self):
         model = FakeModel('{"answer": "EUR 650,000", "citations": ["page 17"], "uncertainty": ""}')
         r = generate_answer(model, 'What turnover?', HITS, 'advanced')
         self.assertFalse(model.calls[0][1])  # adapter off: RAG answers use the base model
-        self.assertEqual(r['valid_citations'], [(None, 17)])
+        self.assertEqual(r['invalid_citations'], [(None, 17)])
 
 
 if __name__ == '__main__':

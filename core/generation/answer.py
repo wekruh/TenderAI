@@ -55,9 +55,11 @@ def _structured_citations(cites):
     for c in cites:
         if isinstance(c, dict):
             page = c.get('page') or c.get('sayfa')
-            doc = c.get('document') or c.get('document_id') or c.get('doc') or c.get('source')
+            doc = c.get('document') or c.get('document_id') or c.get('doc') or c.get('source') or c.get('id')
+            if doc:  # models also write ids such as "EuroHPC_admin_page_17" or "EuroHPC_admin, page 17"
+                doc = re.sub(r'[\s_,-]*(page|sayfa|p\.?)[\s_]*\d+\s*$', '', str(doc), flags=re.IGNORECASE).strip() or None
             try:
-                out.append((str(doc) if doc else None, int(str(page).strip())))
+                out.append((doc, int(str(page).strip())))
             except (TypeError, ValueError):
                 out.extend(cited_pages(json.dumps(c, ensure_ascii=False)))
         else:
@@ -84,10 +86,10 @@ def parse_answer(raw, prompt):
 def check_citations(citations, hits, names):
     """Split citations into those that point at a retrieved page and those that do not."""
     retrieved = {(names.get(h['document_id'], h['document_id'][:12]).lower(), int(h['page'])) for h in hits}
-    pages = {p for _, p in retrieved}
     ok, bad = [], []
     for doc, page in citations:
-        match = (doc.lower(), page) in retrieved if doc else page in pages
+        # A citation must name the document: a bare page number cannot be checked against the right tender.
+        match = bool(doc) and (doc.lower(), page) in retrieved
         (ok if match else bad).append((doc, page))
     return ok, bad
 
