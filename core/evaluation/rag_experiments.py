@@ -108,8 +108,7 @@ def score_answer(case, parsed, names_by_sha):
     points = case.get('answer_points') or []
     covered = sum(point_covered(p, parsed['answer']) for p in points)
     gold_named = {(names_by_sha.get(d, d[:12]).lower(), p) for d, p in case['gold']}
-    gold_pages = {p for _, p in case['gold']}
-    cited_gold = any(((d or '').lower(), p) in gold_named if d else p in gold_pages for d, p in parsed['valid_citations'])
+    cited_gold = any(bool(d) and (d.lower(), p) in gold_named for d, p in parsed['valid_citations'])
     insufficient_case = case['category'] == 'insufficient'
     return {
         'answer_point_coverage': covered / len(points) if points and not insufficient_case else None,

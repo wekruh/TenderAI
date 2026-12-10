@@ -1,0 +1,28 @@
+{
+  "cases": 21,
+  "by_category": {
+    "structured": 9,
+    "alternatives": 1,
+    "numeric": 2,
+    "factual": 2,
+    "cross_document": 1,
+    "multi_source": 4,
+    "insufficient": 1,
+    "scope": 1
+  },
+  "by_difficulty": {
+    "easy": 6,
+    "medium": 10,
+    "hard": 5
+  },
+  "by_review_status": {
+    "draft": 21
+  },
+  "multi_source_cases": 14,
+  "evidence_quotes": {
+    "found": 9
+  }
+}
+WARNING: 0 human-verified cases; at least 20 are needed before results count
+ERROR: D05: quote not found on EUSPA_OP_04_25 page 41
+ERROR: X01: quote not found on EUSPA_OP_04_25 page 41
