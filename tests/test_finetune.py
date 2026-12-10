@@ -118,3 +118,35 @@ class TestSyntheticV2(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestFewShot(unittest.TestCase):
+    def setUp(self):
+        from finetune.fewshot import pick_shots
+        read = lambda n: [json.loads(l) for l in (ROOT / 'data/finetune' / n).read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.train, self.test = read('train.jsonl'), read('test_synthetic.jsonl')
+        self.shots = pick_shots(self.train, 6)
+
+    def test_deterministic_and_distinct(self):
+        from finetune.fewshot import pick_shots
+        self.assertEqual(self.shots, pick_shots(self.train, 6))
+        templates = [s['metadata']['template'] for s in self.shots]
+        self.assertEqual(len(self.shots), 6)
+        self.assertEqual(len(set(templates)), 6)
+
+    def test_examples_never_share_a_template_with_test(self):
+        test_templates = {r['metadata']['template'] for r in self.test}
+        self.assertFalse({s['metadata']['template'] for s in self.shots} & test_templates)
+
+    def test_covers_or_and_turkish(self):
+        from finetune.fewshot import TURKISH
+        self.assertTrue(any((json.loads(s['messages'][-1]['content'])['expression'] or {}).get('op') == 'or' for s in self.shots))
+        self.assertTrue(any(TURKISH.search(s['messages'][1]['content']) for s in self.shots))
+
+    def test_with_shots_keeps_question_last(self):
+        from finetune.fewshot import with_shots
+        msgs = self.test[0]['messages'][:-1]
+        out = with_shots(msgs, self.shots)
+        self.assertEqual(out[0], msgs[0]); self.assertEqual(out[-1], msgs[-1])
+        self.assertEqual([m['role'] for m in out[1:-1]], ['user', 'assistant'] * 6)
+        self.assertEqual(with_shots(msgs, []), msgs)
