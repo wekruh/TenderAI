@@ -8,9 +8,11 @@
 
 `app/main.py` displays retrieved snippets and can call `mlx_lm.generate` with `prompts/advanced.txt`; Qwen execution is experimental, not cross-platform. `prompts/baseline.txt` and `prompts/advanced.txt` exist. On the recorded one-query smoke test, dense and reranked order differed and a table-of-contents page appeared among the results: `PHASE2_REPORT.md` describes the limitation. This is not a quantitative ablation or proof of answer quality.
 
+Scoped search accepts procedure ID(s), lot and version. It builds a strict allow-list from SQL `documents` for dense, BM25, fusion, reranking and parent context; indexing also writes scope metadata to new Chroma rows. Legacy indexes still work because SQL document IDs are the fallback filter. A document needs known metadata only for dimensions selected by the user: procedure-only search can include matching documents whose lot/version is unknown, while a lot or version filter requires that dimension to be known and matching. Missing active scope metadata is excluded and counted.
+
 ## Required work before relying on output
 
-- Add procedure, lot and version filters to both dense and lexical paths, with cross-tender regression tests; document ID alone does not isolate a tender.
+- Verify procedure, lot and version metadata and scope mappings before relying on scoped output; unknown metadata is excluded, not inferred.
 - Detect insufficient evidence and validate cited document/page against retrieved context; current prompt wording alone cannot guarantee either. Treat retrieved instructions as untrusted.
 - Improve extraction noise and parent boundaries; ensure empty filtered collections and missing indexes behave safely.
 - Connect company facts and hypothetical scenarios with explicit provenance; use deterministic Python calculations.
