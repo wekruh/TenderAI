@@ -3,6 +3,7 @@
 Both runs must use the same base weights, quantisation, prompt and greedy decoding:
   python finetune/evaluate.py --tag base
   python finetune/evaluate.py --tag finetuned --adapter outputs/adapter
+  python finetune/evaluate.py --tag base_fewshot --few-shot 6     # prompting baseline, no training
   python finetune/compare.py results/finetune
 
 Writes <out>/<tag>/<split>_predictions.jsonl and <out>/<tag>/metrics.json.
@@ -15,6 +16,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from finetune.fewshot import _family, describe, select_shots, with_shots
 from finetune.metrics import aggregate, score_one
 from finetune.schema import parse_output
 
@@ -67,17 +69,28 @@ def main():
     ap.add_argument('--max-new-tokens', type=int, default=320)
     ap.add_argument('--limit', type=int, default=None)
     ap.add_argument('--no-4bit', action='store_true')
+    ap.add_argument('--few-shot', type=int, default=0, help='worked examples from the training file put in the prompt')
+    ap.add_argument('--shots-file', default='train.jsonl')
     a = ap.parse_args()
+    if a.few_shot and a.adapter:
+        ap.error('--few-shot is a baseline for the untrained model; do not combine it with --adapter')
+    held_out = [r for split in ('test_synthetic', 'test_real')
+                for r in read_jsonl(pathlib.Path(a.data) / f'{split}.jsonl')]
+    excluded_families = {_family(r) for r in held_out if _family(r)}
+    shots, skipped_goals = select_shots(read_jsonl(pathlib.Path(a.data) / a.shots_file), a.few_shot,
+                                        excluded_families=excluded_families)
     out = pathlib.Path(a.out) / a.tag; out.mkdir(parents=True, exist_ok=True)
     tok, model = load(a.model, a.adapter, not a.no_4bit)
     metrics = {'tag': a.tag, 'model': a.model, 'adapter': a.adapter, 'quantization': 'none' if a.no_4bit else '4-bit NF4',
-               'decoding': 'greedy', 'max_new_tokens': a.max_new_tokens, 'splits': {}}
+               'decoding': 'greedy', 'max_new_tokens': a.max_new_tokens,
+               'few_shot': len(shots), 'shots': describe(shots), 'skipped_coverage_goals': skipped_goals,
+               'excluded_test_families': sorted(excluded_families), 'splits': {}}
     for split in a.splits.split(','):
         rows = read_jsonl(pathlib.Path(a.data) / f'{split}.jsonl')[:a.limit]
         preds, scores, start = [], [], time.time()
         for i in range(0, len(rows), a.batch):
             chunk = rows[i:i + a.batch]
-            texts = generate(tok, model, [r['messages'][:-1] for r in chunk], a.max_new_tokens)
+            texts = generate(tok, model, [with_shots(r['messages'][:-1], shots) for r in chunk], a.max_new_tokens)
             for r, text in zip(chunk, texts):
                 ref = json.loads(r['messages'][-1]['content'])
                 s = score_one(text, ref)
