@@ -2,6 +2,10 @@
 
 TenderAI is an academic prototype that helps software SMEs inspect public tenders and explore hypothetical investments against **examined historical requirements**. TenderGrowth does not establish legal eligibility or predict contract wins. This is a work in progress: [project status](docs/PROJECT_STATUS.md), [known issues](docs/KNOWN_ISSUES.md), [roadmap](ROADMAP.md).
 
+## Demo
+
+For the live demo setup, Akış walkthrough, and troubleshooting, see [Demo instructions](docs/DEMO.md).
+
 ## Team setup
 
 After accepting the GitHub invitation, clone the private repository and use Python 3.12:
