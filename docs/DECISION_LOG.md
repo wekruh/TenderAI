@@ -1,4 +1,6 @@
 # Karar günlüğü
+2026-12-11 CORE-002: TenderGrowth, fırsatları prosedür + lot ile tekilleştirir; baseline, tekil ve birleşik senaryolarda aynı doğrulama motorunu kullanır. Eksik olgu/kaynak bilinmeyen kalır; yalnızca tüm incelenen kriterleri karşılanan fırsat bu grupta sayılır ve her kriter kaynak/sayfa/inceleme durumu taşır.
+
 2026-12-11 RAG-004: kapsamlı retrieval SQL'deki belge kapsamı allow-list'ini tüm aşamalara uygular; yalnızca kullanıcının seçtiği kapsam boyutlarındaki eksik bilgiler belgeyi dışlar ve sayar. Prosedür-only aramada lot/sürüm bilinmiyor olabilir.
 2026-12-08: modüler Python + SQLite ve hedef Streamlit; gereksiz backend yok. TED ham yanıtları ayrı saklanır. Üç durumlu motor genişletilir; geçersiz/missing kapsam, para birimi ve tarih bilinmeyen olur. Ayrı kaynaklı kanıtla eşdeğerlik ifade edilir; otomatik eşdeğer sayılmaz. MLX smoke test tamamlandı, Windows test edilmedi.
 
