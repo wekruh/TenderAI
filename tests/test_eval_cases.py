@@ -41,18 +41,48 @@ class TestChecks(unittest.TestCase):
 
 
 class TestValidation(unittest.TestCase):
-    def run_validate(self, cases):
-        return validate(cases, snapshot=SNAPSHOT, documents=DOCS)
+    def run_validate(self, cases, reviewers=None):
+        return validate(cases, snapshot=SNAPSHOT, documents=DOCS, reviewers=reviewers)
 
     def test_wrong_expected_value_is_error(self):
         errors, _, _ = self.run_validate([case(check={'kind': 'count', 'where': {}, 'expected': 99})])
         self.assertTrue(any('snapshot gives 3' in e for e in errors))
 
-    def test_ai_cannot_be_human_reviewer(self):
-        errors, _, _ = self.run_validate([case(review={'status': 'human_verified', 'reviewer': 'Claude'}, check={'kind': 'count', 'where': {}, 'expected': 3})])
-        self.assertTrue(any('AI assistant' in e for e in errors))
-        errors, _, _ = self.run_validate([case(review={'status': 'human_verified', 'reviewer': ''})])
-        self.assertTrue(any('named reviewer' in e for e in errors))
+    def test_allowlisted_human_reviewer_passes(self):
+        review = {'status': 'human_verified', 'reviewer': '  Alice Example ', 'drafted_by': 'AI assistant', 'reviewed_at': '2026-12-10'}
+        errors, _, _ = self.run_validate([case(review=review)], reviewers=['alice example'])
+        self.assertEqual(errors, [])
+
+    def test_non_allowlisted_reviewer_fails(self):
+        review = {'status': 'human_verified', 'reviewer': 'Alice Example', 'reviewed_at': '2026-12-10'}
+        errors, _, _ = self.run_validate([case(review=review)])
+        self.assertTrue(any('allowlist' in e for e in errors))
+
+    def test_ai_names_are_blocked_as_whole_words(self):
+        for name in ('ChatGPT', 'Anthropic Claude', ' claude'):
+            with self.subTest(name=name):
+                review = {'status': 'human_verified', 'reviewer': name, 'reviewed_at': '2026-12-10'}
+                errors, _, _ = self.run_validate([case(review=review)], reviewers=[name])
+                self.assertTrue(any('AI assistant' in e for e in errors))
+
+    def test_aiden_is_not_blocked(self):
+        review = {'status': 'human_verified', 'reviewer': 'Aiden', 'reviewed_at': '2026-12-10'}
+        errors, _, _ = self.run_validate([case(review=review)], reviewers=['Aiden'])
+        self.assertEqual(errors, [])
+
+    def test_human_verified_requires_reviewed_at(self):
+        review = {'status': 'human_verified', 'reviewer': 'Alice Example'}
+        errors, _, _ = self.run_validate([case(review=review)], reviewers=['Alice Example'])
+        self.assertTrue(any('reviewed_at' in e for e in errors))
+
+    def test_reviewer_must_differ_from_drafter(self):
+        review = {'status': 'human_verified', 'reviewer': 'Alice Example', 'drafted_by': ' alice example ', 'reviewed_at': '2026-12-10'}
+        errors, _, _ = self.run_validate([case(review=review)], reviewers=['Alice Example'])
+        self.assertTrue(any('differ from drafted_by' in e for e in errors))
+
+    def test_missing_check_expected_is_error(self):
+        errors, _, _ = self.run_validate([case(check={'kind': 'count', 'where': {}})])
+        self.assertTrue(any('check.expected missing' in e for e in errors))
 
     def test_document_case_needs_evidence_and_known_document(self):
         errors, _, _ = self.run_validate([case(sources=['document'], category='factual')])

@@ -9,6 +9,8 @@ python scripts/validate_eval.py --strict # also fails until 20 cases are human-v
 
 **Status: draft.** All current cases were drafted by an AI assistant on 2026-12-08 and are **not ground truth until a named team member verifies them**. Experiments run on drafts must be labelled as preliminary.
 
+The validator accepts `human_verified` only when `reviewer` is listed in [`reviewers.json`](reviewers.json), `reviewed_at` is a non-empty ISO date, and the reviewer differs from `drafted_by` when present. Names are matched after trimming and without case sensitivity. The checked-in allowlist is intentionally empty; the team must add real reviewer names. An additional whole-word blocklist rejects obvious AI names even if they are listed.
+
 ## Fields
 
 | Field | Meaning |
@@ -34,5 +36,5 @@ Structured (`S`) answers refer to the checked-in 300-notice TED snapshot, which 
 
 1. Open the PDF at the given page and confirm the quote and that `expected_answer` follows from it; for `S`/`M` cases confirm the question is meaningful (the validator already recomputes the value).
 2. Fix the question or answer if needed; reject cases that are ambiguous.
-3. Set `review.status` to `human_verified` (or `rejected`), your name in `reviewer`, the date in `reviewed_at`. AI assistants may not be reviewers.
+3. Add the real team reviewer name to `reviewers.json`, then set `review.status` to `human_verified` (or `rejected`), your name in `reviewer`, and the date in `reviewed_at`. AI assistants may not be reviewers.
 4. Run `python scripts/validate_eval.py` and open a PR. The two teammates should not verify only their own drafted cases.
