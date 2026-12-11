@@ -74,6 +74,19 @@ class NaNReranker:
         return [float('nan') for _ in pairs]
 
 
+class PromotableNaNReranker:
+    class Model:
+        promoted = False
+        def double(self):
+            self.promoted = True
+
+    def __init__(self):
+        self.model = self.Model()
+
+    def predict(self, pairs, **kwargs):
+        return list(range(len(pairs))) if self.model.promoted else [float('nan') for _ in pairs]
+
+
 def searcher():
     s = Search.__new__(Search)
     s.db, s.embed, s.col, s._cross = RowsDB(), Embed(), Collection(), Reranker()
@@ -146,11 +159,38 @@ class ScopeFilterTests(unittest.TestCase):
         self.assertTrue(hits.rerank_warning)
         self.assertTrue(all(h['rerank_score'] is None for h in hits))
 
+    def test_non_finite_rerank_retries_after_float64_promotion(self):
+        s = searcher()
+        s._cross = PromotableNaNReranker()
+        hits = s.search('common phrase', procedure_ids=['P1'], hybrid=False,
+                        parent=False, rerank=True)
+        self.assertTrue(s._cross.model.promoted)
+        self.assertTrue(all(h['rerank_score'] is not None for h in hits))
+        self.assertIsNone(hits.rerank_warning)
+
     def test_no_filter_preserves_previous_cross_document_behavior(self):
         s = searcher()
         hits = s.search('common phrase', hybrid=True, parent=True, rerank=False)
         self.assertEqual({h['document_id'] for h in hits}, {'a','b','unknown','unknown_lot'})
         self.assertEqual(hits.scope_unknown_documents_skipped, 0)
+
+    def test_multi_procedure_scope_reserves_at_least_one_hit_each(self):
+        s = searcher()
+        s.db.db.execute('delete from documents')
+        s.db.db.execute('delete from chunks')
+        s.db.db.execute('delete from pages')
+        docs = [('a1','P1',None,None),('a2','P1',None,None),('a3','P1',None,None),('b1','P2',None,None)]
+        s.db.db.executemany('insert into documents values(?,?,?,?)', docs)
+        chunks = [(f'c{i}', ident, 1, 'fixed', f'p{i}', f'common phrase {ident}')
+                  for i, ident in enumerate(d[0] for d in docs)]
+        s.db.db.executemany('insert into chunks values(?,?,?,?,?,?)', chunks)
+        s.db.db.executemany('insert into pages values(?,?,?)', [(d[0],1,'text') for d in docs])
+        s.db.db.commit()
+        s.col.count = lambda: 4
+        s.col.query = lambda **kwargs: {'ids': [['c0','c1','c2','c3']]}
+        hits = s.search('common phrase', k=2, procedure_ids=['P1','P2'],
+                        hybrid=True, parent=False, rerank=False)
+        self.assertEqual({h['procedure_id'] for h in hits}, {'P1','P2'})
 
 
 if __name__ == '__main__':
