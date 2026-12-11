@@ -7,14 +7,14 @@
   "max_new_tokens": 320,
   "splits": {
     "test_real": {
-      "n": 5,
+      "n": 4,
       "json_valid": 1.0,
-      "schema_valid": 0.2,
-      "type": 0.6,
-      "scope": 0.2,
+      "schema_valid": 0.25,
+      "type": 0.75,
+      "scope": 0.0,
       "mandatory": 1.0,
       "null_correct": 1.0,
-      "logic_correct": 0.8,
+      "logic_correct": 1.0,
       "exact": 0.0,
       "atom_precision": 0.0,
       "atom_recall": 0.0,
@@ -22,10 +22,11 @@
       "core_precision": 0.0,
       "core_recall": 0.0,
       "core_f1": 0.0,
-      "field_precision": 0.6667,
-      "field_recall": 0.5714,
-      "field_f1": 0.6154,
-      "seconds_per_example": 2.0
+      "field_precision": 0.6,
+      "field_recall": 0.6,
+      "field_f1": 0.6,
+      "seconds_per_example": 2.0,
+      "excluded_prediction_rows": 1
     },
     "test_synthetic": {
       "n": 148,
