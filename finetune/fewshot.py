@@ -1,7 +1,7 @@
 """Few-shot prompting baseline: the base model with worked examples in the prompt, no training.
 
-The examples come from the training file only. Splits are template-disjoint, so no example shares a
-phrasing template with the validation or test sets. Selection is deterministic: the same k always gives
+The examples come from the training file only. Selected shots are family-disjoint from held-out data.
+Selection is deterministic: the same inputs always give
 the same examples, in the same order, for every test input.
 """
 import json
@@ -19,6 +19,14 @@ def _excerpt(row):
     return row['messages'][1]['content']
 
 
+def _family(row):
+    metadata = row.get('metadata', {})
+    if metadata.get('family'):
+        return metadata['family']
+    template = metadata.get('template')
+    return template.rsplit(':', 1)[0] if template else None
+
+
 # Behaviours the error analysis showed the model needs to see at least once, in order of priority.
 WANTED = [
     ('or', lambda r, t: (t.get('expression') or {}).get('op') == 'or'),
@@ -29,14 +37,20 @@ WANTED = [
 ]
 
 
-def pick_shots(rows, k, seed=0, max_chars=600):
+def pick_shots(rows, k, seed=0, max_chars=600, excluded_families=()):
     """Pick k training rows: first one per behaviour in WANTED, then one per still-unseen type.
 
     Short excerpts only (max_chars), so the prompt stays a manageable length.
     """
+    return select_shots(rows, k, seed, max_chars, excluded_families)[0]
+
+
+def select_shots(rows, k, seed=0, max_chars=600, excluded_families=()):
+    """Select eligible shots and report coverage goals unavailable without family leakage."""
     if k <= 0:
-        return []
-    pool = [r for r in rows if len(_excerpt(r)) <= max_chars]
+        return [], []
+    excluded_families = set(excluded_families)
+    pool = [r for r in rows if len(_excerpt(r)) <= max_chars and _family(r) not in excluded_families]
     random.Random(seed).shuffle(pool)
     chosen, templates = [], set()
 
@@ -44,7 +58,7 @@ def pick_shots(rows, k, seed=0, max_chars=600):
         chosen.append(row)
         templates.add(row.get('metadata', {}).get('template'))
 
-    for _, wanted in WANTED:
+    for name, wanted in WANTED:
         if len(chosen) >= k:
             break
         for r in pool:
@@ -64,7 +78,9 @@ def pick_shots(rows, k, seed=0, max_chars=600):
             break
         if r not in chosen:
             take(r)
-    return chosen
+    skipped = [name for name, wanted in WANTED
+               if not any(wanted(r, _target(r)) for r in chosen)]
+    return chosen, skipped
 
 
 def with_shots(messages, shots):

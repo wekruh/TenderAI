@@ -16,7 +16,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from finetune.fewshot import describe, pick_shots, with_shots
+from finetune.fewshot import _family, describe, select_shots, with_shots
 from finetune.metrics import aggregate, score_one
 from finetune.schema import parse_output
 
@@ -74,12 +74,17 @@ def main():
     a = ap.parse_args()
     if a.few_shot and a.adapter:
         ap.error('--few-shot is a baseline for the untrained model; do not combine it with --adapter')
-    shots = pick_shots(read_jsonl(pathlib.Path(a.data) / a.shots_file), a.few_shot)
+    held_out = [r for split in ('test_synthetic', 'test_real')
+                for r in read_jsonl(pathlib.Path(a.data) / f'{split}.jsonl')]
+    excluded_families = {_family(r) for r in held_out if _family(r)}
+    shots, skipped_goals = select_shots(read_jsonl(pathlib.Path(a.data) / a.shots_file), a.few_shot,
+                                        excluded_families=excluded_families)
     out = pathlib.Path(a.out) / a.tag; out.mkdir(parents=True, exist_ok=True)
     tok, model = load(a.model, a.adapter, not a.no_4bit)
     metrics = {'tag': a.tag, 'model': a.model, 'adapter': a.adapter, 'quantization': 'none' if a.no_4bit else '4-bit NF4',
                'decoding': 'greedy', 'max_new_tokens': a.max_new_tokens,
-               'few_shot': len(shots), 'shots': describe(shots), 'splits': {}}
+               'few_shot': len(shots), 'shots': describe(shots), 'skipped_coverage_goals': skipped_goals,
+               'excluded_test_families': sorted(excluded_families), 'splits': {}}
     for split in a.splits.split(','):
         rows = read_jsonl(pathlib.Path(a.data) / f'{split}.jsonl')[:a.limit]
         preds, scores, start = [], [], time.time()
