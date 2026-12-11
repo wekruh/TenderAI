@@ -1,0 +1,10 @@
+{
+  "excluded": [
+    {
+      "id": "hpc_f1",
+      "excerpt": "Excerpt:\nAverage yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000.",
+      "reason": "The excerpt overlaps a near-identical synthetic training template and is excluded from evaluation scoring.",
+      "date": "2026-12-11"
+    }
+  ]
+}

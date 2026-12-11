@@ -4,6 +4,10 @@
 
 Adapt a pretrained generative model to turn a source excerpt into structured requirement JSON while distinguishing company, product and staff targets, mandatory/optional status, alternatives and unknown values. `verification_phase2/FINE_TUNING_REPORT.md` records an actual Qwen2.5 1.5B 4-bit MLX/LoRA smoke run: ten steps on two training examples, with two validation examples and one held-out example from separate procedures. It shows the tool ran, not that quality improved or the assignment is complete. The local adapter is excluded from Git. Windows RTX 4060 execution has not been tested; `verification_phase2/WINDOWS_GPU_TRAINING_GUIDE.md` and `verification_phase2/code/windows_train.py` are an unverified starting point.
 
+## Current implementation (2026-12-08)
+
+The working pipeline is in [`finetune/`](../finetune/README.md): synthetic training data from 27 requirement families with template-disjoint validation/test splits, a small real held-out set (draft labels), QLoRA training for Qwen2.5-1.5B-Instruct on a Kaggle T4, base vs fine-tuned evaluation with field-level metrics and a Kaggle notebook. It was smoke-tested on CPU with a tiny model only; the real GPU run and its results are pending. Training data is synthetic by decision (see DECISION_LOG); the headline comparison must use real excerpts.
+
 ## Data and experiment gates
 
 1. Human-review source clauses and labels; preserve page, procedure, version, reviewer, uncertain values and exact AND/OR alternatives. Keep synthetic examples clearly marked and never use them as real tender evidence.
