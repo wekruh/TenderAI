@@ -4,9 +4,23 @@ import streamlit as st
 from database.store import initialize,seed,record_review,import_reviews
 from core.growth.compare import compare_growth
 st.set_page_config(page_title='TenderAI',layout='wide');st.title('TenderAI — araştırma prototipi')
-c=initialize();seed(c)
-page=st.sidebar.radio('Modül',['İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
-if page=='İnceleme':
+@st.cache_resource
+def _database():
+    conn = initialize()
+    try:
+        seed(conn)
+    except Exception:
+        conn.rollback()
+        conn.close()
+        raise
+    return conn
+
+c=_database()
+page=st.sidebar.radio('Modül',['Akış','İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
+if page=='Akış':
+ from app.flow_page import render
+ render(st,c)
+elif page=='İnceleme':
  st.caption('Yalnızca gerçek insan incelemesi onay sayılır. Önce adayları düzenleyin ve kaynak bağlamını kontrol edin.')
  stats=c.execute('select status,count(*) n from review_candidates group by status').fetchall();st.write({r['status']:r['n'] for r in stats})
  status=st.selectbox('Durum',['unreviewed','approved','rejected','uncertain']);rows=[dict(r) for r in c.execute('select * from review_candidates where status=? limit 500',(status,)).fetchall()]
