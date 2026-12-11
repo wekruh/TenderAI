@@ -1,4 +1,6 @@
 # Karar günlüğü
+2026-12-11 CORE-002: TenderGrowth, fırsatları prosedür + lot ile tekilleştirir; baseline, tekil ve birleşik senaryolarda aynı doğrulama motorunu kullanır. Eksik olgu/kaynak bilinmeyen kalır; yalnızca tüm incelenen kriterleri karşılanan fırsat bu grupta sayılır ve her kriter kaynak/sayfa/inceleme durumu taşır.
+
 2026-12-08: modüler Python + SQLite ve hedef Streamlit; gereksiz backend yok. TED ham yanıtları ayrı saklanır. Üç durumlu motor genişletilir; geçersiz/missing kapsam, para birimi ve tarih bilinmeyen olur. Ayrı kaynaklı kanıtla eşdeğerlik ifade edilir; otomatik eşdeğer sayılmaz. MLX smoke test tamamlandı, Windows test edilmedi.
 
 2026-12-08 Faz 2: Chroma + all-MiniLM-L6-v2, BM25/RRF ve ms-marco MiniLM cross-encoder ilk yerel retrieval denemesi için seçildi; kalite kesinleşmedi. DOCX düzen tabanlı sayfa numarası bulunmadığından tek belge bölümü olarak işleniyor. İlk generative model çıktısı konu/prosedür belirtilmediğinde yanlış genellenebilir; ilan ve lot bağlamı ile kaynak doğrulaması sonraki önceliktir. SQLite inceleme olayları denetim iziyle saklanır; gerçek insan onayı kaydedilmeden eğitim dışa aktarımı yapılmaz.
