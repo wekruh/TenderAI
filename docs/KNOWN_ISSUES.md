@@ -1,6 +1,6 @@
 # Known limitations
 
-- Retrieval has document ID filtering only; procedure/lot/version isolation, citation checking and reliable insufficient-evidence handling are incomplete. Cross-tender results can be misinterpreted. See `RAG-004` and `RAG-006`.
+- Scoped retrieval filters by the selected procedure/lot/version dimensions and excludes unknown values only for those dimensions; document mappings still need verification. Citation checking and reliable insufficient-evidence handling are incomplete. See `RAG-004` and `RAG-006`.
 - Candidate annotations are machine-generated and unreviewed; five partially reviewed records are not a validated dataset. Procedure/lot and document-version links remain incomplete (`DATA-001`, `DATA-002`). Candidate counts may vary by extraction library version.
 - Local SQLite, Chroma, PDFs and model weights are excluded from Git. Bootstrap downloads official files; a changed document hash or unavailable source can block it. Existing review decisions are local.
 - Review exports/imports are manual, compare IDs/source text and report conflicts without overwriting. Reviewer identity is not authenticated and simultaneous shared-DB editing is unverified. Only import a trusted teammate's export.
