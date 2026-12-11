@@ -40,3 +40,7 @@ verification_phase2/data/requirement_candidates_unreviewed.json
 
 verification/ASSIGNMENT_COMPLIANCE.md
 api_output/
+outputs/
+tenderai_finetune_kaggle.zip
+tenderai_ft_results.zip
+models/
