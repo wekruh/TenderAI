@@ -13,7 +13,7 @@ The canonical DDL is [`database/schema.sql`](../database/schema.sql); `database/
 | `review_candidates`, `review_events` | candidate ID; human review status and append-only review event | Export/import is manual and reviewer identity is not authenticated. |
 | `pages`, `chunks` | document ID + page; chunk ID, strategy and parent | Parent is currently an entire PDF page, not a verified semantic section. |
 
-`database/requirement.schema.json` is a minimal schema, not a complete validator for the rule language. Real data, version and source checks require more work. `database/store.py` uses parameterized SQL, foreign keys and transactions. Bootstrap preserves existing notice/review files and inserts candidate rows without overwriting existing decisions; consult the code before changing this behavior.
+`database/requirement.schema.json` is a minimal schema, not a complete validator for the rule language. It allows `unreviewed`, `machine_extracted` and `human_verified` requirement states; `machine_extracted` does not mean a person reviewed the row. `requirements.metadata_json` holds optional importer/provenance metadata (including AI draft labels) and is added to older databases by `database.store.initialize`. Real data, version and source checks require more work. `database/store.py` uses parameterized SQL, foreign keys and transactions. Bootstrap preserves existing notice/review files and inserts candidate rows without overwriting existing decisions; consult the code before changing this behavior.
 
 ## Rule facts and expressions
 
