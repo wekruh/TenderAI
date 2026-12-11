@@ -75,8 +75,17 @@ def canonical(obj):
 
 def score_one(prediction_text, reference):
     pred = parse_output(prediction_text) if isinstance(prediction_text, str) else prediction_text
+    if pred is None or not isinstance(pred, dict):
+        return {
+            'json_valid': False, 'schema_valid': False,
+            'type': False, 'scope': False, 'mandatory': False,
+            'null_correct': False, 'logic_correct': False,
+            'atom_tp': 0, 'atom_pred': 0, 'atom_ref': len(atoms(reference.get('expression'))),
+            'core_tp': 0, 'core_pred': 0, 'core_ref': len(atoms(reference.get('expression'))),
+            'field_tp': 0, 'field_pred': 0, 'field_ref': len(atoms(reference.get('expression'))),
+            'exact': False,
+        }
     result = {'json_valid': pred is not None}
-    pred = pred or {}
     result['schema_valid'] = result['json_valid'] and not validate_target(pred)
     for key in ('type', 'scope', 'mandatory'):
         result[key] = pred.get(key) == reference[key]
