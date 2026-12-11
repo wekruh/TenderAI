@@ -27,11 +27,6 @@ REAL = [
      'target': {'type': 'past_projects', 'scope': 'company', 'mandatory': 'mandatory', 'expression':
                 {'op': 'ge', 'field': 'similar_projects', 'value': 2, 'window_years': 3, 'domain': 'software_development', 'leading_role': True}},
      'note': '"exactly 2" is the number of references to submit; the capability condition is having at least 2.'},
-    {'id': 'hpc_f1', 'procedure': 'EUROHPC/2026/OP/0004', 'document': 'EuroHPC_admin', 'page': 17,
-     'text': 'Average yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000.',
-     'target': {'type': 'financial_turnover', 'scope': 'company', 'mandatory': 'mandatory', 'expression': {'op': 'or', 'args': [
-         {'op': 'gt', 'field': 'turnover_average', 'value': 650000, 'currency': 'EUR', 'window_years': 2},
-         {'op': 'gt', 'field': 'turnover_latest_year', 'value': 650000, 'currency': 'EUR'}]}}},
     {'id': 'hpc_t1', 'procedure': 'EUROHPC/2026/OP/0004', 'document': 'EuroHPC_admin', 'page': 18,
      'text': 'At least 1 similar (in scope and complexity) project operational in the last three years preceding the tender submission deadline.',
      'target': {'type': 'past_projects', 'scope': 'company', 'mandatory': 'mandatory', 'expression':

@@ -6,7 +6,7 @@ Produced by `scripts/kaggle_rag_experiments.ipynb` on Kaggle (Tesla T4): the 9 s
 
 ## Retrieval (page level, n=10)
 
-| Config | Recall@1 | Recall@3 | Recall@5 | MRR | s/query |
+| Config | Recall@1 | Recall@3 | Recall@5 | MRR@5 | s/query |
 |---|---:|---:|---:|---:|---:|
 | Dense, fixed chunks | 0.10 | 0.70 | 0.70 | 0.383 | 0.050 |
 | Dense, section chunks | 0.15 | 0.55 | 0.55 | 0.400 | 0.026 |
@@ -17,10 +17,10 @@ Produced by `scripts/kaggle_rag_experiments.ipynb` on Kaggle (Tesla T4): the 9 s
 
 Findings:
 
-1. **Hybrid search is the clear gain.** Recall@1 0.10 → 0.60, MRR 0.383 → 0.717. Tender questions name exact terms (amounts, "ISO 27001", reference numbers) that BM25 matches and the MiniLM embedding misses.
+1. **Hybrid search is the clear gain.** Recall@1 0.10 → 0.60, MRR@5 0.383 → 0.717. Tender questions name exact terms (amounts, "ISO 27001", reference numbers) that BM25 matches and the MiniLM embedding misses.
 2. **Parent-page context does not change the ranking**, as expected: it only changes what the model reads. Its effect on answers was not measured separately.
-3. **Reranking with the general `ms-marco-MiniLM-L-6-v2` cross-encoder made ranking worse** (MRR 0.717 → 0.542). In D02 and M04 it moved EuroHPC_admin p17 (the turnover table) out of the top 3 and put p49 first: a blank commitment-letter template that mentions "financial and economic capacity" and "minimum levels". The model was trained on web search questions and prefers prose that talks about the topic over a table that states the number.
-4. **Chunking:** with dense search alone, section chunks rank the first page slightly better (MRR 0.383 → 0.400) but miss more by rank 3. In the full pipeline, section chunks are better (MRR 0.542 → 0.628). Neither result is decisive at n=10.
+3. **Reranking with the general `ms-marco-MiniLM-L-6-v2` cross-encoder made ranking worse** (MRR@5 0.717 → 0.542). In D02 and M04 it moved EuroHPC_admin p17 (the turnover table) out of the top 3 and put p49 first: a blank commitment-letter template that mentions "financial and economic capacity" and "minimum levels". The model was trained on web search questions and prefers prose that talks about the topic over a table that states the number.
+4. **Chunking:** with dense search alone, section chunks rank the first page slightly better (MRR@5 0.383 → 0.400) but miss more by rank 3. In the full pipeline, section chunks are better (MRR@5 0.542 → 0.628). Neither result is decisive at n=10.
 5. D03 (EuroHPC_admin p18, technical capacity) is not in the top 3 for any configuration.
 
 Recommendation, pending team review: use hybrid + parent page with fixed chunks as the default and keep the reranker optional until a domain-suited reranker is tried.
@@ -28,6 +28,7 @@ Recommendation, pending team review: use hybrid + parent page with fixed chunks 
 ## Generation: baseline vs advanced prompt (n=11)
 
 The generation step used the full pipeline (hybrid + parent page + rerank, top pages), so the retrieval failures above reach the answers.
+The baseline prompt intentionally omits the untrusted-document instruction included in the advanced prompt, as part of the prompt comparison.
 
 | Prompt | Point coverage* | Cites gold page | Unsupported citation | "Insufficient" handled | JSON valid |
 |---|---:|---:|---:|---:|---:|
