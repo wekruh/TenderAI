@@ -1,0 +1,103 @@
+"""Fast, offline AppTest coverage for the guided user flow."""
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+try:
+    from streamlit.testing.v1 import AppTest
+except ImportError:
+    AppTest = None
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+class FakeSearch:
+    def search(self, query, **kwargs):
+        self.scope = kwargs.get('procedure_ids')
+        return [dict(document_id='doc-1', page=3, context='Tender text excerpt', text='Tender text excerpt', retrieval_score=0.2)]
+
+
+@unittest.skipIf(AppTest is None, 'Streamlit is not installed in this Python environment')
+class AppFlowTests(unittest.TestCase):
+    def setUp(self):
+        from database.store import initialize
+        self.temp = tempfile.TemporaryDirectory()
+        self.db_path = pathlib.Path(self.temp.name) / 'flow.sqlite'
+        self.conn = initialize(self.db_path)
+        self._seed_data()
+        self.patches = [
+            patch('database.store.initialize', side_effect=lambda: __import__('database.store', fromlist=['connect']).connect(self.db_path)),
+            patch('database.store.seed', return_value=None),
+            patch('app.search_cache.get_search', return_value=FakeSearch()),
+            patch.dict(sys.modules, {'core.models.local_model': None}),
+        ]
+        for p in self.patches: p.start()
+        self.app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=10).run()
+
+    def tearDown(self):
+        for p in reversed(self.patches): p.stop()
+        self.conn.close()
+        self.temp.cleanup()
+
+    def _seed_data(self):
+        c = self.conn
+        c.execute("insert into procedures(id,title,country) values('P-001','Test procedure','TR')")
+        for i in range(167):
+            pid = 'P-001' if i == 0 else f'P-{i:03d}'
+            c.execute('insert or ignore into procedures(id) values(?)', (pid,))
+            c.execute('insert into notices(id,procedure_id,published,form_type,source_url,raw_json) values(?,?,?,?,?,?)',
+                      (f'N-{i:03d}', pid, '2026-01-01', 'competition', f'https://example.test/{i}', json.dumps({'title':'Tender '+str(i),'procedure-identifier':pid})))
+        c.execute("insert into documents(id,procedure_id,source_url,pages,verification_status) values('doc-1','P-001','https://example.test/spec.pdf',12,'candidate')")
+        c.execute("insert into requirements(id,procedure_id,document_id,page,original_text,target,mandatory_status,expression_json,verification_status) values('R-1','P-001','doc-1',3,'ISO 27001 gerekli','certification','mandatory','{\"op\":\"eq\",\"field\":\"iso27001\",\"value\":true}','candidate')")
+        c.execute("insert into chunks(id,document_id,page,strategy,parent_id,text) values('chunk-1','doc-1',3,'fixed','chunk-1','Tender text excerpt')")
+        c.commit()
+
+    def _click(self, label):
+        button = next(b for b in self.app.button if b.label == label)
+        button.click().run()
+
+    def test_integrated_flow_profile_notice_requirements_scenario_question(self):
+        self.assertIn('Akış', [r.value for r in self.app.radio])
+        # Create a company.
+        self.app.text_input[0].set_value('FlowCo')
+        self.app.text_area[0].set_value('{"iso27001": {"value": true}}')
+        self._click('Profil kaydet')
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+        self.assertEqual(self.conn.execute("select count(*) from companies where id='FlowCo'").fetchone()[0], 1)
+        self.assertEqual(self.conn.execute("select count(*) from companies where id='FlowCo'").fetchone()[0], 1)
+        # Edit the prefilled existing profile.
+        self.app.text_area[0].set_value('{"iso27001": {"value": false}}')
+        self._click('Profil kaydet')
+        self.assertIn('false', self.conn.execute("select profile_json from companies where id='FlowCo'").fetchone()[0])
+        # The notice flow reports the full result set rather than hiding entries after 100.
+        self.assertTrue(any('167 / 167 ilan gösteriliyor' in x.value for x in self.app.caption))
+        # Select the notice tied to the requirement under test.
+        choice = next(x for x in self.app.selectbox if x.label == 'İlan seçin')
+        choice.select('N-000 · P-001 · 2026-01-01 · competition').run()
+        # Unknown result must be visible and remain unknown for an empty company profile.
+        company_selector = next(x for x in self.app.selectbox if x.label == 'Profil seçin veya oluşturun')
+        company_selector.select('FlowCo (temsili)').run()
+        next(x for x in self.app.text_area if x.label == 'Şirket bilgileri JSON').set_value('{}')
+        self._click('Profil kaydet')
+        self.assertTrue(any('unknown' in str(x.value).lower() for x in self.app.dataframe), [repr(x.value) for x in self.app.dataframe])
+        # Scenario changes are saved and the comparison action calls the core engine.
+        next(x for x in self.app.text_area if x.label == 'Varsayımsal değişiklik JSON').set_value('{"iso27001": {"value": true}}')
+        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
+        self.assertEqual(self.conn.execute('select count(*) from scenarios').fetchone()[0], 1)
+        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Senaryo 1').run()
+        next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
+        self.assertTrue(any('Baseline' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Combined scenario' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Seçilen prosedür' in str(x.value) for x in self.app.markdown))
+        # Scoped question uses a mocked retriever and unavailable model path.
+        self.app.text_input[-1].set_value('Kaynak nedir?')
+        next(x for x in self.app.button if x.label == 'Kaynakları ara').click().run()
+        self.assertTrue(any('Tender text excerpt' in x.value for x in self.app.text))
+        self.assertTrue(any('yalnızca kaynaklar' in x.value for x in self.app.info))
+
+
+if __name__ == '__main__':
+    unittest.main()
