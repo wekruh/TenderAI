@@ -1,46 +1,203 @@
 """Local dense/BM25 retrieval with optional RRF, parent context and cross-encoder."""
-import pathlib,sys,re
-ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
-import chromadb
-from sentence_transformers import SentenceTransformer,CrossEncoder
-from rank_bm25 import BM25Okapi
+import pathlib
+import re
+import sys
+import logging
+import math
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
 from database.store import connect
-MODEL='sentence-transformers/all-MiniLM-L6-v2'; RERANK='cross-encoder/ms-marco-MiniLM-L-6-v2'
-def tokens(s):return re.findall(r'\w+',s.lower())
+
+MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
+RERANK = 'cross-encoder/ms-marco-MiniLM-L-6-v2'
+logger = logging.getLogger(__name__)
+
+
+def tokens(s):
+    return re.findall(r'\w+', s.lower())
+
+
+class SearchResults(list):
+    """List-compatible hits with scope diagnostics, including for empty searches."""
+
+    def __init__(self, *args, scope_unknown_documents_skipped=0, scope=None,
+                 rerank_warning=None):
+        super().__init__(*args)
+        self.scope_unknown_documents_skipped = scope_unknown_documents_skipped
+        self.scope = scope or {}
+        self.rerank_warning = rerank_warning
+
+
 class Search:
- def __init__(self):
-  self.db=connect();self.client=chromadb.PersistentClient(path=str(ROOT/'data/processed/chroma'));self.embed=SentenceTransformer(MODEL);self.col=self.client.get_or_create_collection('tender_chunks',metadata={'hnsw:space':'cosine'})
- def index(self,strategy='fixed'):
-  rows=self.db.execute('select * from chunks where strategy=?',(strategy,)).fetchall()
-  for start in range(0,len(rows),64):
-   batch=rows[start:start+64];texts=[r['text'] for r in batch]; vectors=self.embed.encode(texts,normalize_embeddings=True).tolist()
-   self.col.upsert(ids=[r['id'] for r in batch],documents=texts,embeddings=vectors,metadatas=[{'document_id':r['document_id'],'page':r['page'],'strategy':strategy,'parent_id':r['parent_id']} for r in batch])
-  return len(rows)
- def search(self,query,k=5,strategy='fixed',hybrid=True,parent=True,rerank=True,document_id=None):
-  where={'$and':[{'strategy':{'$eq':strategy}},{'document_id':{'$eq':document_id}}]} if document_id else {'strategy':{'$eq':strategy}}
-  dense=self.col.query(query_embeddings=self.embed.encode([query],normalize_embeddings=True).tolist(),n_results=min(30,self.col.count()),where=where)
-  ids=dense['ids'][0];scores={id:1/(60+i+1) for i,id in enumerate(ids)}
-  rows=self.db.execute('select * from chunks where strategy=?'+(' and document_id=?' if document_id else ''),(strategy,document_id) if document_id else (strategy,)).fetchall();lookup={r['id']:dict(r) for r in rows}
-  if hybrid and rows:
-   bm=BM25Okapi([tokens(r['text']) for r in rows]);s=bm.get_scores(tokens(query)); order=sorted(range(len(rows)),key=lambda i:s[i],reverse=True)[:30]
-   for rank,i in enumerate(order):
-    if s[i]>0:scores[rows[i]['id']]=scores.get(rows[i]['id'],0)+1/(61+rank)
-  candidates=[lookup[id] for id in sorted(scores,key=scores.get,reverse=True)[:30] if id in lookup]
-  for r in candidates:r['retrieval_score']=scores[r['id']]
-  if rerank and candidates:
-   if getattr(self,'_cross',None) is None:self._cross=CrossEncoder(RERANK)  # load once, not per query
-   cross=self._cross;vals=cross.predict([(query,r['text']) for r in candidates]);
-   for r,v in zip(candidates,vals):r['rerank_score']=float(v)
-   candidates.sort(key=lambda r:r['rerank_score'],reverse=True)
-  result=[];seen=set()
-  for r in candidates:
-   if parent and r['parent_id'] in seen:continue
-   seen.add(r['parent_id'])
-   if parent:r['context']=self.db.execute('select text from pages where document_id=? and page=?',(r['document_id'],r['page'])).fetchone()[0][:3500]
-   else:r['context']=r['text']
-   result.append(r)
-   if len(result)>=k:break
-  return result
-if __name__=='__main__':
- import json
- s=Search();print('indexed',s.index());print(json.dumps(s.search('What is the minimum annual turnover?'),ensure_ascii=False,indent=2))
+    def __init__(self):
+        import chromadb
+        from sentence_transformers import SentenceTransformer
+
+        self.db = connect()
+        self.client = chromadb.PersistentClient(path=str(ROOT / 'data/processed/chroma'))
+        self.embed = SentenceTransformer(MODEL)
+        self.col = self.client.get_or_create_collection('tender_chunks', metadata={'hnsw:space': 'cosine'})
+
+    def index(self, strategy='fixed'):
+        """Upsert chunks with document scope metadata; old collections remain readable."""
+        rows = self.db.execute(
+            'select c.*,d.procedure_id,d.lot_id,d.version from chunks c '
+            'left join documents d on d.id=c.document_id where c.strategy=?', (strategy,)
+        ).fetchall()
+        for start in range(0, len(rows), 64):
+            batch = rows[start:start + 64]
+            texts = [r['text'] for r in batch]
+            vectors = self.embed.encode(texts, normalize_embeddings=True).tolist()
+            metadata = []
+            for r in batch:
+                item = {'document_id': r['document_id'], 'page': r['page'],
+                        'strategy': strategy, 'parent_id': r['parent_id']}
+                for key in ('procedure_id', 'lot_id', 'version'):
+                    if r[key] is not None:
+                        item[key] = r[key]
+                metadata.append(item)
+            self.col.upsert(ids=[r['id'] for r in batch], documents=texts,
+                            embeddings=vectors, metadatas=metadata)
+        return len(rows)
+
+    def _scope_documents(self, procedure_ids, lot, version, document_id):
+        """Return documents matching the requested dimensions and count relevant unknowns."""
+        rows = self.db.execute('select id,procedure_id,lot_id,version from documents').fetchall()
+        eligible, unknown = set(), set()
+        filters = []
+        if procedure_ids is not None:
+            filters.append(('procedure_id', set(procedure_ids)))
+        if lot is not None:
+            filters.append(('lot_id', lot))
+        if version is not None:
+            filters.append(('version', version))
+        for row in rows:
+            d = dict(row)
+            if document_id and d['id'] != document_id:
+                continue
+            mismatch = False
+            missing = False
+            for key, expected in filters:
+                actual = d.get(key)
+                if actual is None or not str(actual).strip():
+                    missing = True
+                elif isinstance(expected, set):
+                    mismatch = actual not in expected
+                elif actual != expected:
+                    mismatch = True
+            if mismatch:
+                continue
+            if missing:
+                unknown.add(d['id'])
+                continue
+            eligible.add(d['id'])
+        return eligible, len(unknown)
+
+    def search(self, query, k=5, strategy='fixed', hybrid=True, parent=True,
+               rerank=True, document_id=None, procedure_ids=None,
+               procedure_id=None, lot=None, version=None):
+        # Singular alias is convenient for callers; explicit empty list means no procedures.
+        if procedure_ids is None and procedure_id is not None:
+            procedure_ids = [procedure_id]
+        elif procedure_ids is not None:
+            procedure_ids = list(procedure_ids)
+        active = procedure_ids is not None or lot is not None or version is not None
+        scope = {'procedure_ids': procedure_ids, 'lot': lot, 'version': version}
+
+        sql = ('select c.*,d.procedure_id,d.lot_id,d.version from chunks c '
+               'left join documents d on d.id=c.document_id where c.strategy=?')
+        params = [strategy]
+        if document_id:
+            sql += ' and c.document_id=?'; params.append(document_id)
+        unknown = 0
+        if active:
+            eligible, unknown = self._scope_documents(procedure_ids, lot, version, document_id)
+            if not eligible:
+                return SearchResults(scope_unknown_documents_skipped=unknown, scope=scope)
+        rows = [dict(r) for r in self.db.execute(sql, params).fetchall()]
+        if active:
+            rows = [r for r in rows if r['document_id'] in eligible]
+        lookup = {r['id']: r for r in rows}
+        if not rows:
+            return SearchResults(scope_unknown_documents_skipped=unknown, scope=scope)
+
+        # SQL allow-list is authoritative for both legacy and current Chroma indexes.
+        # Chroma's metadata filter narrows dense work; the post-query lookup is a second guard.
+        where = {'strategy': {'$eq': strategy}}
+        if document_id:
+            where = {'$and': [where, {'document_id': {'$eq': document_id}}]}
+        elif active:
+            where = {'$and': [where, {'document_id': {'$in': sorted(eligible)}}]}
+        indexed_count = self.col.count()
+        if indexed_count:
+            query_vector = self.embed.encode([query], normalize_embeddings=True)
+            if hasattr(query_vector, 'tolist'):
+                query_vector = query_vector.tolist()
+            dense = self.col.query(query_embeddings=query_vector,
+                                   n_results=min(30, indexed_count), where=where)
+            ids = [ident for ident in dense['ids'][0] if ident in lookup]
+        else:
+            ids = []
+        scores = {ident: 1 / (60 + i + 1) for i, ident in enumerate(ids)}
+        if hybrid:
+            from rank_bm25 import BM25Okapi
+            bm = BM25Okapi([tokens(r['text']) for r in rows])
+            values = bm.get_scores(tokens(query))
+            order = sorted(range(len(rows)), key=lambda i: values[i], reverse=True)[:30]
+            for rank, i in enumerate(order):
+                if values[i] > 0:
+                    ident = rows[i]['id']
+                    scores[ident] = scores.get(ident, 0) + 1 / (61 + rank)
+        candidates = [lookup[ident] for ident in sorted(scores, key=scores.get, reverse=True)[:30]]
+        for row in candidates:
+            row['retrieval_score'] = scores[row['id']]
+        rerank_warning = None
+        if rerank and candidates:
+            if getattr(self, '_cross', None) is None:
+                from sentence_transformers import CrossEncoder
+                self._cross = CrossEncoder(RERANK)
+            values = self._cross.predict([(query, row['text']) for row in candidates])
+            scored, invalid = [], []
+            for index, row in enumerate(candidates):
+                try:
+                    value = float(values[index])
+                except (IndexError, TypeError, ValueError, OverflowError):
+                    value = float('nan')
+                if math.isfinite(value):
+                    row['rerank_score'] = value
+                    scored.append(row)
+                else:
+                    row['rerank_score'] = None
+                    invalid.append(row)
+            if len(invalid):
+                rerank_warning = (
+                    f"Yeniden sıralayıcı {len(invalid)} parça için geçersiz puan üretti; "
+                    "bu parçalar geçerli puanlı sonuçlardan sonra kendi arama sırasını korur."
+                )
+                logger.warning(rerank_warning)
+            scored.sort(key=lambda row: row['rerank_score'], reverse=True)
+            # Python's sort is stable, so invalid-score candidates retain their pre-rerank order.
+            candidates = scored + invalid
+        result, seen = SearchResults(scope_unknown_documents_skipped=unknown, scope=scope,
+                                     rerank_warning=rerank_warning), set()
+        for row in candidates:
+            if parent and row['parent_id'] in seen:
+                continue
+            seen.add(row['parent_id'])
+            if parent:
+                page = self.db.execute('select text from pages where document_id=? and page=?',
+                                       (row['document_id'], row['page'])).fetchone()
+                row['context'] = (page['text'] if page else row['text'])[:3500]
+            else:
+                row['context'] = row['text']
+            result.append(row)
+            if len(result) >= k:
+                break
+        return result
+
+
+if __name__ == '__main__':
+    import json
+    s = Search(); print('indexed', s.index()); print(json.dumps(s.search('What is the minimum annual turnover?'), ensure_ascii=False, indent=2))

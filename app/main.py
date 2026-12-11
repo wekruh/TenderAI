@@ -112,15 +112,36 @@ elif page=='Şart çıkarma (fine-tuned)':
     render(st)
 else:
  st.warning('Arama sonuçları insan tarafından incelenmemiş kaynak parçalarıdır.')
+ from app.search_cache import get_search
+ procedures=[r[0] for r in c.execute('select distinct procedure_id from documents where procedure_id is not null and trim(procedure_id)!=? order by procedure_id',('',)).fetchall()]
+ procedure=st.selectbox('Prosedür',['Tümü']+procedures)
+ procedure_ids=None if procedure=='Tümü' else [procedure]
+ lot_sql='select distinct lot_id from documents where lot_id is not null and trim(lot_id)!=?'
+ lot_params=['']
+ if procedure_ids:lot_sql+=' and procedure_id=?';lot_params.append(procedure)
+ lot_sql+=' order by lot_id'
+ lot_options=[r[0] for r in c.execute(lot_sql,lot_params).fetchall()]
+ lot_choice=st.selectbox('Lot',['Tümü']+lot_options) if lot_options else 'Tümü'
+ lot=None if lot_choice=='Tümü' else lot_choice
+ active_scope={'procedure':procedure,'lot':lot_choice}
+ st.caption(f"Etkin kapsam: prosedür: {procedure}; lot: {lot_choice}")
+ strategy=st.selectbox('Parça stratejisi',['fixed','section'],index=0,format_func=lambda x:'Sabit' if x=='fixed' else 'Bölüm')
  q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);rerank=st.checkbox('Reranking',True)
  if st.button('Ara') and q:
-  from app.search_cache import get_search
-  s=get_search();st.session_state['hits']=s.search(q,hybrid=hybrid,parent=parent,rerank=rerank);st.session_state['query']=q
- if st.session_state.get('hits'):
+  s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,procedure_ids=procedure_ids,lot=lot);st.session_state['hits']=hits;st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope
+ if 'hits' in st.session_state:
+  st.caption('Etkin kapsam: '+str(st.session_state.get('active_scope',active_scope)))
+  skipped=st.session_state.get('scope_unknown_skipped',0)
+  if skipped:st.info(f"Kapsam metaverisi bilinmeyen {skipped} belge atlandı.")
+  if st.session_state.get('rerank_warning'):st.warning(st.session_state['rerank_warning'])
+ if 'hits' in st.session_state:
   hits=st.session_state['hits'];q=st.session_state['query']
   from core.generation.answer import document_names
   names=document_names()
-  for h in hits:st.write('Belge',names.get(h['document_id'],h['document_id'][:12]),'sayfa',h['page'],'skor',round(h.get('rerank_score',h['retrieval_score']),4));st.text(h['context'][:1000])
+  for h in hits:
+   score=h.get('rerank_score')
+   if score is None:score=h['retrieval_score']
+   st.write('Belge',names.get(h['document_id'],h['document_id'][:12]),'sayfa',h['page'],'skor',round(score,4));st.text(h['context'][:1000])
   st.caption('Arama sonuçları uygunluk kararı değildir.')
   if hits:
    from app.answer_panel import render_answer
