@@ -43,4 +43,4 @@ api_output/
 outputs/
 tenderai_finetune_kaggle.zip
 tenderai_ft_results.zip
-models/
+/models/

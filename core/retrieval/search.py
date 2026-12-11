@@ -28,7 +28,8 @@ class Search:
   candidates=[lookup[id] for id in sorted(scores,key=scores.get,reverse=True)[:30] if id in lookup]
   for r in candidates:r['retrieval_score']=scores[r['id']]
   if rerank and candidates:
-   cross=CrossEncoder(RERANK);vals=cross.predict([(query,r['text']) for r in candidates]);
+   if getattr(self,'_cross',None) is None:self._cross=CrossEncoder(RERANK)  # load once, not per query
+   cross=self._cross;vals=cross.predict([(query,r['text']) for r in candidates]);
    for r,v in zip(candidates,vals):r['rerank_score']=float(v)
    candidates.sort(key=lambda r:r['rerank_score'],reverse=True)
   result=[];seen=set()

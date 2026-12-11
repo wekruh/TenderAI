@@ -47,7 +47,9 @@ def normalize(text):
     text = unicodedata.normalize('NFKC', text or '')
     text = text.replace('­', '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
     text = re.sub(r'-\s*\n\s*', '', text)
-    return re.sub(r'\s+', ' ', text).strip().lower()
+    text = re.sub(r'\s+', ' ', text)
+    text = re.sub(r' ([,.;:)])', r'\1', text)  # table cells often leave a space before punctuation ("role ,")
+    return text.strip().lower()
 
 
 def load(path=CASES):

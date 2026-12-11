@@ -37,6 +37,8 @@ if page=='İnceleme':
    st.success('İçe aktarma: '+str(import_reviews(c,records)))
   except (ValueError,TypeError,UnicodeError,csv.Error) as e:st.error(str(e))
 elif page=='İlanlar':
+ from app.ted_panel import render_live_search
+ render_live_search(st,c)
  form=st.selectbox('İlan türü',['all','competition','result']);rows=c.execute('select id,published,form_type,procedure_id from notices '+('where form_type=?' if form!='all' else '')+' limit 100',() if form=='all' else (form,)).fetchall();st.dataframe([dict(r) for r in rows]);st.caption('İlanlar ve şartname kayıtları otomatik eşleştirilmiş değildir.')
 elif page=='Şirket ve senaryo':
  name=st.text_input('Şirket adı');scenario_name=st.text_input('Senaryo adı',value='Senaryo 1');cost=st.number_input('Varsayımsal yatırım maliyeti',min_value=0.0);currency=st.text_input('Para birimi',value='EUR');synthetic=st.checkbox('Temsili şirket',value=True);facts=st.text_area('Kanıt JSON',value='{}');changes=st.text_area('Senaryo değişikliği JSON',value='{}')
@@ -59,18 +61,14 @@ else:
  st.warning('Arama sonuçları insan tarafından incelenmemiş kaynak parçalarıdır.')
  q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);rerank=st.checkbox('Reranking',True)
  if st.button('Ara') and q:
-  from core.retrieval.search import Search
-  s=Search();st.session_state['hits']=s.search(q,hybrid=hybrid,parent=parent,rerank=rerank);st.session_state['query']=q
+  from app.search_cache import get_search
+  s=get_search();st.session_state['hits']=s.search(q,hybrid=hybrid,parent=parent,rerank=rerank);st.session_state['query']=q
  if st.session_state.get('hits'):
   hits=st.session_state['hits'];q=st.session_state['query']
-  for h in hits:st.write('Belge',h['document_id'],'sayfa',h['page'],'skor',h.get('rerank_score',h['retrieval_score']));st.text(h['context'][:1000])
-  st.caption('Üretici model entegrasyonu henüz arayüzde yok; arama cevabı uygunluk kararı değildir.')
-  if hits and st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
-   prompt=(ROOT/'prompts/advanced.txt').read_text()+'\nQuestion: '+q+'\nEvidence:\n'+'\n'.join(f"[document {h['document_id']} page {h['page']}] {h['context'][:1500]}" for h in hits[:3])
-   env=dict(os.environ);env['HF_HOME']=str(ROOT/'verification_phase2/model/cache')
-   try:
-    generator=shutil.which('mlx_lm.generate')
-    if not generator:raise OSError('MLX bulunamadı. Apple Silicon üzerinde aktif ortamda pip install mlx-lm çalıştırın; Windows CUDA jenerasyonu henüz desteklenmiyor.')
-    out=subprocess.run([generator,'--model','mlx-community/Qwen2.5-1.5B-Instruct-4bit','--max-tokens','200','--prompt',prompt],capture_output=True,text=True,timeout=120,env=env,check=True)
-    st.code(out.stdout);st.warning('Kaynak referanslarını doğrulayın; model çıktısı otomatik olarak doğrulanmış değildir.')
-   except (subprocess.SubprocessError,OSError) as exc:st.error(str(exc))
+  from core.generation.answer import document_names
+  names=document_names()
+  for h in hits:st.write('Belge',names.get(h['document_id'],h['document_id'][:12]),'sayfa',h['page'],'skor',round(h.get('rerank_score',h['retrieval_score']),4));st.text(h['context'][:1000])
+  st.caption('Arama sonuçları uygunluk kararı değildir.')
+  if hits:
+   from app.answer_panel import render_answer
+   render_answer(st,q,hits)
