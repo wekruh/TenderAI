@@ -4,7 +4,18 @@ import streamlit as st
 from database.store import initialize,seed,record_review,import_reviews
 from core.growth.compare import compare_growth
 st.set_page_config(page_title='TenderAI',layout='wide');st.title('TenderAI — araştırma prototipi')
-c=initialize();seed(c)
+@st.cache_resource
+def _database():
+    conn = initialize()
+    try:
+        seed(conn)
+    except Exception:
+        conn.rollback()
+        conn.close()
+        raise
+    return conn
+
+c=_database()
 page=st.sidebar.radio('Modül',['Akış','İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
 if page=='Akış':
  from app.flow_page import render
