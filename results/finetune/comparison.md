@@ -1,23 +1,25 @@
-### test_real (n=5)
+### test_real (n=4; preliminary, draft labels)
+
+The contaminated EuroHPC turnover example is excluded from scoring. Its raw prediction rows remain in the base and fine-tuned files marked `excluded: true`; aggregation uses the four remaining examples.
 
 | Metric | base | finetuned | Δ |
 |---|---:|---:|---:|
 | JSON valid | 1.000 | 1.000 | +0.000 |
-| Schema valid | 0.200 | 1.000 | +0.800 |
-| Type accuracy | 0.600 | 1.000 | +0.400 |
-| Scope accuracy | 0.200 | 1.000 | +0.800 |
+| Schema valid | 0.250 | 1.000 | +0.750 |
+| Type accuracy | 0.750 | 1.000 | +0.250 |
+| Scope accuracy | 0.000 | 1.000 | +1.000 |
 | Mandatory accuracy | 1.000 | 1.000 | +0.000 |
 | Null/condition decision | 1.000 | 1.000 | +0.000 |
-| AND/OR structure | 0.800 | 1.000 | +0.200 |
-| Field F1 | 0.615 | 1.000 | +0.385 |
-| Core condition F1 (field+op+value) | 0.000 | 0.714 | +0.714 |
-| Condition precision | 0.000 | 0.429 | +0.429 |
-| Condition recall | 0.000 | 0.429 | +0.429 |
-| Condition F1 (with qualifiers) | 0.000 | 0.429 | +0.429 |
-| Exact match | 0.000 | 0.400 | +0.400 |
+| AND/OR structure | 1.000 | 1.000 | +0.000 |
+| Field F1 | 0.600 | 1.000 | +0.400 |
+| Core condition F1 (field+op+value) | 0.000 | 0.600 | +0.600 |
+| Condition precision | 0.000 | 0.200 | +0.200 |
+| Condition recall | 0.000 | 0.200 | +0.200 |
+| Condition F1 (with qualifiers) | 0.000 | 0.200 | +0.200 |
+| Exact match | 0.000 | 0.250 | +0.250 |
 | Seconds / example | 2.000 | 2.682 | +0.682 |
 
-### test_synthetic (n=148)
+### test_synthetic (n=148; preliminary; v2 is tuned-on-test)
 
 | Metric | base | finetuned | Δ |
 |---|---:|---:|---:|

@@ -9,6 +9,7 @@ Generation (optional, needs the local model): baseline vs advanced prompt on the
 full pipeline's top pages; correctness is a token-overlap heuristic over the
 case's answer points, so predictions are saved for manual review.
 """
+import json
 import re
 import time
 
@@ -30,6 +31,38 @@ COMPARISONS = [
     ('Chunking (full pipeline)', ['hybrid_parent_rerank_fixed', 'hybrid_parent_rerank_section']),
 ]
 KS = (1, 3, 5)
+MAX_DOCUMENT_TEXT_WORDS = 25
+
+
+def truncate_document_text(text, max_words=MAX_DOCUMENT_TEXT_WORDS):
+    """Keep a short excerpt from copied source text in shareable experiment output."""
+    words = str(text).split()
+    if len(words) <= max_words:
+        return str(text)
+    return ' '.join(words[:max_words]) + '…'
+
+
+def sanitize_result_value(value, key=None):
+    """Truncate copied excerpts while leaving generated answers and other text intact."""
+    if isinstance(value, dict):
+        return {k: sanitize_result_value(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [sanitize_result_value(item, key) for item in value]
+    if isinstance(value, str) and key == 'raw':
+        start = value.find('{')
+        if start >= 0:
+            try:
+                decoded, end = json.JSONDecoder().raw_decode(value[start:])
+            except json.JSONDecodeError:
+                pass
+            else:
+                safe = json.dumps(sanitize_result_value(decoded), ensure_ascii=False)
+                return value[:start] + safe + value[start + end:]
+    if isinstance(value, str) and key in {
+        'text', 'snippet', 'evidence', 'evidence_text', 'evidence_snippet', 'citation_text', 'quote', 'excerpt'
+    }:
+        return truncate_document_text(value)
+    return value
 
 
 def retrieval_cases(cases):
@@ -68,7 +101,7 @@ def score_ranking(pages, gold, ks=KS):
     first = next((i + 1 for i, p in enumerate(pages) if p in gold), None)
     out = {f'recall@{k}': len(gold & set(pages[:k])) / len(gold) for k in ks}
     out['hit@1'] = float(bool(pages[:1]) and pages[0] in gold)
-    out['mrr'] = 1 / first if first and first <= max(ks) else 0.0
+    out['mrr@5'] = 1 / first if first and first <= max(ks) else 0.0
     return out
 
 
@@ -132,7 +165,7 @@ def markdown(retrieval, generation=None, meta=None):
     lines = ['# RAG experiment results', '']
     if meta:
         lines += [f'- {k}: {v}' for k, v in meta.items()] + ['']
-    metrics = ['recall@1', 'recall@3', 'recall@5', 'mrr', 'seconds_per_query']
+    metrics = ['recall@1', 'recall@3', 'recall@5', 'mrr@5', 'seconds_per_query']
     for title, names in COMPARISONS:
         lines += [f'## {title}', '', '| Config | ' + ' | '.join(metrics) + ' |', '|---|' + '---:|' * len(metrics)]
         for name in names:
