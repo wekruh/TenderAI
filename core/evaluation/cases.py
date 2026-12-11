@@ -16,11 +16,14 @@ import pathlib
 import re
 import unicodedata
 from collections import Counter
+from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CASES = ROOT / 'data/eval/eval_cases.jsonl'
 SOURCES = ROOT / 'docs/SOURCE_DOCUMENTS.json'
 TED_SNAPSHOT = ROOT / 'data/samples/ted_notices.json'
+REVIEWERS = ROOT / 'data/eval/reviewers.json'
+AI_REVIEWER_TERMS = ('claude', 'codex', 'gpt', 'chatgpt', 'gemini', 'copilot', 'cursor', 'anthropic', 'openai')
 
 CATEGORIES = {
     'factual',            # single fact on one page
@@ -131,11 +134,14 @@ def page_text(pdf_path, page, _cache={}):
     return pages[page - 1]
 
 
-def validate(cases, snapshot=None, documents=None, check_pdfs=True):
+def validate(cases, snapshot=None, documents=None, check_pdfs=True, reviewers=None):
     """Return (errors, warnings, report). Errors make the set unusable."""
     errors, warnings = [], []
     documents = documents if documents is not None else source_documents()
     snapshot = snapshot if snapshot is not None else json.loads(TED_SNAPSHOT.read_text())
+    if reviewers is None:
+        reviewers = json.loads(REVIEWERS.read_text(encoding='utf-8')).get('reviewers', [])
+    allowed_reviewers = {name.strip().casefold() for name in reviewers if isinstance(name, str) and name.strip()}
     ids = Counter(c.get('id') for c in cases)
     quote_status = Counter()
     for c in cases:
@@ -155,10 +161,25 @@ def validate(cases, snapshot=None, documents=None, check_pdfs=True):
         review = c['review']
         if review.get('status') not in REVIEW_STATES:
             errors.append(f'{cid}: review.status must be one of {sorted(REVIEW_STATES)}')
-        if review.get('status') == 'human_verified' and not (review.get('reviewer') or '').strip():
-            errors.append(f'{cid}: human_verified requires a named reviewer')
-        if review.get('status') == 'human_verified' and review.get('reviewer', '').lower().startswith(('claude', 'codex', 'gpt', 'ai')):
-            errors.append(f'{cid}: an AI assistant cannot be the human reviewer')
+        if review.get('status') == 'human_verified':
+            reviewer = review.get('reviewer')
+            reviewer_name = reviewer.strip() if isinstance(reviewer, str) else ''
+            if not reviewer_name:
+                errors.append(f'{cid}: human_verified requires a named reviewer')
+            elif reviewer_name.casefold() not in allowed_reviewers:
+                errors.append(f'{cid}: reviewer is not in the human reviewer allowlist')
+            elif re.search(r'\b(?:' + '|'.join(map(re.escape, AI_REVIEWER_TERMS)) + r')\b', reviewer_name, re.IGNORECASE):
+                errors.append(f'{cid}: an AI assistant cannot be the human reviewer')
+            reviewed_at = review.get('reviewed_at')
+            try:
+                if not isinstance(reviewed_at, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', reviewed_at.strip()):
+                    raise ValueError
+                date.fromisoformat(reviewed_at.strip())
+            except ValueError:
+                errors.append(f'{cid}: human_verified requires reviewed_at as a non-empty ISO date')
+            drafted_by = review.get('drafted_by')
+            if isinstance(drafted_by, str) and drafted_by.strip() and reviewer_name.casefold() == drafted_by.strip().casefold():
+                errors.append(f'{cid}: reviewer must differ from drafted_by')
         evidence = c.get('evidence', [])
         if 'document' in c['sources'] and c['category'] != 'insufficient' and not evidence:
             errors.append(f'{cid}: document-based case needs evidence')
@@ -188,13 +209,16 @@ def validate(cases, snapshot=None, documents=None, check_pdfs=True):
             else:
                 errors.append(f'{cid}: quote not found on {ev["document"]} page {ev["page"]}')
         if c.get('check'):
-            try:
-                actual = run_check(c['check'], snapshot)
-            except (KeyError, ValueError) as e:
-                errors.append(f'{cid}: invalid check ({e})')
+            if 'expected' not in c['check']:
+                errors.append(f'{cid}: check.expected missing')
             else:
-                if actual != c['check'].get('expected'):
-                    errors.append(f'{cid}: check expected {c["check"].get("expected")!r} but snapshot gives {actual!r}')
+                try:
+                    actual = run_check(c['check'], snapshot)
+                except (KeyError, ValueError) as e:
+                    errors.append(f'{cid}: invalid check ({e})')
+                else:
+                    if actual != c['check']['expected']:
+                        errors.append(f'{cid}: check expected {c["check"]["expected"]!r} but snapshot gives {actual!r}')
         elif 'database' in c['sources'] or 'api' in c['sources']:
             warnings.append(f'{cid}: database/API case without a recomputable check')
     review_states = Counter(c.get('review', {}).get('status') for c in cases)
