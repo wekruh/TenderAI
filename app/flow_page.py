@@ -25,7 +25,52 @@ def _requirements(conn, procedure_id):
 
 
 def _notice_text(row):
-    return f"{row['id']} · {row['procedure_id'] or 'prosedür bilinmiyor'} · {row['published'] or 'tarih yok'} · {row['form_type'] or 'tür yok'}"
+    return row['label']
+
+
+def _procedure_options(conn, query):
+    procedures = [dict(r) for r in conn.execute(
+        """select p.id,p.title,p.country,
+                  (select count(*) from documents d where d.procedure_id=p.id) document_count,
+                  (select count(*) from requirements r where r.procedure_id=p.id) requirement_count
+           from procedures p
+           where exists(select 1 from documents d where d.procedure_id=p.id)
+              or exists(select 1 from requirements r where r.procedure_id=p.id)
+           order by p.id""").fetchall()]
+    by_id = {p['id']: {**p, 'priority': True} for p in procedures}
+    notices = [dict(r) for r in conn.execute(
+        """select n.*,p.title,p.country from notices n
+           left join procedures p on p.id=n.procedure_id
+           order by n.published desc,n.id""").fetchall()]
+    for notice in notices:
+        try: notice_raw = json.loads(notice.get('raw_json') or '{}')
+        except (ValueError, TypeError): notice_raw = {}
+        notice['notice_title'] = notice_raw.get('title')
+        pid = notice.get('procedure_id')
+        if not pid:
+            # Keep notices without a known procedure selectable.
+            pid = '__notice__:' + notice['id']
+        option = by_id.setdefault(pid, {'id': pid, 'title': notice.get('title'), 'country': notice.get('country'),
+                                        'document_count': 0, 'requirement_count': 0, 'priority': False})
+        option.setdefault('notices', []).append(notice)
+    options = list(by_id.values())
+    options.sort(key=lambda p: (not p['priority'], p['id']))
+    for option in options:
+        ns = option.get('notices', [])
+        option['notice'] = ns[0] if ns else None
+        title = option.get('title') or (option.get('notice') or {}).get('notice_title') or 'başlık yok'
+        if option['priority']:
+            option['label'] = f"Belgeli ve şartlı ihaleler · {option['id']} · {title} · {option['document_count']} belge · {option['requirement_count']} şart"
+        elif option['notice']:
+            n = option['notice']
+            option['label'] = f"TED ilanı · {option['id']} · {title} · {n.get('published') or 'tarih yok'} · {n.get('form_type') or 'tür yok'}"
+        else:
+            option['label'] = f"{option['id']} · {title}"
+        searchable = [option['id'], title, option.get('country')]
+        for n in ns:
+            searchable.extend(n.get(k) for k in ('id','procedure_id','published','form_type','source_url','raw_json','notice_title'))
+        option['_search'] = ' '.join(str(x or '') for x in searchable).lower()
+    return [p for p in options if not query or query in p['_search']], len(notices)
 
 
 def render(st, conn):
@@ -68,36 +113,38 @@ def render(st, conn):
             st.session_state['flow_company_id'] = selected['id']
 
     with notice_tab:
-        st.subheader('Gerçek ilan / prosedür')
+        st.subheader('Prosedür seçin')
         query = st.text_input('İlanlarda ara', key='flow_notice_filter').strip().lower()
-        all_rows = [dict(r) for r in conn.execute('select n.*,p.title,p.country from notices n left join procedures p on p.id=n.procedure_id order by n.published desc,n.id')]
-        filtered = [r for r in all_rows if not query or query in ' '.join(str(r.get(k) or '') for k in ('id','procedure_id','published','form_type','source_url','title','country')).lower()]
-        st.caption(f'{len(filtered)} / {len(all_rows)} ilan gösteriliyor.')
+        filtered, notice_total = _procedure_options(conn, query)
+        st.caption(f'{notice_total} TED ilanı · {len(filtered)} / {len(_procedure_options(conn, "")[0])} prosedür gösteriliyor.')
         page_size = 25
         pages = max(1, (len(filtered) + page_size - 1) // page_size)
+        if int(st.session_state.get('flow_notice_page', 1)) > pages:
+            st.session_state['flow_notice_page'] = 1
         page_num = st.number_input('Sayfa', 1, pages, 1, key='flow_notice_page')
         shown = filtered[(int(page_num)-1)*page_size:int(page_num)*page_size]
         if not shown:
-            st.info('Bu filtreyle ilan bulunamadı.')
+            st.info('Bu filtreyle prosedür bulunamadı.')
             st.session_state.pop('flow_procedure_id', None)
         else:
-            prior = st.session_state.get('flow_notice_id')
+            prior = st.session_state.get('flow_procedure_id')
             default_index = next((i for i, row in enumerate(shown) if row['id'] == prior), 0)
-            notice = st.selectbox('İlan seçin', shown, index=default_index, format_func=_notice_text, key='flow_notice_choice')
+            procedure = st.selectbox('Prosedür seçin', shown, index=default_index, format_func=_notice_text, key='flow_notice_choice')
             previous_procedure = st.session_state.get('flow_procedure_id')
-            if previous_procedure != notice.get('procedure_id'):
+            if previous_procedure != procedure['id']:
                 st.session_state.pop('flow_hits', None)
                 st.session_state.pop('flow_hits_query', None)
                 st.session_state.pop('flow_scope_skipped', None)
-            st.session_state['flow_notice_id'] = notice['id']
-            st.session_state['flow_procedure_id'] = notice.get('procedure_id')
-            try:
-                raw = json.loads(notice.get('raw_json') or '{}')
-            except (ValueError, TypeError):
-                raw = {}
-            fields = {k: raw.get(k) for k in ('publication-number','publication-date','form-type','procedure-identifier','title','buyer-name','buyer-country','tender-value','currency','estimated-value','deadline-date') if raw.get(k) is not None}
-            st.json(fields or {'ilan_id': notice['id'], 'prosedür': notice.get('procedure_id')})
-            documents = [dict(r) for r in conn.execute('select id,source_url,pages,version,verification_status,lot_id from documents where procedure_id=? order by id', (notice.get('procedure_id'),)).fetchall()] if notice.get('procedure_id') else []
+            st.session_state['flow_procedure_id'] = procedure['id']
+            notice = procedure.get('notice')
+            if notice:
+                try: raw = json.loads(notice.get('raw_json') or '{}')
+                except (ValueError, TypeError): raw = {}
+                fields = {k: raw.get(k) for k in ('publication-number','publication-date','form-type','procedure-identifier','title','buyer-name','buyer-country','tender-value','currency','estimated-value','deadline-date') if raw.get(k) is not None}
+                st.json(fields or {'ilan_id': notice['id'], 'prosedür': procedure['id']})
+            else:
+                st.json({'prosedür': procedure['id'], 'başlık': procedure.get('title'), 'ülke': procedure.get('country')})
+            documents = [dict(r) for r in conn.execute('select id,source_url,pages,version,verification_status,lot_id from documents where procedure_id=? order by id', (procedure['id'],)).fetchall()]
             if documents:
                 st.dataframe([{'belge': d['id'], 'kaynak URL': d['source_url'], 'sayfa sayısı': d['pages'], 'sürüm': d['version'], 'durum': d['verification_status'], 'lot': d['lot_id']} for d in documents], use_container_width=True)
             else:
