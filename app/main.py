@@ -2,7 +2,7 @@ import sys,pathlib,json,csv,io,subprocess,os,shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import streamlit as st
 from database.store import initialize,seed,record_review,import_reviews
-from core.decision_engine.validated import assess_requirement
+from core.growth.compare import compare_growth
 st.set_page_config(page_title='TenderAI',layout='wide');st.title('TenderAI — araştırma prototipi')
 c=initialize();seed(c)
 page=st.sidebar.radio('Modül',['İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
@@ -41,19 +41,72 @@ elif page=='İlanlar':
  render_live_search(st,c)
  form=st.selectbox('İlan türü',['all','competition','result']);rows=c.execute('select id,published,form_type,procedure_id from notices '+('where form_type=?' if form!='all' else '')+' limit 100',() if form=='all' else (form,)).fetchall();st.dataframe([dict(r) for r in rows]);st.caption('İlanlar ve şartname kayıtları otomatik eşleştirilmiş değildir.')
 elif page=='Şirket ve senaryo':
- name=st.text_input('Şirket adı');scenario_name=st.text_input('Senaryo adı',value='Senaryo 1');cost=st.number_input('Varsayımsal yatırım maliyeti',min_value=0.0);currency=st.text_input('Para birimi',value='EUR');synthetic=st.checkbox('Temsili şirket',value=True);facts=st.text_area('Kanıt JSON',value='{}');changes=st.text_area('Senaryo değişikliği JSON',value='{}')
- if st.button('Kaydet ve seçili kriterleri karşılaştır'):
+ st.subheader('Şirket profili ve varsayımsal yatırımlar')
+ st.caption('Yalnızca yerelde kayıtlı, insan tarafından incelenmiş veya çıkarılmış gereksinimler kullanılır; her kayıtta inceleme durumu gösterilir.')
+ name=st.text_input('Şirket adı');synthetic=st.checkbox('Temsili şirket',value=True);facts=st.text_area('Şirket bilgileri JSON',value='{}',key='growth_facts')
+ st.caption('Örnek: {"iso27001_certificate": {"value": true}, "turnover_eur": {"value": 700000, "currency": "EUR"}}')
+ if st.button('Şirket profilini kaydet'):
   try:
-   f=json.loads(facts);g=json.loads(changes)
+   profile=json.loads(facts)
    if not name.strip():raise ValueError('Şirket adı gerekli')
-   c.execute('insert into companies values(?,?,?,?) on conflict(id) do update set name=excluded.name,profile_json=excluded.profile_json,synthetic=excluded.synthetic',(name,name,json.dumps(f),int(synthetic)));c.execute('insert into scenarios(id,company_id,name,changes_json,cost_amount,cost_currency) values(?,?,?,?,?,?) on conflict(id) do update set changes_json=excluded.changes_json,cost_amount=excluded.cost_amount,cost_currency=excluded.cost_currency',(name+':'+scenario_name,name,scenario_name,json.dumps(g),cost,currency));c.commit()
-   for r in c.execute('select * from requirements'):
-    expr=json.loads(r['expression_json']) if r['expression_json'] else None
-    if expr:
-     req=dict(r);req['expression']=expr
-     st.write(r['id'],'mevcut:',assess_requirement(req,f),'senaryo:',assess_requirement(req,{**f,**g}))
+   if not isinstance(profile,dict):raise ValueError('Şirket bilgileri JSON nesnesi olmalı')
+   c.execute('insert into companies values(?,?,?,?) on conflict(id) do update set name=excluded.name,profile_json=excluded.profile_json,synthetic=excluded.synthetic',(name,name,json.dumps(profile,ensure_ascii=False),int(synthetic)));c.commit();st.success('Profil kaydedildi.')
   except (ValueError,TypeError) as e:st.error(str(e))
- st.warning('Kısmi ve onay bekleyen kriterler; sonuç ihale uygunluğu değildir.')
+ scenario_name=st.text_input('Yatırım senaryosu adı',value='Senaryo 1');changes=st.text_area('Varsayımsal değişiklik JSON',value='{}',key='growth_changes');cost=st.number_input('Varsayımsal yatırım maliyeti',min_value=0.0);currency=st.text_input('Para birimi',value='EUR')
+ companies=[dict(r) for r in c.execute('select * from companies order by name,id')]
+ if companies:
+  company=st.selectbox('Karşılaştırılacak şirket',companies,format_func=lambda x:x['name']+(' (temsili)' if x['synthetic'] else ''))
+  if st.button('Senaryoyu kaydet'):
+   try:
+    change_data=json.loads(changes)
+    if not scenario_name.strip():raise ValueError('Senaryo adı gerekli')
+    if not isinstance(change_data,dict):raise ValueError('Değişiklik JSON nesnesi olmalı')
+    scenario_id=company['id']+':'+scenario_name
+    c.execute('insert into scenarios(id,company_id,name,changes_json,cost_amount,cost_currency) values(?,?,?,?,?,?) on conflict(id) do update set changes_json=excluded.changes_json,cost_amount=excluded.cost_amount,cost_currency=excluded.cost_currency',(scenario_id,company['id'],scenario_name,json.dumps(change_data,ensure_ascii=False),cost,currency));c.commit();st.success('Senaryo kaydedildi.')
+   except (ValueError,TypeError) as e:st.error(str(e))
+  saved=[dict(r) for r in c.execute('select * from scenarios where company_id=? order by name,id',(company['id'],))]
+  selected=st.multiselect('Yalnızca bu yatırımları karşılaştır',saved,format_func=lambda x:x['name'],key='growth_selected')
+  if st.button('Karşılaştır'):
+   try:
+    profile=json.loads(company['profile_json'])
+    reqs=[]
+    rows=c.execute('''select r.*,d.source_url,d.version from requirements r left join documents d on d.id=r.document_id order by r.procedure_id,coalesce(r.lot_id,''),r.id,r.document_id''').fetchall()
+    for row in rows:
+     item=dict(row)
+     if item.get('expression_json'):
+      try:item['expression']=json.loads(item['expression_json'])
+      except (ValueError,TypeError):item['expression']=None
+     item['document_name']=item.get('source_url') or item.get('document_id')
+     reqs.append(item)
+    scenarios=[{'id':s['id'],'name':s['name'],'changes':json.loads(s['changes_json'])} for s in selected]
+    output=compare_growth(reqs,profile,scenarios)
+    conflicts=output['results'].get('Combined scenario',{}).get('conflicts',[])
+    for conflict in conflicts:
+     st.warning(f"Birleşik senaryoda '{conflict['field']}' alanı çakışıyor: {', '.join(conflict['scenario_names'])}. Son senaryonun değeri kullanıldı ({conflict['values'][-1]!r}).")
+    st.subheader('Bulgular — incelenen kriterler')
+    for label,result in output['results'].items():
+     st.markdown('#### '+label)
+     st.write('Benzersiz incelenen fırsat (prosedür + lot) sayısı:',result['opportunity_count'])
+     st.dataframe([{'prosedür':o['procedure_id'],'lot':o['lot_id'] or 'Genel','karşılandı':o['counts']['satisfied'],'karşılanmadı':o['counts']['not_satisfied'],'bilinmiyor':o['counts']['unknown'],'uygulanamaz':o['counts']['not_applicable'],'tüm incelenen kriterler karşılandı':o['all_examined_satisfied']} for o in result['opportunities']],use_container_width=True)
+     details=[]
+     baseline_by_key={(o['procedure_id'],o['lot_id'] or ''):o for o in output['results']['Baseline']['opportunities']}
+     current_by_key={(o['procedure_id'],o['lot_id'] or ''):o for o in result['opportunities']}
+     for key,opportunity in current_by_key.items():
+      prior={x['id']:x for x in baseline_by_key[key]['requirements']}
+      for criterion in opportunity['requirements']:
+       before=prior[criterion['id']]['status']
+       if label=='Baseline' or before!=criterion['status'] or criterion['hypothetical']:
+        details.append({'prosedür':key[0],'lot':key[1] or 'Genel','gereksinim':criterion['text'],'başlangıç':before if label!='Baseline' else '—','durum':criterion['status'],'varsayımsal':criterion['hypothetical'],'senaryo(lar)':', '.join(criterion['scenario_names']),'belge':criterion['provenance']['document'],'sayfa':criterion['provenance']['page'],'sürüm':criterion['provenance']['version'],'inceleme durumu':criterion['provenance']['review_status']})
+     if details:st.dataframe(details,use_container_width=True)
+     if label in output['deltas']:
+      delta=output['deltas'][label]
+      st.write('Tüm incelenen kriterleri karşılamaya geçen fırsatlar:',delta['opportunities_moved_to_all_examined_satisfied'])
+      st.write('Yeni karşılanan kriterler:',delta['criteria_newly_met'])
+      st.write('Hâlâ karşılanmayan kriterler:',delta['criteria_still_unmet'])
+      st.write('Durumu bilinmeyen kriterler:',delta['criteria_still_unknown'])
+   except (ValueError,TypeError) as e:st.error(str(e))
+ else:st.info('Önce bir şirket profili kaydedin.')
+ st.warning('Bu karşılaştırma yalnızca yerel, kaynaklı gereksinim kayıtlarını ve gösterilen inceleme durumlarını kullanır. Bilinmeyen veya eksik bilgiler karşılandı sayılmaz; sonuçlar tam uygunluk ya da kazanma olasılığı değildir.')
 elif page=='Şart çıkarma (fine-tuned)':
     from app.extraction_page import render
     render(st)
