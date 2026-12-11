@@ -55,7 +55,13 @@ class TestMetrics(unittest.TestCase):
     def test_invalid_output(self):
         s = score_one('I cannot answer', REF)
         self.assertFalse(s['json_valid']); self.assertFalse(s['type'])
+        self.assertFalse(s['null_correct']); self.assertFalse(s['logic_correct'])
         self.assertEqual(aggregate([s])['atom_recall'], 0.0)
+
+    def test_invalid_output_gets_zero_for_null_reference(self):
+        ref = {'type': 'other', 'scope': 'unknown', 'mandatory': 'unclear', 'expression': None}
+        s = score_one('not JSON', ref)
+        self.assertFalse(any(s[k] for k in ('json_valid', 'schema_valid', 'type', 'scope', 'mandatory', 'null_correct', 'logic_correct', 'exact')))
 
     def test_null_reference(self):
         ref = {'type': 'other', 'scope': 'unknown', 'mandatory': 'unclear', 'expression': None}
@@ -94,6 +100,13 @@ class TestSyntheticData(unittest.TestCase):
         self.assertTrue(real and all(r['metadata']['origin'] == 'real_document' for r in real))
         synthetic_inputs = {r['messages'][1]['content'] for s in rows.values() for r in s}
         self.assertFalse(synthetic_inputs & {r['messages'][1]['content'] for r in real})
+
+    def test_real_set_has_no_eight_word_shingle_leakage(self):
+        from finetune.leakage import find_leaks
+        data = ROOT / 'data/finetune'
+        real = [json.loads(line) for line in (data / 'test_real.jsonl').read_text(encoding='utf-8').splitlines() if line.strip()]
+        paths = [data / name for name in ('train.jsonl', 'train_v2.jsonl')]
+        self.assertEqual(find_leaks(real, paths), [])
 
 
 class TestSyntheticV2(unittest.TestCase):
