@@ -34,7 +34,13 @@ class AppFlowTests(unittest.TestCase):
             patch('database.store.initialize', side_effect=lambda: __import__('database.store', fromlist=['connect']).connect(self.db_path)),
             patch('database.store.seed', return_value=None),
             patch('app.search_cache.get_search', return_value=FakeSearch()),
-            patch.dict(sys.modules, {'core.models.local_model': None}),
+            patch.dict(sys.modules, {'core.models.local_model': __import__('types').SimpleNamespace(DEFAULT_ADAPTER='adapter', DEFAULT_BASE='base')}),
+            patch.dict(sys.modules, {'app.model_cache': __import__('types').SimpleNamespace(get_model=lambda *args: object())}),
+            patch('core.generation.answer.generate_answer', return_value={
+                'answer': 'Verified test answer', 'citations': [('doc-1', 3)],
+                'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
+                'uncertainty': '', 'json_valid': True, 'insufficient': False,
+                'unsupported': False, 'raw': '{}'}),
         ]
         self.patch_mocks = [p.start() for p in self.patches]
         self.app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=10).run()
@@ -111,7 +117,20 @@ class AppFlowTests(unittest.TestCase):
         self.app.text_input[-1].set_value('Kaynak nedir?')
         next(x for x in self.app.button if x.label == 'Kaynakları ara').click().run()
         self.assertTrue(any('Tender text excerpt' in x.value for x in self.app.text))
-        self.assertTrue(any('yalnızca kaynaklar' in x.value for x in self.app.info))
+        self.assertTrue(any(x.key == 'flow_generate_answer' for x in self.app.checkbox))
+        next(x for x in self.app.checkbox if x.key == 'flow_generate_answer').check().run()
+        self.assertTrue(any(x.key == 'flow_generate' for x in self.app.button))
+        next(x for x in self.app.button if x.key == 'flow_generate').click().run()
+        self.assertTrue(any(x.value == 'Verified test answer' for x in self.app.markdown))
+        self.assertTrue(any('doc-1 s.3' in x.value for x in self.app.success))
+        self.patch_mocks[5].return_value = {
+            'answer': 'Invented award winner', 'citations': [('doc-1', 3)],
+            'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
+            'uncertainty': '', 'json_valid': True, 'insufficient': False,
+            'unsupported': True, 'raw': '{}'}
+        next(x for x in self.app.button if x.key == 'flow_generate').click().run()
+        self.assertTrue(any('Kaynaklarda doğrulanamadı' in x.value for x in self.app.warning))
+        self.assertFalse(any(x.value == 'Invented award winner' for x in self.app.markdown))
         self.assertEqual(self.patch_mocks[1].call_count, 1, 'schema seed runs once across Streamlit reruns')
 
 

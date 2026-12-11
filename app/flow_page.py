@@ -272,13 +272,18 @@ def render(st, conn):
                 if not generate:
                     st.caption('Yanıt üretimi isteğe bağlıdır; model yalnızca üretim düğmesine tıklanınca yüklenir.')
                 else:
-                    prompt = st.radio('Prompt', ['advanced','baseline'], format_func={'advanced':'Gelişmiş (atıf ve belirsizlik)', 'baseline':'Temel'}, key='flow_prompt')
+                    prompt = st.radio('Prompt', ['advanced','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'baseline':'Temel'}[value], key='flow_prompt')
                     if st.button('Yanıt üret', key='flow_generate'):
                         try:
                             model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER)
                             from core.generation.answer import generate_answer
                             result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
-                            st.subheader('Yanıt'); st.write(result['answer'] or '(boş)')
+                            if result.get('unsupported'):
+                                st.warning('Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor.')
+                            if result.get('insufficient'):
+                                st.info('Yetersiz kanıt')
+                            if not result.get('unsupported') and not result.get('insufficient'):
+                                st.subheader('Yanıt'); st.write(result['answer'] or '(boş)')
                             if result['uncertainty']: st.caption('Belirsizlik: ' + result['uncertainty'])
                             if result['valid_citations']: st.success('Kaynakla eşleşen atıflar: ' + ', '.join(f'{d} s.{p}' for d,p in result['valid_citations']))
                             if result['invalid_citations']: st.error('Getirilen kaynaklarla eşleşmeyen atıflar: ' + ', '.join(f'{d or "?"} s.{p}' for d,p in result['invalid_citations']))

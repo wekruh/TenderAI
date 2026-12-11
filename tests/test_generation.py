@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import patch
 
 from core.generation.answer import build_messages, check_citations, cited_pages, generate_answer, parse_answer
 
@@ -36,6 +37,7 @@ class TestAnswer(unittest.TestCase):
         b = parse_answer('Insufficient evidence in the documents.', 'baseline')
         self.assertFalse(b['json_valid'])
         self.assertTrue(b['insufficient'])
+        self.assertTrue(parse_answer('Not specified in the sources.', 'baseline')['insufficient'])
 
     def test_citation_check_flags_pages_not_retrieved(self):
         ok, bad = check_citations([('EuroHPC_admin', 17), ('EuroHPC_admin', 99), (None, 40)], HITS, NAMES)
@@ -46,6 +48,81 @@ class TestAnswer(unittest.TestCase):
         a = parse_answer(json.dumps({'answer': 'x', 'citations': [{'id': 'EuroHPC_admin_page_17', 'page': 17},
                                                                   {'id': 'EUSPA_OP_04_25', 'page': 41}]}), 'advanced')
         self.assertEqual(a['citations'], [('EuroHPC_admin', 17), ('EUSPA_OP_04_25', 41)])
+
+    def test_citation_names_normalize_prefix_extension_case_and_page_suffix(self):
+        for cited in ('document_EuroHPC_admin', 'EuroHPC_admin.pdf', 'DOCUMENT_eurohpc_admin_page_17'):
+            ok, bad = check_citations([(cited, 17)], HITS, NAMES)
+            self.assertEqual(ok, [(cited, 17)])
+            self.assertEqual(bad, [])
+
+    def test_generate_marks_unsupported_i01_winner_shape(self):
+        hit = {'document_id': 'a' * 64, 'page': 17,
+               'context': 'Minimum annual turnover is EUR 650,000.'}
+        model = FakeModel(json.dumps({'answer': 'Acme Ltd won EUROHPC/2026/OP/0004.',
+                                      'citations': [{'document': 'document_EuroHPC_admin', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'Which company won EUROHPC/2026/OP/0004?', [hit], 'advanced')
+        self.assertEqual(result['valid_citations'], [('document_EuroHPC_admin', 17)])
+        self.assertTrue(result['unsupported'])
+        self.assertFalse(result['insufficient'])
+
+    def test_generate_supports_answer_terms_present_on_cited_page(self):
+        hit = {'document_id': 'a' * 64, 'page': 17,
+               'context': 'Average yearly turnover above EUR 650,000.'}
+        model = FakeModel(json.dumps({'answer': 'Turnover is EUR 650,000.',
+                                      'citations': [{'document': 'EuroHPC_admin.pdf', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'What turnover?', [hit], 'advanced')
+        self.assertFalse(result['unsupported'])
+
+    def test_support_check_normalizes_currency_and_written_multipliers(self):
+        variants = ('EUR 650,000', '650 000 EUR', '650.000 €', 'EUR 650000', '0.65 million EUR')
+        for answer in variants:
+            hit = {'document_id': 'a' * 64, 'page': 17, 'context': 'Required turnover: 650 000 EUR.'}
+            model = FakeModel(json.dumps({'answer': answer,
+                                          'citations': [{'document': 'EuroHPC_admin', 'page': 17}],
+                                          'uncertainty': ''}))
+            with self.subTest(answer=answer), patch('core.generation.answer.document_names', return_value=NAMES):
+                result = generate_answer(model, 'What turnover?', [hit], 'advanced')
+            self.assertFalse(result['unsupported'])
+
+    def test_sentence_initial_generic_capitalization_is_not_an_anchor(self):
+        hit = {'document_id': 'a' * 64, 'page': 17, 'context': 'The document describes the project.'}
+        model = FakeModel(json.dumps({'answer': 'The Project is described.',
+                                      'citations': [{'document': 'EuroHPC_admin', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'What is described?', [hit], 'advanced')
+        self.assertFalse(result['unsupported'])
+
+    def test_invented_company_name_is_unsupported(self):
+        hit = {'document_id': 'a' * 64, 'page': 17, 'context': 'The contractor must meet the turnover threshold.'}
+        model = FakeModel(json.dumps({'answer': 'Acme Holdings won the contract.',
+                                      'citations': [{'document': 'EuroHPC_admin', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'Who won?', [hit], 'advanced')
+        self.assertTrue(result['unsupported'])
+
+    def test_answer_without_anchors_is_supported_with_valid_citation(self):
+        hit = {'document_id': 'a' * 64, 'page': 17, 'context': 'The requirement is described in the source.'}
+        model = FakeModel(json.dumps({'answer': 'The requirement is described.',
+                                      'citations': [{'document': 'EuroHPC_admin', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'What does it say?', [hit], 'advanced')
+        self.assertFalse(result['unsupported'])
+
+    def test_i01_shape_stays_unsupported(self):
+        hit = {'document_id': 'a' * 64, 'page': 17, 'context': 'Minimum annual turnover is EUR 650,000.'}
+        model = FakeModel(json.dumps({'answer': 'Acme Ltd won EUROHPC/2026/OP/0004.',
+                                      'citations': [{'document': 'EuroHPC_admin', 'page': 17}],
+                                      'uncertainty': ''}))
+        with patch('core.generation.answer.document_names', return_value=NAMES):
+            result = generate_answer(model, 'Who won?', [hit], 'advanced')
+        self.assertTrue(result['unsupported'])
 
     def test_generate_uses_base_model(self):
         model = FakeModel('{"answer": "EUR 650,000", "citations": ["page 17"], "uncertainty": ""}')
