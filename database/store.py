@@ -10,7 +10,10 @@ def initialize(path=DB):
  CREATE TABLE IF NOT EXISTS review_events(id INTEGER PRIMARY KEY,candidate_id TEXT NOT NULL,reviewer TEXT NOT NULL,status TEXT NOT NULL,structured_json TEXT,notes TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(candidate_id) REFERENCES review_candidates(id));
  CREATE TABLE IF NOT EXISTS pages(document_id TEXT NOT NULL,page INTEGER NOT NULL,text TEXT NOT NULL, PRIMARY KEY(document_id,page),FOREIGN KEY(document_id) REFERENCES documents(id));
  CREATE TABLE IF NOT EXISTS chunks(id TEXT PRIMARY KEY,document_id TEXT NOT NULL,page INTEGER NOT NULL,strategy TEXT NOT NULL,parent_id TEXT NOT NULL,text TEXT NOT NULL,FOREIGN KEY(document_id) REFERENCES documents(id));
- ''');c.commit();return c
+ ''')
+ if 'metadata_json' not in {row['name'] for row in c.execute('PRAGMA table_info(requirements)')}:
+  c.execute('ALTER TABLE requirements ADD COLUMN metadata_json TEXT')
+ c.commit();return c
 def seed(c):
  notices=json.loads((ROOT/'data/processed/notices.json').read_text())
  for n in notices:

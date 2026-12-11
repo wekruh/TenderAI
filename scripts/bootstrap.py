@@ -1,5 +1,5 @@
 """Rebuild local demo data from tracked TED sample and hash-checked public documents."""
-import csv,hashlib,json,pathlib,shutil,ssl,subprocess,sys,tempfile,urllib.request,urllib.error,time
+import argparse,csv,hashlib,json,pathlib,shutil,ssl,subprocess,sys,tempfile,urllib.request,urllib.error,time
 import certifi
 ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from database.store import initialize,seed
@@ -24,6 +24,7 @@ def download(entry):
  tmp.replace(path);print('Downloaded:',path.relative_to(ROOT),flush=True)
 
 def main():
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--with-draft-requirements',action='store_true',help='import labelled real fine-tuning excerpts as machine-extracted drafts');args=parser.parse_args()
  for entry in json.loads((ROOT/'docs/SOURCE_DOCUMENTS.json').read_text()):download(entry)
  dest=ROOT/'data/processed/notices.json';dest.parent.mkdir(parents=True,exist_ok=True)
  if not dest.exists():shutil.copyfile(ROOT/'data/samples/ted_notices.json',dest)
@@ -42,6 +43,8 @@ def main():
   if path.parent.name=='documents' and path.parts[-3]=='verification':
    _,n=ingest(c,path,entry['url']);print('Ingested:',path.name,n,'pages',flush=True)
  subprocess.run([sys.executable,str(ROOT/'scripts/link_sources.py')],check=True,cwd=ROOT)
+ if args.with_draft_requirements:
+  subprocess.run([sys.executable,str(ROOT/'scripts/import_draft_requirements.py')],check=True,cwd=ROOT)
  from core.retrieval.search import Search
  search=Search()
  for method in ('fixed','section'):print('Indexed',method,search.index(method),flush=True)
