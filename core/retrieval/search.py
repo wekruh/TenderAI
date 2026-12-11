@@ -158,7 +158,24 @@ class Search:
             if getattr(self, '_cross', None) is None:
                 from sentence_transformers import CrossEncoder
                 self._cross = CrossEncoder(RERANK)
-            values = self._cross.predict([(query, row['text']) for row in candidates])
+            # Bound pair length explicitly. This keeps document-scale chunks from
+            # creating pathological batches and makes model inputs reproducible.
+            max_length = min(256, int(getattr(self._cross, 'max_length', 256) or 256))
+            try:
+                values = self._cross.predict([(query, row['text']) for row in candidates],
+                                             max_length=max_length, batch_size=8)
+            except TypeError:  # small test doubles and older sentence-transformers
+                values = self._cross.predict([(query, row['text']) for row in candidates])
+            # Some macOS ARM CPU builds can return NaN from float32 BERT linear
+            # projections even when inputs and weights are finite. Retry once in
+            # float64 only on this failure path; normal machines retain float32.
+            if any(not math.isfinite(float(v)) for v in values):
+                model = getattr(self._cross, 'model', None)
+                promote = getattr(model, 'double', None)
+                if callable(promote):
+                    promote()
+                    values = self._cross.predict([(query, row['text']) for row in candidates],
+                                                 max_length=max_length, batch_size=8)
             scored, invalid = [], []
             for index, row in enumerate(candidates):
                 try:
@@ -180,6 +197,21 @@ class Search:
             scored.sort(key=lambda row: row['rerank_score'], reverse=True)
             # Python's sort is stable, so invalid-score candidates retain their pre-rerank order.
             candidates = scored + invalid
+        # A global top-k may otherwise entirely hide one selected procedure.
+        # Reserve a balanced minimum first, then fill remaining slots by rank.
+        if procedure_ids and len(procedure_ids) > 1 and k > 0:
+            reserve = math.ceil(k / len(procedure_ids))
+            selected_ids = set()
+            balanced = []
+            for pid in procedure_ids:
+                parent_ids, count = set(), 0
+                for row in candidates:
+                    parent_key = (row['document_id'], row['parent_id'])
+                    if row['procedure_id'] == pid and row['id'] not in selected_ids and parent_key not in parent_ids:
+                        balanced.append(row); selected_ids.add(row['id']); parent_ids.add(parent_key); count += 1
+                        if count >= reserve:
+                            break
+            candidates = balanced + [row for row in candidates if row['id'] not in selected_ids]
         result, seen = SearchResults(scope_unknown_documents_skipped=unknown, scope=scope,
                                      rerank_warning=rerank_warning), set()
         for row in candidates:

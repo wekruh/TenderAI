@@ -19,3 +19,7 @@ Scoped search accepts procedure ID(s), lot and version. It builds a strict allow
 - Compare fixed/paragraph, dense/hybrid, parent toggle, reranking and both prompts on the same independent reviewed cases. Preserve configuration, raw results and failures.
 
 See `RAG-001` through `RAG-007` and `EVAL-001` through `EVAL-004` in [tasks.json](tasks/tasks.json). Existing implementations are partial; tasks must not be marked done merely because an initial run succeeded.
+
+**Mac CPU reranker note (2026-12-11).** The supplied ARM environment returned NaN float32 logits for `cross-encoder/ms-marco-MiniLM-L-6-v2` despite finite inputs and weights. This persisted under Transformers 4.57.6 and Torch 2.5.1, and eager attention did not change it. The same linear projection returned finite values in float64. Retrieval therefore retries non-finite cross-encoder scores once after promoting that model to float64; ordinary finite float32 inference remains unchanged. Inputs are truncated to 256 tokens and batches are capped at 8. No dependency version pin is justified by this test.
+
+The 2026-12-11 Qwen2.5-1.5B CPU smoke run used the source SQLite and Chroma index copied to `/tmp` for read/write-safe access. For `minimum annual turnover` scoped to `EUROHPC/2026/OP/0004`, reranker scores were finite and page 17 ranked first (3.278). Five draft answer cases were also exercised; they are smoke checks and do not count as independent evaluation results.
