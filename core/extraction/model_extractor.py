@@ -9,15 +9,11 @@ the app and the tests run without them. Install with ``pip install -r requiremen
 """
 import copy
 import json
-import os
-import pathlib
 import time
 
 from finetune.schema import FIELDS, messages, parse_output, validate_target
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_BASE = 'Qwen/Qwen2.5-1.5B-Instruct'
-DEFAULT_ADAPTER = os.environ.get('TENDERAI_ADAPTER', str(ROOT / 'models/tenderai-adapter'))
+from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE, LocalModel
 
 # Qualifiers that change what a fact means (a project manager's experience is a
 # different fact from a developer's). They become part of the fact key.
@@ -27,53 +23,29 @@ ENGINE_QUALIFIERS = ('currency',)
 
 
 class RequirementExtractor:
-    def __init__(self, base_model=DEFAULT_BASE, adapter=DEFAULT_ADAPTER, device=None, max_new_tokens=320):
-        self.base_model, self.adapter, self.max_new_tokens = base_model, adapter, max_new_tokens
-        self.device = device
-        self._tok = self._model = None
-        self.has_adapter = False
+    """Requirement extraction on a (shared) LocalModel."""
+
+    def __init__(self, base_model=DEFAULT_BASE, adapter=DEFAULT_ADAPTER, device=None, max_new_tokens=320, model=None):
+        self.lm = model or LocalModel(base_model, adapter, device)
+        self.max_new_tokens = max_new_tokens
+
+    @property
+    def has_adapter(self):
+        return self.lm.has_adapter
 
     def load(self):
-        if self._model is not None:
-            return self
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-        device = self.device or ('cuda' if torch.cuda.is_available() else 'cpu')
-        dtype = torch.float16 if device == 'cuda' else torch.float32
-        self._tok = AutoTokenizer.from_pretrained(self.base_model)
-        model = AutoModelForCausalLM.from_pretrained(self.base_model, torch_dtype=dtype).to(device)
-        if self.adapter and pathlib.Path(self.adapter, 'adapter_config.json').exists():
-            from peft import PeftModel
-            model = PeftModel.from_pretrained(model, self.adapter)
-            self.has_adapter = True
-        model.eval()
-        self._model, self.device = model, device
+        self.lm.load()
         return self
-
-    def _generate(self, excerpt):
-        import torch
-        prompt = self._tok.apply_chat_template(messages(excerpt), tokenize=False, add_generation_prompt=True)
-        enc = self._tok(prompt, return_tensors='pt', add_special_tokens=False).to(self.device)
-        with torch.no_grad():
-            out = self._model.generate(input_ids=enc['input_ids'], attention_mask=enc['attention_mask'],
-                                       max_new_tokens=self.max_new_tokens, do_sample=False, temperature=None,
-                                       top_p=None, top_k=None, pad_token_id=self._tok.pad_token_id or self._tok.eos_token_id)
-        return self._tok.decode(out[0][enc['input_ids'].shape[1]:], skip_special_tokens=True)
 
     def extract(self, excerpt, use_adapter=True):
         """Return {'raw', 'parsed', 'errors', 'seconds', 'model'} for one excerpt."""
         self.load()
         start = time.time()
-        if use_adapter or not self.has_adapter:
-            raw = self._generate(excerpt)
-            label = 'fine-tuned' if self.has_adapter else 'base (no adapter found)'
-        else:
-            with self._model.disable_adapter():
-                raw = self._generate(excerpt)
-            label = 'base'
+        raw = self.lm.chat(messages(excerpt), adapter=use_adapter, max_new_tokens=self.max_new_tokens)
         parsed = parse_output(raw)
         errors = validate_target(parsed) if parsed is not None else ['output is not a JSON object']
-        return {'raw': raw, 'parsed': parsed, 'errors': errors, 'seconds': round(time.time() - start, 2), 'model': label}
+        return {'raw': raw, 'parsed': parsed, 'errors': errors, 'seconds': round(time.time() - start, 2),
+                'model': self.lm.label(use_adapter)}
 
 
 def fact_key(condition):
