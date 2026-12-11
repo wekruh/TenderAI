@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from core.evaluation.cases import load, validate
 from core.evaluation.rag_experiments import (aggregate_generation, generation_cases, markdown, retrieval_cases,
-                                             run_retrieval, score_answer)
+                                             run_retrieval, sanitize_result_value, score_answer)
 
 
 def main():
@@ -51,8 +51,8 @@ def main():
     rcases = retrieval_cases(cases)
     print(f'Retrieval: {len(rcases)} cases x 6 configurations', flush=True)
     summary, per_case = run_retrieval(search, rcases)
-    (out / 'retrieval_summary.json').write_text(json.dumps(summary, indent=2))
-    (out / 'retrieval_per_case.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in per_case))
+    (out / 'retrieval_summary.json').write_text(json.dumps(sanitize_result_value(summary), indent=2))
+    (out / 'retrieval_per_case.jsonl').write_text(''.join(json.dumps(sanitize_result_value(r)) + '\n' for r in per_case))
 
     generation = None
     if a.generate:
@@ -77,7 +77,7 @@ def main():
                               'seconds': round(time.time() - start, 2), 'scores': s, 'manual_review': None})
                 print(f'{prompt} {i}/{len(gcases)}', flush=True)
             generation[prompt] = aggregate_generation(rows)
-        (out / 'generation_predictions.jsonl').write_text(''.join(json.dumps(p, ensure_ascii=False) + '\n' for p in preds), encoding='utf-8')
+        (out / 'generation_predictions.jsonl').write_text(''.join(json.dumps(sanitize_result_value(p), ensure_ascii=False) + '\n' for p in preds), encoding='utf-8')
 
     meta = {'date': time.strftime('%Y-%m-%d'), 'evaluation cases': report['cases'],
             'human-verified cases': report['by_review_status'].get('human_verified', 0),

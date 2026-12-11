@@ -10,14 +10,14 @@
 
 ## Chunking (dense only)
 
-| Config | recall@1 | recall@3 | recall@5 | mrr | seconds_per_query |
+| Config | recall@1 | recall@3 | recall@5 | mrr@5 | seconds_per_query |
 |---|---:|---:|---:|---:|---:|
 | dense_fixed | 0.100 | 0.700 | 0.700 | 0.383 | 0.050 |
 | dense_section | 0.150 | 0.550 | 0.550 | 0.400 | 0.026 |
 
 ## Advanced RAG vs baseline
 
-| Config | recall@1 | recall@3 | recall@5 | mrr | seconds_per_query |
+| Config | recall@1 | recall@3 | recall@5 | mrr@5 | seconds_per_query |
 |---|---:|---:|---:|---:|---:|
 | dense_fixed | 0.100 | 0.700 | 0.700 | 0.383 | 0.050 |
 | hybrid_fixed | 0.600 | 0.850 | 0.850 | 0.717 | 0.141 |
@@ -25,14 +25,14 @@
 
 ## Reranking before / after
 
-| Config | recall@1 | recall@3 | recall@5 | mrr | seconds_per_query |
+| Config | recall@1 | recall@3 | recall@5 | mrr@5 | seconds_per_query |
 |---|---:|---:|---:|---:|---:|
 | hybrid_parent_fixed | 0.600 | 0.850 | 0.850 | 0.717 | 0.145 |
 | hybrid_parent_rerank_fixed | 0.350 | 0.650 | 0.750 | 0.542 | 0.521 |
 
 ## Chunking (full pipeline)
 
-| Config | recall@1 | recall@3 | recall@5 | mrr | seconds_per_query |
+| Config | recall@1 | recall@3 | recall@5 | mrr@5 | seconds_per_query |
 |---|---:|---:|---:|---:|---:|
 | hybrid_parent_rerank_fixed | 0.350 | 0.650 | 0.750 | 0.542 | 0.521 |
 | hybrid_parent_rerank_section | 0.450 | 0.650 | 0.850 | 0.628 | 0.283 |
