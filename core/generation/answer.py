@@ -8,13 +8,14 @@ advanced.txt (JSON with answer, citations, uncertainty).
 import json
 import pathlib
 import re
+from decimal import Decimal, InvalidOperation
 
 from finetune.schema import parse_output
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROMPTS = ('baseline', 'advanced')
 INSUFFICIENT = ('insufficient', 'not enough evidence', 'no relevant evidence', 'does not contain', 'not provided',
-                'not stated', 'cannot be determined', 'no information', 'yetersiz', 'bulunmuyor')
+                'not stated', 'not specified', 'cannot be determined', 'no information', 'yetersiz', 'bulunmuyor')
 
 
 def document_names():
@@ -67,6 +68,84 @@ def _structured_citations(cites):
     return out
 
 
+def _canonical_document(value):
+    """Canonicalize model supplied document labels for comparison with known stems."""
+    value = str(value or '').strip().replace('\\\\', '/')
+    value = pathlib.PurePosixPath(value).name
+    value = re.sub(r'^document[_ -]+', '', value, flags=re.I)
+    value = re.sub(r'\.(pdf|docx?|txt)$', '', value, flags=re.I)
+    value = re.sub(r'[_ -]*(?:page|p|sayfa)[_ -]*\d+$', '', value, flags=re.I)
+    return re.sub(r'[^\w]+', '_', value, flags=re.UNICODE).strip('_').casefold()
+
+
+_CURRENCY = r'(?:EUR|USD|GBP|€|\$|£)'
+_NUMBER = r'\d[\d.,\s\u00a0\u202f\']*'
+_STOP_CAPS = set('''the a an and or but of to in on at by for from with is are was were be been being
+this that these those it its as if then than not no yes specified information and or de da ve veya ile için bir bu şu
+olan olarak tarafından üzerinde altında arasında her herhangi bütün tüm daha en veya mi mı mu mü'''.split())
+_GENERIC_CAPS = set('certification project tender contractor requirement criterion company lot page document'.split())
+
+
+def _normal_number(raw, multiplier=''):
+    value = re.sub(r"[\s\u00a0\u202f']", '', raw)
+    if ',' in value and '.' in value:
+        # Last separator is decimal only when it has one or two trailing digits.
+        sep = ',' if value.rfind(',') > value.rfind('.') else '.'
+        other = '.' if sep == ',' else ','
+        value = value.replace(other, '').replace(sep, '.')
+    elif ',' in value or '.' in value:
+        sep = ',' if ',' in value else '.'
+        pieces = value.split(sep)
+        if len(pieces) > 2 or (len(pieces[-1]) == 3 and len(pieces[0]) >= 1):
+            value = ''.join(pieces)
+        else:
+            value = '.'.join(pieces)
+    try:
+        number = Decimal(value)
+        scale = {'million': Decimal(1_000_000), 'billion': Decimal(1_000_000_000),
+                 'milyon': Decimal(1_000_000), 'milyar': Decimal(1_000_000_000)}.get(multiplier.casefold(), Decimal(1))
+        return format(number * scale, 'f').rstrip('0').rstrip('.') if '.' in format(number * scale, 'f') else format(number * scale, 'f')
+    except InvalidOperation:
+        return value
+
+
+def _key_answer_terms(answer):
+    """Extract numeric and named anchors, ignoring sentence/line-initial capitals."""
+    text = str(answer or '')
+    terms = set()
+    number_pattern = re.compile(rf'(?<![\w])(?:{_CURRENCY}\s*)?({_NUMBER})(?:\s*(million|billion|milyon|milyar))?(?:\s*{_CURRENCY})?(?:\s*%)?', re.I)
+    for match in number_pattern.finditer(text):
+        terms.add('num:' + _normal_number(match.group(1), match.group(2) or ''))
+
+    # Named multiword phrases and codes are anchors. Single capitalized words are
+    # ignored; sentence/line starts commonly capitalize ordinary prose.
+    for match in re.finditer(r'(?<!\w)[A-Z][A-Za-z0-9]*(?:[&/-][A-Za-z0-9]+)*(?:[\s-]+[A-Z][A-Za-z0-9]*(?:[&/-][A-Za-z0-9]+)*)*', text):
+        phrase = match.group(0).strip()
+        words = re.findall(r'[A-Za-z]+', phrase)
+        code = bool(re.search(r'\d', phrase)) or (phrase.isupper() and len(phrase) > 1 and phrase not in {'EUR', 'USD', 'GBP'})
+        norm = re.sub(r'[\s-]+', ' ', phrase).casefold()
+        meaningful = len(words) > 1 and any(w.casefold() not in _STOP_CAPS | _GENERIC_CAPS for w in words)
+        if code or meaningful:
+            terms.add('name:' + norm)
+    return terms
+
+
+def _answer_supported(answer, citations, hits, names):
+    retrieved = {}
+    for hit in hits:
+        name = names.get(hit['document_id'], hit['document_id'][:12])
+        retrieved[(_canonical_document(name), int(hit['page']))] = str(hit.get('context') or hit.get('text') or '')
+    pages = [retrieved[(_canonical_document(doc), page)] for doc, page in citations
+             if doc and (_canonical_document(doc), page) in retrieved]
+    if not pages:
+        return False
+    terms = _key_answer_terms(answer)
+    if not terms:
+        return True
+    evidence_terms = set().union(*(_key_answer_terms(page) for page in pages))
+    return terms <= evidence_terms
+
+
 def parse_answer(raw, prompt):
     """Return {'answer', 'citations': [(doc, page)], 'uncertainty', 'json_valid', 'insufficient'}."""
     data = parse_output(raw) if prompt == 'advanced' else None
@@ -85,11 +164,11 @@ def parse_answer(raw, prompt):
 
 def check_citations(citations, hits, names):
     """Split citations into those that point at a retrieved page and those that do not."""
-    retrieved = {(names.get(h['document_id'], h['document_id'][:12]).lower(), int(h['page'])) for h in hits}
+    retrieved = {(_canonical_document(names.get(h['document_id'], h['document_id'][:12])), int(h['page'])) for h in hits}
     ok, bad = [], []
     for doc, page in citations:
         # A citation must name the document: a bare page number cannot be checked against the right tender.
-        match = bool(doc) and (doc.lower(), page) in retrieved
+        match = bool(doc) and (_canonical_document(doc), page) in retrieved
         (ok if match else bad).append((doc, page))
     return ok, bad
 
@@ -100,5 +179,7 @@ def generate_answer(model, question, hits, prompt='advanced', max_new_tokens=300
     raw = model.chat(build_messages(question, hits, prompt, names), adapter=False, max_new_tokens=max_new_tokens)
     parsed = parse_answer(raw, prompt)
     parsed['valid_citations'], parsed['invalid_citations'] = check_citations(parsed['citations'], hits, names)
+    parsed['unsupported'] = not parsed['valid_citations'] or not _answer_supported(
+        parsed['answer'], parsed['valid_citations'], hits, names)
     parsed['raw'] = raw
     return parsed

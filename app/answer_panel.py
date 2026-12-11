@@ -23,8 +23,13 @@ def render_answer(st, question, hits):
         return
     with st.spinner('Yanıt üretiliyor…'):
         result = generate_answer(model, question, hits[:top], prompt)
-    st.subheader('Yanıt')
-    st.write(result['answer'] or '(boş)')
+    if result.get('unsupported'):
+        st.error('Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor.')
+    if result.get('insufficient'):
+        st.info('Yetersiz kanıt')
+    if not result.get('unsupported') and not result.get('insufficient'):
+        st.subheader('Yanıt')
+        st.write(result['answer'] or '(boş)')
     if result['uncertainty']:
         st.caption('Belirsizlik: ' + result['uncertainty'])
     if prompt == 'advanced' and not result['json_valid']:
@@ -37,6 +42,7 @@ def render_answer(st, question, hits):
         st.error('Getirilen sayfalarda olmayan atıflar (uydurma olabilir): ' + bad)
     if not result['citations'] and not result['insufficient']:
         st.warning('Yanıtta atıf yok.')
-    with st.expander('Ham model çıktısı'):
-        st.code(result['raw'])
+    if not result.get('unsupported'):
+        with st.expander('Ham model çıktısı'):
+            st.code(result['raw'])
     st.warning('Model çıktısı otomatik olarak doğrulanmış değildir; kaynak sayfalarını kontrol edin. Uygunluk kararı değildir.')
