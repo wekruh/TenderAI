@@ -122,14 +122,16 @@ if __name__ == '__main__':
 
 class TestFewShot(unittest.TestCase):
     def setUp(self):
-        from finetune.fewshot import pick_shots
+        from finetune.fewshot import select_shots
         read = lambda n: [json.loads(l) for l in (ROOT / 'data/finetune' / n).read_text(encoding='utf-8').splitlines() if l.strip()]
         self.train, self.test = read('train.jsonl'), read('test_synthetic.jsonl')
-        self.shots = pick_shots(self.train, 6)
+        self.shots, self.skipped_goals = select_shots(
+            self.train, 6, excluded_families={r['metadata']['family'] for r in self.test})
 
     def test_deterministic_and_distinct(self):
-        from finetune.fewshot import pick_shots
-        self.assertEqual(self.shots, pick_shots(self.train, 6))
+        from finetune.fewshot import select_shots
+        excluded = {r['metadata']['family'] for r in self.test}
+        self.assertEqual(self.shots, select_shots(self.train, 6, excluded_families=excluded)[0])
         templates = [s['metadata']['template'] for s in self.shots]
         self.assertEqual(len(self.shots), 6)
         self.assertEqual(len(set(templates)), 6)
@@ -138,10 +140,17 @@ class TestFewShot(unittest.TestCase):
         test_templates = {r['metadata']['template'] for r in self.test}
         self.assertFalse({s['metadata']['template'] for s in self.shots} & test_templates)
 
+    def test_examples_never_share_a_family_with_synthetic_test(self):
+        test_families = {r['metadata']['family'] for r in self.test}
+        shot_families = {s['metadata']['family'] for s in self.shots}
+        self.assertFalse(shot_families & test_families)
+
     def test_covers_or_and_turkish(self):
         from finetune.fewshot import TURKISH
-        self.assertTrue(any((json.loads(s['messages'][-1]['content'])['expression'] or {}).get('op') == 'or' for s in self.shots))
-        self.assertTrue(any(TURKISH.search(s['messages'][1]['content']) for s in self.shots))
+        has_or = any((json.loads(s['messages'][-1]['content'])['expression'] or {}).get('op') == 'or' for s in self.shots)
+        has_turkish = any(TURKISH.search(s['messages'][1]['content']) for s in self.shots)
+        self.assertEqual(has_or, 'or' not in self.skipped_goals)
+        self.assertEqual(has_turkish, 'turkish' not in self.skipped_goals)
 
     def test_with_shots_keeps_question_last(self):
         from finetune.fewshot import with_shots
