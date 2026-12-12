@@ -32,18 +32,20 @@ def rescore(rows, cases):
         parsed['valid_citations'] = ok
         parsed['invalid_citations'] = [c for c in parsed['citations'] if c not in ok]
         scores = score_answer({**case, 'gold': gold}, parsed, {d: d for d, _ in gold})
-        out.append({'id': r['id'], 'prompt': r['prompt'], 'citations': parsed['citations'],
+        out.append({'id': r['id'], 'config': r.get('config', 'hybrid_parent_rerank_fixed'), 'prompt': r['prompt'], 'citations': parsed['citations'],
                     'invalid_citations': parsed['invalid_citations'], 'scores': scores, 'scores_original': r['scores']})
     return out
 
 
 def table(rescored):
-    metrics = ['answer_point_coverage', 'cites_gold_page', 'unsupported_citation_rate', 'insufficient_handling', 'json_valid']
+    metrics = ['answer_point_coverage', 'cites_gold_page', 'unsupported_citation_rate', 'insufficient_handling', 'json_valid', 'hidden_by_support_check']
     lines = [MARK, '', 'Same saved outputs; citations must name a retrieved document and page.', '',
              '| Prompt | n | ' + ' | '.join(metrics) + ' |', '|---|---:|' + '---:|' * len(metrics)]
-    for prompt in ('baseline', 'advanced'):
-        agg = aggregate_generation([r['scores'] for r in rescored if r['prompt'] == prompt])
-        lines.append(f'| {prompt} | {agg["n"]} | ' + ' | '.join('–' if agg[m] is None else f'{agg[m]:.3f}' for m in metrics) + ' |')
+    groups = sorted({(r['config'], r['prompt']) for r in rescored}, key=lambda g: (g[0], g[1] != 'baseline'))
+    for config, prompt in groups:
+        agg = aggregate_generation([r['scores'] for r in rescored if (r['config'], r['prompt']) == (config, prompt)])
+        label = prompt if len({g[0] for g in groups}) == 1 else f'{config} · {prompt}'
+        lines.append(f'| {label} | {agg["n"]} | ' + ' | '.join('–' if agg[m] is None else f'{agg[m]:.3f}' for m in metrics) + ' |')
     return '\n'.join(lines) + '\n'
 
 

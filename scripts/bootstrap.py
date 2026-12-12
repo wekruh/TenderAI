@@ -40,7 +40,7 @@ def main():
  c=initialize();seed(c)
  for entry in json.loads((ROOT/'docs/SOURCE_DOCUMENTS.json').read_text()):
   path=ROOT/entry['path']
-  if path.parent.name=='documents' and path.parts[-3]=='verification':
+  if path.parent.name=='documents':  # all nine PDFs, including verification_phase2 (BUDG, EC, EFSA), so evaluation questions on them are retrievable
    _,n=ingest(c,path,entry['url']);print('Ingested:',path.name,n,'pages',flush=True)
  subprocess.run([sys.executable,str(ROOT/'scripts/link_sources.py')],check=True,cwd=ROOT)
  if args.with_draft_requirements:
