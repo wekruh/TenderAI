@@ -62,7 +62,7 @@ Open the local URL printed by Streamlit, then choose **Akış** from the left **
 
 Before presenting, make sure bootstrap completed and the EuroHPC source PDF and procedure are present. Choose **Akış** and move through its five tabs:
 
-1. **1. Şirket** (about 45 seconds): choose **Yeni şirket** in **Profil seçin veya oluşturun**. Enter a name such as `Demo SME`, leave **Temsili şirket** checked, and paste this into **Şirket bilgileri JSON**:
+1. **1. Şirket** (about 45 seconds): choose **Yeni şirket** in **Profil seçin veya oluşturun**. Enter a name such as `Demo SME`, leave **Temsili şirket** checked, and fill the form: **Ortalama yıllık ciro (son 2 yıl)** `500000`, **Son yıl cirosu** `600000`, **Para birimi** `EUR`. Click **Profil kaydet**. These are invented demonstration facts. The form writes the same facts the decision engine reads (`turnover_average` and `turnover_latest_year`, each `{"value": ..., "currency": "EUR"}`); the two-year window is part of the extracted criterion. Facts the form does not cover can be added under **Gelişmiş: tüm bilgileri JSON olarak düzenle**; for the same result you can paste:
 
    ```json
    {
@@ -71,19 +71,11 @@ Before presenting, make sure bootstrap completed and the EuroHPC source PDF and 
    }
    ```
 
-   Click **Profil kaydet**. These are invented demonstration facts. The decision engine reads the `turnover_average` and `turnover_latest_year` fields and expects each fact as an object with `value`; currency is checked when the criterion specifies EUR. The two-year window is part of the extracted criterion.
-
 2. **2. İlan** (about 30 seconds): type `EUROHPC/2026/OP/0004` into **İlanlarda ara**, then select the matching **Belgeli ve şartlı ihaleler** entry in **Prosedür seçin**.
 
-3. **3. Şartlar** (about 45 seconds): show the turnover criterion from EuroHPC_admin page 17. It requires average yearly turnover over the last two financial years **above EUR 650,000, or** latest-year turnover **above EUR 650,000**. The demo facts (EUR 500,000 and EUR 600,000) make that examined criterion **not_satisfied**. Other criteria should remain **unknown** when their source, expression, or matching company facts are absent; unknown evidence is not presented as satisfied. Draft rows remain visibly unreviewed.
+3. **3. Şartlar** (about 45 seconds): the counts show 🟢 / 🔴 / ⚪ per status and a warning if criteria are unreviewed drafts. Open the turnover criterion from EuroHPC_admin page 17 under **Ayrıntılar**: it shows the quote, page, review status, the condition in words and why it has this status. It requires average yearly turnover over the last two financial years **above EUR 650,000, or** latest-year turnover **above EUR 650,000**. The demo facts (EUR 500,000 and EUR 600,000) make that examined criterion **🔴 Karşılanmıyor** (`not_satisfied`). Other criteria should remain **⚪ Bilinmiyor** (`unknown`) when their source, expression, or matching company facts are absent; unknown evidence is not presented as satisfied. Draft rows remain visibly unreviewed.
 
-4. **4. Senaryo** (about 60 seconds): set **Senaryo adı** to `Turnover increase`, paste into **Varsayımsal değişiklik JSON**:
-
-   ```json
-   {"turnover_latest_year": {"value": 700000, "currency": "EUR"}}
-   ```
-
-   Click **Senaryoyu kaydet**, select `Turnover increase` in **Karşılaştırılacak senaryolar**, and click **Karşılaştır senaryoları**. Point out the **Baseline** and scenario counts, and the delta labels **Yeni karşılanan şartlar**, **Hâlâ karşılanmayan**, and **Bilinmeyen**. The turnover criterion becomes satisfied because the latest-year alternative is above EUR 650,000. The page warns that scenario facts are hypothetical; the result concerns examined criteria only.
+4. **4. Senaryo** (about 60 seconds): set **Senaryo adı** to `Turnover increase` and fill only **Son yıl cirosu** with `700000` (empty fields do not change; the JSON equivalent under **Gelişmiş** is `{"turnover_latest_year": {"value": 700000, "currency": "EUR"}}`). Click **Senaryoyu kaydet**, select `Turnover increase` in **Karşılaştırılacak senaryolar**, and click **Karşılaştır senaryoları**. The table under **Seçilen prosedür** shows every examined criterion with **Mevcut durum** and the scenario's status; the turnover criterion moves from 🔴 Karşılanmıyor to 🟢 Karşılanıyor ⬆ because the latest-year alternative is above EUR 650,000. The counts **Yeni karşılanan şartlar**, **Hâlâ karşılanmayan** and **Bilinmeyen** follow. With two or more scenarios a **Birleşik senaryo** column is added. The page warns that scenario facts are hypothetical; the result concerns examined criteria only.
 
 5. **5. Soru** (about 2–3 minutes): enter `What is the minimum annual turnover required?` in **Sorunuz**, leave **Parça stratejisi** at **Sabit**, and click **Kaynakları ara**. The scoped search should return EuroHPC_admin page 17. If model dependencies are installed, enable **Bu kaynaklardan yanıt üret**, leave **Prompt** at **Gelişmiş (atıf ve belirsizlik)**, and click **Yanıt üret**. Show the answer and its source citation; read the cited page because model output is not automatically verified. Then replace the question with `Which company won the EUROHPC/2026/OP/0004 contract?`, click **Kaynakları ara**, enable generation if needed, and click **Yanıt üret**. The available examined tender documents do not identify a winner, so the expected response is **Yetersiz kanıt** or the unsupported-answer notice, not a named company.
 
