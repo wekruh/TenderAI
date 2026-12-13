@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 try:
     from streamlit.testing.v1 import AppTest
+    import numpy, pandas  # noqa: F401 -- loaded before patch.dict(sys.modules) so a restore cannot drop them
 except ImportError:
     AppTest = None
 
@@ -68,6 +69,9 @@ class AppFlowTests(unittest.TestCase):
         c.execute("insert into chunks(id,document_id,page,strategy,parent_id,text) values('chunk-1','doc-1',3,'fixed','chunk-1','Tender text excerpt')")
         c.commit()
 
+    def _frames(self):
+        return ' '.join(' '.join(map(str, x.value.values.ravel())) for x in self.app.dataframe)
+
     def _click(self, label):
         button = next(b for b in self.app.button if b.label == label)
         button.click().run()
@@ -111,7 +115,9 @@ class AppFlowTests(unittest.TestCase):
         next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Senaryo 1').run()
         next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
         self.assertTrue(any('Baseline' in str(x.value) for x in self.app.markdown))
-        self.assertTrue(any('Combined scenario' in str(x.value) for x in self.app.markdown))
+        # With one scenario the combined result equals that scenario, so it is not shown twice.
+        self.assertFalse(any('Combined scenario' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Yeni karşılanan şartlar:' in str(x.value) for x in self.app.markdown))
         self.assertTrue(any('Seçilen prosedür' in str(x.value) for x in self.app.markdown))
         # Scoped question uses a mocked retriever and unavailable model path.
         self.app.text_input[-1].set_value('Kaynak nedir?')
@@ -132,6 +138,46 @@ class AppFlowTests(unittest.TestCase):
         self.assertTrue(any('Kaynaklarda doğrulanamadı' in x.value for x in self.app.warning))
         self.assertFalse(any(x.value == 'Invented award winner' for x in self.app.markdown))
         self.assertEqual(self.patch_mocks[1].call_count, 1, 'schema seed runs once across Streamlit reruns')
+
+    def test_form_inputs_turkish_labels_and_scenario_table(self):
+        """Demo path from docs/DEMO.md with form fields instead of JSON."""
+        c = self.conn
+        expr = {'op': 'or', 'args': [
+            {'op': 'gt', 'field': 'turnover_average', 'value': 650000, 'currency': 'EUR', 'window_years': 2},
+            {'op': 'gt', 'field': 'turnover_latest_year', 'value': 650000, 'currency': 'EUR'}]}
+        c.execute("insert into requirements(id,procedure_id,document_id,page,original_text,target,mandatory_status,expression_json,verification_status) values('R-TURN','EUROHPC/2026/OP/0004','doc-unlisted',17,'Average yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000.','financial_turnover','mandatory',?, 'machine_extracted')", (json.dumps(expr),))
+        c.commit()
+        self.app.run()
+        self.app.text_input[0].set_value('Demo SME')
+        next(x for x in self.app.number_input if x.label == 'Ortalama yıllık ciro (son 2 yıl)').set_value(500000.0)
+        next(x for x in self.app.number_input if x.label == 'Son yıl cirosu').set_value(600000.0)
+        self._click('Profil kaydet')
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+        saved = json.loads(c.execute("select profile_json from companies where id='Demo SME'").fetchone()[0])
+        self.assertEqual(saved['turnover_latest_year'], {'value': 600000.0, 'currency': 'EUR'})
+        next(x for x in self.app.text_input if x.label == 'İlanlarda ara').set_value('EUROHPC').run()
+        self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
+        frames = self._frames()
+        self.assertIn('🔴 Karşılanmıyor', frames)
+        self.assertNotIn('not_satisfied', frames)
+        self.assertTrue(any('insan onayından geçmedi' in str(x.value) for x in self.app.warning))
+        self.assertTrue(any('ortalama yıllık ciro > 650.000 EUR (2 yıl) VEYA son yıl cirosu > 650.000 EUR' in str(x.value) for x in self.app.markdown))
+        # Scenario through the form: latest-year turnover 700,000 EUR.
+        next(x for x in self.app.text_input if x.label == 'Senaryo adı').set_value('Ciro artışı')
+        next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(700000.0)
+        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+        changes = json.loads(c.execute("select changes_json from scenarios where name='Ciro artışı'").fetchone()[0])
+        self.assertEqual(changes, {'turnover_latest_year': {'value': 700000.0, 'currency': 'EUR'}})
+        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Ciro artışı').run()
+        next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
+        frames = self._frames()
+        self.assertIn('🟢 Karşılanıyor ⬆', frames)
+        # An empty scenario is refused instead of saved.
+        next(x for x in self.app.text_input if x.label == 'Senaryo adı').set_value('Boş')
+        next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(None)
+        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
+        self.assertTrue(any('En az bir değişiklik' in x.value for x in self.app.error))
 
 
 if __name__ == '__main__':
