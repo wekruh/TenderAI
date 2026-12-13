@@ -1,0 +1,27 @@
+{
+  "cases": 30,
+  "by_category": {
+    "structured": 9,
+    "alternatives": 1,
+    "numeric": 6,
+    "factual": 6,
+    "cross_document": 2,
+    "multi_source": 4,
+    "insufficient": 1,
+    "scope": 1
+  },
+  "by_difficulty": {
+    "easy": 10,
+    "medium": 13,
+    "hard": 7
+  },
+  "by_review_status": {
+    "draft": 30
+  },
+  "multi_source_cases": 14,
+  "evidence_quotes": {
+    "found": 22
+  }
+}
+WARNING: 0 human-verified cases; at least 20 are needed before results count
+OK (structure valid; see warnings for review status)

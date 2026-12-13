@@ -1,0 +1,8 @@
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='have iso certification or equivalent or be iso'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='excerpt the tenderer must have iso certification or'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='excerpt the tenderer must have iso certification or'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='excerpt the tenderer must have iso certification or'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='have iso certification or equivalent or be iso'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='have iso certification or equivalent or be iso'
+WARN real=euspa_t5 validation=valid.jsonl id=? shingle='have iso certification or equivalent or be iso'
+leakage pairs: 0

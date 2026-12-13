@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from core.evaluation.cases import load
 from core.evaluation.rag_experiments import aggregate_generation, score_answer
-from core.generation.answer import parse_answer
+from core.generation.answer import _canonical_document, parse_answer
 
 MARK = '## Prompt configurations, re-scored (strict citations)'
 
@@ -26,9 +26,9 @@ def rescore(rows, cases):
     for r in rows:
         case = cases[r['id']]
         gold = [(ev['document'], ev['page']) for ev in case.get('evidence') or []]
-        retrieved = {(str(d).lower(), int(p)) for d, p in r['retrieved']}
+        retrieved = {(_canonical_document(d), int(p)) for d, p in r['retrieved']}
         parsed = parse_answer(r['raw'], r['prompt'])
-        ok = [(d, p) for d, p in parsed['citations'] if d and (d.lower(), p) in retrieved]
+        ok = [(d, p) for d, p in parsed['citations'] if d and (_canonical_document(d), p) in retrieved]
         parsed['valid_citations'] = ok
         parsed['invalid_citations'] = [c for c in parsed['citations'] if c not in ok]
         scores = score_answer({**case, 'gold': gold}, parsed, {d: d for d, _ in gold})
