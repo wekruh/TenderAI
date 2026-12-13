@@ -51,6 +51,15 @@ def cited_pages(text):
     return found
 
 
+# A page suffix starts after a separator: "X_page_17", "X, page 17", "X p. 17". The keyword must
+# begin a token, so procedure numbers such as "EC_OP_2024_OP_0024" keep their "OP_0024".
+_PAGE_SUFFIX = re.compile(r'[\s_,-]+(?:page|sayfa|p\.?)[\s_.]*\d+\s*$', re.IGNORECASE)
+
+
+def _strip_page_suffix(value):
+    return _PAGE_SUFFIX.sub('', value)
+
+
 def _structured_citations(cites):
     out = []
     for c in cites:
@@ -58,7 +67,7 @@ def _structured_citations(cites):
             page = c.get('page') or c.get('sayfa')
             doc = c.get('document') or c.get('document_id') or c.get('doc') or c.get('source') or c.get('id')
             if doc:  # models also write ids such as "EuroHPC_admin_page_17" or "EuroHPC_admin, page 17"
-                doc = re.sub(r'[\s_,-]*(page|sayfa|p\.?)[\s_]*\d+\s*$', '', str(doc), flags=re.IGNORECASE).strip() or None
+                doc = _strip_page_suffix(str(doc)).strip() or None
             try:
                 out.append((doc, int(str(page).strip())))
             except (TypeError, ValueError):
@@ -74,7 +83,7 @@ def _canonical_document(value):
     value = pathlib.PurePosixPath(value).name
     value = re.sub(r'^document[_ -]+', '', value, flags=re.I)
     value = re.sub(r'\.(pdf|docx?|txt)$', '', value, flags=re.I)
-    value = re.sub(r'[_ -]*(?:page|p|sayfa)[_ -]*\d+$', '', value, flags=re.I)
+    value = _strip_page_suffix(value)
     return re.sub(r'[^\w]+', '_', value, flags=re.UNICODE).strip('_').casefold()
 
 

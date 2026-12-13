@@ -55,6 +55,21 @@ class TestAnswer(unittest.TestCase):
             self.assertEqual(ok, [(cited, 17)])
             self.assertEqual(bad, [])
 
+    def test_procedure_style_names_keep_their_number(self):
+        # 'OP_0024' must not be read as a page suffix ("p 0024"); run 2 D08 was hidden this way.
+        hits = [{'document_id': 'c' * 64, 'page': 21, 'context': 'A minimum of three (3) PARFs shall be submitted.'}]
+        names = {'c' * 64: 'EC_OP_2024_OP_0024'}
+        cited = [('EC_OP_2024_OP_0024_page_21', 21), ('EC_OP_2024_OP_0024', 21), ('EC_OP_2024_OP_0024, page 21', 21)]
+        ok, bad = check_citations(cited, hits, names)
+        self.assertEqual((ok, bad), (cited, []))
+        ok, bad = check_citations([('EC_OP_2024_OP_0099', 21), ('EC_OP_2024_O', 21)], hits, names)
+        self.assertEqual(ok, [])  # different procedure numbers are different documents
+        raw = '{"answer": "3", "citations": [{"id": "EC_OP_2024_OP_0024_page_21", "page": 21, "text": "the "Declaration" (3)"}]}'
+        parsed = parse_answer(raw, 'advanced')  # invalid JSON: falls back to free-text citations
+        self.assertEqual(check_citations(parsed['citations'], hits, names)[1], [])
+        structured = parse_answer(json.dumps({'answer': '3', 'citations': [{'id': 'BUDG_2026_OP_0013_page_23', 'page': 23}]}), 'advanced')
+        self.assertEqual(structured['citations'], [('BUDG_2026_OP_0013', 23)])
+
     def test_generate_marks_unsupported_i01_winner_shape(self):
         hit = {'document_id': 'a' * 64, 'page': 17,
                'context': 'Minimum annual turnover is EUR 650,000.'}
