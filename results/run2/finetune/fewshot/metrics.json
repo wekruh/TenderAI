@@ -1,0 +1,104 @@
+{
+  "tag": "fewshot",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter": null,
+  "quantization": "4-bit NF4",
+  "decoding": "greedy",
+  "max_new_tokens": 320,
+  "few_shot": 6,
+  "shots": [
+    {
+      "template": "vague:5",
+      "type": "other",
+      "excerpt": "Excerpt:\n\u0130stekli, i\u015fi y\u00fcr\u00fctmek i\u00e7in\nyeterli mesleki ve teknik kapasiteye sahip olmal\u0131d\u0131r. This must be demonstrated in t"
+    },
+    {
+      "template": "vague:2",
+      "type": "staff_experience",
+      "excerpt": "Excerpt:\n3.2.4 The Service\nDesk Agent must have relevant experience."
+    },
+    {
+      "template": "staff_optional:2",
+      "type": "staff_experience",
+      "excerpt": "Excerpt:\n3.2.4 Preferably, the Business Analyst should have at least three years of experience. The contracting authorit"
+    },
+    {
+      "template": "turnover_and_ratio:2",
+      "type": "financial_turnover",
+      "excerpt": "Excerpt:\nThe tenderer's average yearly turnover for the last three years shall be at least EUR 850,000, and its current "
+    },
+    {
+      "template": "employees:0",
+      "type": "team_composition",
+      "excerpt": "Excerpt:\nSelection  criterion: The tenderer must have an average annual workforce of at least\n10 employees over the last"
+    },
+    {
+      "template": "data_protection:0",
+      "type": "data_protection",
+      "excerpt": "Excerpt:\n(ii)  All personal data must be stored and processed exclusively within the EEA. The contracting authority\nmay "
+    }
+  ],
+  "skipped_coverage_goals": [
+    "or"
+  ],
+  "excluded_test_families": [
+    "award_criterion",
+    "company_certification",
+    "current_ratio",
+    "handwritten",
+    "net_equity",
+    "not_requirement",
+    "service_level",
+    "similar_projects",
+    "staff_certification",
+    "staff_degree",
+    "staff_experience",
+    "staff_language",
+    "turnover_alternatives",
+    "turnover_average"
+  ],
+  "splits": {
+    "test_real": {
+      "n": 22,
+      "json_valid": 1.0,
+      "schema_valid": 0.1818,
+      "type": 0.4091,
+      "scope": 0.5455,
+      "mandatory": 0.7727,
+      "null_correct": 0.7727,
+      "logic_correct": 0.5,
+      "exact": 0.0,
+      "atom_precision": 0.0714,
+      "atom_recall": 0.0952,
+      "atom_f1": 0.0816,
+      "core_precision": 0.25,
+      "core_recall": 0.3333,
+      "core_f1": 0.2857,
+      "field_precision": 0.4643,
+      "field_recall": 0.619,
+      "field_f1": 0.5306,
+      "seconds_per_example": 1.816
+    },
+    "test_synthetic": {
+      "n": 148,
+      "json_valid": 1.0,
+      "schema_valid": 0.3851,
+      "type": 0.6554,
+      "scope": 0.8514,
+      "mandatory": 0.6757,
+      "null_correct": 0.8446,
+      "logic_correct": 0.7162,
+      "exact": 0.0743,
+      "atom_precision": 0.1272,
+      "atom_recall": 0.1667,
+      "atom_f1": 0.1443,
+      "core_precision": 0.2428,
+      "core_recall": 0.3182,
+      "core_f1": 0.2754,
+      "field_precision": 0.4509,
+      "field_recall": 0.5909,
+      "field_f1": 0.5115,
+      "seconds_per_example": 1.818
+    }
+  }
+}
