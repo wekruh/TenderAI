@@ -12,7 +12,7 @@ Not committed:
 - the adapter weights (`adapter_finetuned_v2/`, 74 MB `.safetensors`), which stay in the Kaggle output;
 - the PDFs.
 
-**Status: preliminary.** None of the 30 evaluation cases is human-verified, and the 22 real-excerpt labels are drafts. Run 1 numbers (`results/rag`, `results/finetune`) are not comparable one-to-one:
+**Review status.** On 2026-12-13, after this run, Mohammed Mustafa Kareem Kareem human-verified all 30 evaluation cases and all 22 real-excerpt labels (`data/reviews/2026-12-13_review.csv`, PR #59). No case or label changed, so the numbers below stand as computed. The sets are small, so read differences with care. Run 1 numbers (`results/rag`, `results/finetune`) are not comparable one-to-one:
 - run 1 indexed 6 of the 9 documents and scored retrieval on 10 questions;
 - run 2 indexes all 9 and scores 19 questions, so more pages compete for the top ranks.
 
@@ -76,7 +76,7 @@ Kaggle's own scoring (`summary.md`):
 
 **Leakage.** `finetune.leakage` found 0 training/test pairs with a shared 8-word shingle. There are 7 warnings, all `euspa_t5` against validation, on the generic phrase "have ISO certification or equivalent".
 
-### Real tender excerpts (n=22, draft labels)
+### Real tender excerpts (n=22, human-verified labels)
 
 | Metric | Base | 6-shot | Fine-tuned v2 |
 |---|---:|---:|---:|

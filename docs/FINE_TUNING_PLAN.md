@@ -6,7 +6,7 @@ Adapt a pretrained generative model to turn a source excerpt into structured req
 
 ## Current implementation (2026-12-08)
 
-The working pipeline is in [`finetune/`](../finetune/README.md): synthetic training data from 27 requirement families with template-disjoint validation/test splits, a small real held-out set (draft labels), QLoRA training for Qwen2.5-1.5B-Instruct on a Kaggle T4, base vs fine-tuned evaluation with field-level metrics and a Kaggle notebook. It was smoke-tested on CPU with a tiny model only; the real GPU run and its results are pending. Training data is synthetic by decision (see DECISION_LOG); the headline comparison must use real excerpts.
+The working pipeline is in [`finetune/`](../finetune/README.md): synthetic training data from 27 requirement families with template-disjoint validation/test splits, a small real held-out set (22 human-verified labels), QLoRA training for Qwen2.5-1.5B-Instruct on a Kaggle T4, base vs 6-shot vs fine-tuned evaluation with field-level metrics and a Kaggle notebook. Results of the two Kaggle runs are in `results/finetune/` (run 1) and `results/run2/` (run 2). Training data is synthetic by decision (see DECISION_LOG); the headline comparison must use real excerpts.
 
 ## Data and experiment gates
 
