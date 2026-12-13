@@ -64,7 +64,7 @@ Kaggle's own scoring (`summary.md`):
 | rerank | 0.263 → 0.368 | 0.200 → 0.050 |
 | scoped | 0.474 → 0.474 | 0.050 → 0.000 |
 
-The committed `generation_rescored.json` is Kaggle's (pre-fix) output. Re-run the script after #57 is merged to refresh it.
+`generation_rescored.json` and the re-scored table in `summary.md` were refreshed after #57 was merged (`python3 scripts/rescore_rag_generation.py results/run2/rag`). The other tables in `summary.md` are Kaggle's own pre-fix scoring.
 
 ## Fine-tuning (Qwen2.5-1.5B-Instruct, QLoRA)
 

@@ -592,7 +592,7 @@
   "prompt": "advanced",
   "citations": [
    [
-    "EC_OP_2024_O",
+    "EC_OP_2024_OP_0024",
     20
    ],
    [
@@ -600,16 +600,11 @@
     30
    ]
   ],
-  "invalid_citations": [
-   [
-    "EC_OP_2024_O",
-    20
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -761,7 +756,7 @@
     17
    ],
    [
-    "BUDG_2026_O",
+    "BUDG_2026_OP_0013",
     21
    ],
    [
@@ -769,16 +764,11 @@
     49
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_O",
-    21
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
    "cites_gold_page": true,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -862,28 +852,19 @@
   "prompt": "advanced",
   "citations": [
    [
-    "BUDG_2026_O",
+    "BUDG_2026_OP_0013",
     21
    ],
    [
-    "EC_OP_2024_O",
+    "EC_OP_2024_OP_0024",
     20
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_O",
-    21
-   ],
-   [
-    "EC_OP_2024_O",
-    20
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -935,20 +916,15 @@
   "prompt": "advanced",
   "citations": [
    [
-    "BUDG_2026_O",
+    "BUDG_2026_OP_0013",
     24
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_O",
-    24
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -996,20 +972,15 @@
   "prompt": "advanced",
   "citations": [
    [
-    "EC_OP_2024_O",
+    "EC_OP_2024_OP_0024",
     21
    ]
   ],
-  "invalid_citations": [
-   [
-    "EC_OP_2024_O",
-    21
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
-   "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -1037,20 +1008,11 @@
     29
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_OP_0013_page_23",
-    23
-   ],
-   [
-    "BUDG_2026_OP_0013_page_29",
-    29
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.6666666666666666,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": false,
    "hidden_by_support_check": null
@@ -1159,20 +1121,11 @@
     42
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_OP_0013_page_29",
-    29
-   ],
-   [
-    "BUDG_2026_OP_0013_page_42",
-    42
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.0,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": false,
    "hidden_by_support_check": null
@@ -1192,28 +1145,19 @@
   "prompt": "advanced",
   "citations": [
    [
-    "EC_OP_2024_O",
+    "EC_OP_2024_OP_0024",
     52
    ],
    [
-    "EC_OP_2024_O",
+    "EC_OP_2024_OP_0024",
     59
    ]
   ],
-  "invalid_citations": [
-   [
-    "EC_OP_2024_O",
-    52
-   ],
-   [
-    "EC_OP_2024_O",
-    59
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.3333333333333333,
-   "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "cites_gold_page": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": true,
    "hidden_by_support_check": null
@@ -1241,20 +1185,11 @@
     7
    ]
   ],
-  "invalid_citations": [
-   [
-    "BUDG_2026_OP_0013_page_23",
-    23
-   ],
-   [
-    "BUDG_2026_OP_0013_page_7",
-    7
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.3333333333333333,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": false,
    "hidden_by_support_check": null
@@ -2190,20 +2125,11 @@
     22
    ]
   ],
-  "invalid_citations": [
-   [
-    "EC_OP_2024_OP_0024_page_21",
-    21
-   ],
-   [
-    "EC_OP_2024_OP_0024_page_22",
-    22
-   ]
-  ],
+  "invalid_citations": [],
   "scores": {
    "answer_point_coverage": 0.6666666666666666,
    "cites_gold_page": false,
-   "has_unsupported_citation": true,
+   "has_unsupported_citation": false,
    "insufficient_correct": true,
    "json_valid": false,
    "hidden_by_support_check": null
