@@ -36,7 +36,7 @@ python -m pip install -r requirements-model.txt  # optional: generation and extr
 python scripts/bootstrap.py --with-draft-requirements
 ```
 
-The final bootstrap option imports labelled excerpts as `machine_extracted` drafts. They are machine-extracted, not human-reviewed, and must not be presented as reviewed requirements or used for training. To bootstrap without these excerpts, run `python scripts/bootstrap.py` instead. Bootstrap downloads nine official PDFs (six are ingested), verifies their recorded SHA-256 hashes, copies the TED sample, builds the local SQLite data and review queue, links sources, imports drafts when requested, and indexes both fixed and section chunks. The first run takes several minutes; allow extra time for network speed and model downloads. Bootstrap preserves local records and stops on a hash mismatch. See [data access notes](DATA_ACCESS.md).
+The final bootstrap option imports labelled excerpts as `machine_extracted` drafts. They are machine-extracted, not human-reviewed, and must not be presented as reviewed requirements or used for training. To bootstrap without these excerpts, run `python scripts/bootstrap.py` instead. Bootstrap downloads and ingests nine official PDFs, verifies their recorded SHA-256 hashes, copies the TED sample, builds the local SQLite data and review queue, links sources, imports drafts when requested, and indexes both fixed and section chunks. The first run takes several minutes; allow extra time for network speed and model downloads. Bootstrap preserves local records and stops on a hash mismatch. See [data access notes](DATA_ACCESS.md).
 
 To put Hugging Face downloads on a larger drive, set `HF_HOME` **before** starting the app, for example:
 

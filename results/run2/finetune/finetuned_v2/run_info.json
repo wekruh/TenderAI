@@ -1,0 +1,52 @@
+{
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "method": "QLoRA (4-bit NF4, double quant, fp16 compute)",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "down_proj",
+      "gate_proj",
+      "k_proj",
+      "o_proj",
+      "q_proj",
+      "up_proj",
+      "v_proj"
+    ]
+  },
+  "hyperparameters": {
+    "epochs": 2.0,
+    "lr": 0.0002,
+    "batch": 4,
+    "grad_accum": 4,
+    "max_len": 1024,
+    "seed": 42
+  },
+  "effective_batch": 16,
+  "scheduler": "cosine, warmup 5%",
+  "data": {
+    "train": {
+      "file": "data/finetune/train_v2.jsonl",
+      "sha256": "0339d886f7110c4a90a61aa07f8997f0e17cfa983c9328a141b87df630697c64",
+      "examples": 1029,
+      "skipped_too_long": 0
+    },
+    "valid": {
+      "file": "data/finetune/valid.jsonl",
+      "sha256": "556bc838439ec2f6a3a3bb04336ecb88b51be740f7014bca0fc4d424bd52c2fb",
+      "examples": 94,
+      "skipped_too_long": 0
+    }
+  },
+  "max_train_tokens": 599,
+  "train_loss": 0.03279810374101194,
+  "final_eval_loss": 0.04312776401638985,
+  "runtime_seconds": 1513.0,
+  "peak_gpu_memory_gb": 7.2,
+  "gpu": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2"
+}

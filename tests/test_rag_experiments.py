@@ -73,3 +73,54 @@ class TestRagExperiments(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ScopedFakeSearch:
+    """Out-of-scope page first unless the search is scoped; rerank scores include a NaN."""
+
+    def __init__(self, cases):
+        self.gold = {c['question']: sorted(c['gold'])[0] for c in cases}
+        self.scopes = []
+
+    def search(self, query, k, strategy, hybrid, parent, rerank, procedure_ids=None):
+        self.scopes.append(procedure_ids)
+        doc, page = self.gold[query]
+        other = {'document_id': 'e' * 64, 'page': 7, 'retrieval_score': 0.03}
+        gold = {'document_id': doc, 'page': page, 'retrieval_score': 0.02}
+        if rerank:
+            other['rerank_score'], gold['rerank_score'] = float('nan'), 4.5
+        return [gold] if procedure_ids else [other, gold]
+
+
+class TestScopedRetrieval(unittest.TestCase):
+    def test_scope_configs_records_scores_and_nan(self):
+        from core.evaluation.rag_experiments import SCOPED_CONFIGS
+        cases = retrieval_cases(load())
+        fake = ScopedFakeSearch(cases)
+        summary, per_case = run_retrieval(fake, cases, scope=True)
+        self.assertEqual(set(summary), {c[0] for c in CONFIGS + SCOPED_CONFIGS})
+        self.assertEqual(summary['hybrid_parent_fixed_scoped']['mrr@5'], 1.0)
+        self.assertEqual(summary['hybrid_parent_fixed']['mrr@5'], 0.5)
+        scoped_calls = [s for s in fake.scopes if s is not None]
+        self.assertEqual(len(scoped_calls), 2 * len(cases))
+        self.assertIn(['EUROHPC/2026/OP/0004'], scoped_calls)
+        self.assertEqual(summary['hybrid_parent_rerank_fixed']['rerank_nonfinite'], len(cases))  # every NaN counted
+        row = next(r for r in per_case if r['config'] == 'hybrid_parent_rerank_fixed')
+        self.assertIsNone(row['top_hits'][0][3])
+        self.assertEqual(row['top_hits'][1][3], 4.5)
+        md = markdown(summary)
+        self.assertIn('Scope filter', md)
+        self.assertIn('Cross-encoder scores', md)
+
+    def test_no_scope_keeps_old_shape(self):
+        cases = retrieval_cases(load())
+        summary, _ = run_retrieval(FakeSearch(cases), cases)
+        self.assertNotIn('Scope filter', markdown(summary))
+
+    def test_support_check_flag_is_aggregated(self):
+        case = {'answer_points': ['EUR 650,000'], 'gold': {('d' * 64, 17)}, 'category': 'numeric'}
+        parsed = {'answer': 'EUR 8,750,000', 'valid_citations': [], 'invalid_citations': [], 'insufficient': False,
+                  'json_valid': True, 'unsupported': True}
+        s = score_answer(case, parsed, {})
+        self.assertTrue(s['hidden_by_support_check'])
+        self.assertEqual(aggregate_generation([s])['hidden_by_support_check'], 1.0)
