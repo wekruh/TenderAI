@@ -75,6 +75,6 @@ Same saved outputs; citations must name a retrieved document and page.
 | Prompt | n | answer_point_coverage | cites_gold_page | unsupported_citation_rate | insufficient_handling | json_valid | hidden_by_support_check |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | hybrid_parent_fixed_scoped · baseline | 20 | 0.368 | 0.053 | 0.200 | 0.850 | 0.000 | – |
-| hybrid_parent_fixed_scoped · advanced | 20 | 0.206 | 0.474 | 0.050 | 0.950 | 0.900 | – |
+| hybrid_parent_fixed_scoped · advanced | 20 | 0.206 | 0.474 | 0.000 | 0.950 | 0.900 | – |
 | hybrid_parent_rerank_fixed · baseline | 20 | 0.395 | 0.105 | 0.200 | 0.850 | 0.000 | – |
-| hybrid_parent_rerank_fixed · advanced | 20 | 0.153 | 0.263 | 0.500 | 1.000 | 0.850 | – |
+| hybrid_parent_rerank_fixed · advanced | 20 | 0.153 | 0.368 | 0.050 | 1.000 | 0.850 | – |
