@@ -17,21 +17,21 @@ from finetune.schema import messages, validate_target
 
 DRAFT = {'status': 'draft', 'drafted_by': 'Claude (AI assistant), 2026-12-08', 'reviewer': None}
 REAL = [
-    {'id': 'euspa_t5', 'procedure': 'EUSPA/OP/04/25', 'document': 'EUSPA_OP_04_25', 'page': 40,
+    {'id': 'euspa_t5', 'review': {'status': 'human_verified', 'drafted_by': 'Claude (AI assistant), 2026-12-08', 'reviewer': 'Mohammed Mustafa Kareem Kareem', 'notes': '', 'reviewed_at': '2026-12-13'}, 'procedure': 'EUSPA/OP/04/25', 'document': 'EUSPA_OP_04_25', 'page': 40,
      'text': 'The Tenderer must have ISO 27001 certification or equivalent or be ISO 27001 compliant',
      'target': {'type': 'certification', 'scope': 'company', 'mandatory': 'mandatory', 'expression': {'op': 'or', 'args': [
          {'op': 'contains', 'field': 'certifications', 'value': 'ISO 27001', 'equivalent_accepted': True},
          {'op': 'contains', 'field': 'certifications', 'value': 'ISO 27001 compliant'}]}}},
-    {'id': 'euspa_t6', 'procedure': 'EUSPA/OP/04/25', 'document': 'EUSPA_OP_04_25', 'page': 41,
+    {'id': 'euspa_t6', 'review': {'status': 'human_verified', 'drafted_by': 'Claude (AI assistant), 2026-12-08', 'reviewer': 'Mohammed Mustafa Kareem Kareem', 'notes': '', 'reviewed_at': '2026-12-13'}, 'procedure': 'EUSPA/OP/04/25', 'document': 'EUSPA_OP_04_25', 'page': 41,
      'text': 'The Tenderer must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years.',
      'target': {'type': 'past_projects', 'scope': 'company', 'mandatory': 'mandatory', 'expression':
                 {'op': 'ge', 'field': 'similar_projects', 'value': 2, 'window_years': 3, 'domain': 'software_development', 'leading_role': True}},
      'note': '"exactly 2" is the number of references to submit; the capability condition is having at least 2.'},
-    {'id': 'hpc_t1', 'procedure': 'EUROHPC/2026/OP/0004', 'document': 'EuroHPC_admin', 'page': 18,
+    {'id': 'hpc_t1', 'review': {'status': 'human_verified', 'drafted_by': 'Claude (AI assistant), 2026-12-08', 'reviewer': 'Mohammed Mustafa Kareem Kareem', 'notes': '', 'reviewed_at': '2026-12-13'}, 'procedure': 'EUROHPC/2026/OP/0004', 'document': 'EuroHPC_admin', 'page': 18,
      'text': 'At least 1 similar (in scope and complexity) project operational in the last three years preceding the tender submission deadline.',
      'target': {'type': 'past_projects', 'scope': 'company', 'mandatory': 'mandatory', 'expression':
                 {'op': 'ge', 'field': 'similar_projects', 'value': 1, 'window_years': 3}}},
-    {'id': 'eurofound_b2', 'procedure': '210901/8077', 'document': 'Eurofound_210901_8077', 'page': 31,
+    {'id': 'eurofound_b2', 'review': {'status': 'human_verified', 'drafted_by': 'Claude (AI assistant), 2026-12-08', 'reviewer': 'Mohammed Mustafa Kareem Kareem', 'notes': '', 'reviewed_at': '2026-12-13'}, 'procedure': '210901/8077', 'document': 'Eurofound_210901_8077', 'page': 31,
      'text': 'At least 3 years of professional experience in developing data pipelines;',
      'target': {'type': 'staff_experience', 'scope': 'staff', 'mandatory': 'mandatory', 'expression':
                 {'op': 'ge', 'field': 'experience_years', 'value': 3, 'domain': 'data_analytics'}},
