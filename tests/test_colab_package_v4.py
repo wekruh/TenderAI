@@ -57,7 +57,12 @@ class ColabPackageTests(unittest.TestCase):
             validate_splits({**self.files, path: json.dumps(row).encode()})
 
     def test_rejects_symlinks_and_path_traversal(self):
-        (self.root / 'link').symlink_to(self.root / 'finetune/train.py')
+        try:
+            (self.root / 'link').symlink_to(self.root / 'finetune/train.py')
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) == 1314:
+                self.skipTest('Windows symlink privilege unavailable')
+            raise
         for path in ('link', '../source/finetune/train.py', '/etc/passwd'):
             with self.assertRaises(ValueError):
                 safe_source(self.root, path)

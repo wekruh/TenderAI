@@ -57,3 +57,39 @@ requires separately reviewed, procedure-disjoint sources and training
 provenance checks. Synthetic scores are reported separately. The split
 screen never changes review status. See
 [V4 evaluation readiness](validation/V4-REAL-EXTRACTION-2026-12-17.md).
+
+2026-12-17 V5: V5 is retained as an experimental adapter. Real development
+Core F1 tied V3 and missed the initial targets. The application default
+remains unchanged. See [Windows evaluation](validation/V5-WINDOWS-EVALUATION-2026-12-17.md)
+and [case analysis](validation/V5-ERROR-ANALYSIS.md).
+
+The frozen-adapter A–E inference study was exploratory on the same 22
+development examples. C reached 100% schema validity without improving
+Core F1. E reached 69.77% Core F1 and 81.82% schema validity with higher
+latency. D reduced schema validity to 50%. Legacy JSON parsing can accept
+trailing content, so whole-response validity is reported separately.
+See [inference experiments](validation/V5-INFERENCE-EXPERIMENTS.md).
+
+Do not start V6 training yet. First adjudicate disputed source and reference
+interpretations without overwriting the original results. Test E combined
+with C under a fixed protocol and compare paired outcomes and latency.
+Collect new human-reviewed real examples and separate procedures before
+training and independent evaluation. Existing development examples cannot
+establish generalization.
+
+2026-12-18 F–H: F, evidence identification followed by constrained
+extraction, reached 71.11% Core F1 and 100% schema validity on the
+22 inspected examples. The core gain over E came from one case and included
+extra conditions. F remains a candidate for independent evaluation only.
+G and H reached 53.33% and 59.09% Core F1. No integration or V6 training
+was performed. See [F–H results](validation/V5-FGH-EXPERIMENTS.md).
+
+2026-12-18 V6 source preparation: 31 new candidates plus nine legacy
+records yielded 40 distinct PDF hashes. The audit found 132 near-duplicate
+page pairs. Fifteen groups received tentative partitions, with 11 train,
+two validation and two test. All nine legacy PDFs were excluded from
+planning. All 40 records remain quarantined because
+reuse rights are unconfirmed. Verify rights and provenance and obtain
+independent human labels before training or evaluation. See
+[source collection](validation/V6-SOURCE-COLLECTION.md) and
+[data preparation](validation/V6-DATA-PREPARATION.md).

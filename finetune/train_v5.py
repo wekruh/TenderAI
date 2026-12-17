@@ -45,6 +45,7 @@ def main():
     parser.add_argument('--smoke-output', type=pathlib.Path)
     parser.add_argument('--pilot-output', type=pathlib.Path)
     parser.add_argument('--resume', help='Complete checkpoint directory in output/checkpoints')
+    parser.add_argument('--profile', choices=('colab', 'low-vram'), default='colab')
     args = parser.parse_args()
     model_path = pathlib.Path(args.model_path).resolve()
     if model_path.name != MODEL_REVISION:
@@ -52,8 +53,16 @@ def main():
     verify_snapshot(model_path)
     if not torch.cuda.is_available():
         parser.error('CUDA GPU required')
-    if torch.cuda.get_device_properties(0).total_memory < 10 * 1024**3:
-        parser.error('At least 10 GiB GPU memory required')
+    if args.profile == 'colab':
+        if torch.cuda.get_device_properties(0).total_memory < 10 * 1024**3:
+            parser.error('At least 10 GiB GPU memory required for Colab profile')
+    else:
+        import psutil
+        free, total = torch.cuda.mem_get_info()
+        if total < 7.5 * 1024**3 or free < 6.5 * 1024**3:
+            parser.error('Low-VRAM profile requires 7.5 GiB total and 6.5 GiB free GPU memory')
+        if psutil.virtual_memory().available < 2 * 1024**3:
+            parser.error('Low-VRAM profile requires 2 GiB available system RAM')
     set_seed(42)
     files = {s: args.data / (s + '.jsonl') for s in ('train', 'valid', 'test_synthetic')}
     raw = {s: read_jsonl(p) for s, p in files.items()}
@@ -63,7 +72,7 @@ def main():
            for rows in raw.values() for r in rows):
         parser.error('Only synthetic data is permitted')
     stage = STAGES[args.stage]
-    spec = {'model': MODEL_ID, 'revision': MODEL_REVISION, 'stage': args.stage,
+    spec = {'model': MODEL_ID, 'revision': MODEL_REVISION, 'stage': args.stage, 'profile': args.profile,
             'data_sha256': {s: sha256(p) for s, p in files.items()},
             'seed': 42, 'epochs': stage['epochs'], 'limit': stage['limit'],
             'sampling': 'evenly spaced for limited training stages', 'batch': 1, 'grad_accum': 8, 'max_len': 1536, 'lr': 1e-4,

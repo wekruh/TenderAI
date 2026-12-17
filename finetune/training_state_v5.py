@@ -40,7 +40,9 @@ def verify_snapshot(path):
 
 def verify_data(files, raw):
     for split, (expected, count) in DATA_HASHES.items():
-        if len(raw[split]) != count or digest(files[split]) != expected:
+        # Git may check out the tracked LF corpus with CRLF on Windows.
+        canonical = files[split].read_bytes().replace(b'\r\n', b'\n')
+        if len(raw[split]) != count or hashlib.sha256(canonical).hexdigest() != expected:
             raise ValueError(f'{split}: expected unchanged V4 corpus ({count} rows)')
 
 

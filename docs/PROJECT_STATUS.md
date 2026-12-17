@@ -93,3 +93,48 @@ evaluator. The local base-only MPS evaluation completed 22 excerpts. Free
 Colab T4 allocation was rejected twice due to usage limits, so no V5
 training or adapter evaluation completed. The optional MLX pilot remains
 unverified on hardware. See [V5 evaluation and Windows instructions](validation/V5-REAL-EXTRACTION-2026-12-17.md).
+
+## V5 Windows evaluation — 2026-12-17
+
+The completed V5 adapter scored 100% core F1 on 46 synthetic examples
+and 59.09% on 22 real development excerpts. All initial real targets
+remain unmet. Application integration was deferred. A bounded English PDF
+diagnostic retrieved gold pages for two of three cases. See the
+[evaluation evidence](validation/V5-WINDOWS-EVALUATION-2026-12-17.md).
+Independent review remains pending.
+
+## V5 inference experiments — 2026-12-17
+
+The Windows QLoRA run completed two epochs on 2010 synthetic examples.
+See [training evidence](validation/V5-WINDOWS-TRAINING-2026-12-17.md).
+Phase 1 evaluated the frozen adapter on 46 synthetic examples and 22
+previously inspected real development excerpts. Core F1 was 100% and
+59.09% respectively. The real excerpts are not an independent test.
+
+Phase 2 compared five inference methods on the same development excerpts.
+Schema-constrained decoding (C) reached 100% schema validity with core F1
+unchanged at 59.09%. Evidence followed by extraction (E) reached 69.77%
+core F1, below the 70% target, with 81.82% schema validity. These exploratory
+results do not establish generalization. See the
+[experiment design](validation/V5-INFERENCE-EXPERIMENTS.md).
+No V6 training or application default change was made. Independent
+human review and a procedure-held-out evaluation remain pending.
+
+The Windows regression ran 273 tests, with 267 passed and 6 skipped.
+`python scripts/validate_tasks.py` reported 38 tasks, 14 requirements
+and zero errors. The commands were
+`python -m unittest discover -s tests -v` and the task validator above.
+
+## V6 source preparation — 2026-12-18
+
+The audit screened 31 newly collected PDFs and nine legacy PDFs, for
+40 distinct hashes. All nine legacy PDFs were excluded from tentative
+partitions. The screen found 132 near-duplicate selected-page pairs.
+Fifteen groups received tentative partitions, with 11 train, two validation
+and two test. No procedure, hash or connected group had mixed assignments.
+All 40 records remain quarantined because reuse rights are unconfirmed.
+No training or human approval was performed. See
+[data preparation](validation/V6-DATA-PREPARATION.md).
+
+The final Windows regression ran 277 tests, with 271 passed and six skipped.
+Task validation reported 38 tasks, 14 requirements and zero errors.

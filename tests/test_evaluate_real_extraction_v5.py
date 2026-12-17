@@ -33,6 +33,15 @@ class V5EvaluatorTests(unittest.TestCase):
     def test_revision_is_commit_sha(self):
         self.assertRegex(REVISION, r"^[0-9a-f]{40}$")
 
+    def test_four_bit_requires_cuda(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / 'scripts/evaluate_real_extraction_v5.py'),
+             '--model-path', '.', '--base-only', '--device', 'cpu', '--four-bit', '--out', 'unused'],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--four-bit requires --device cuda', result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
