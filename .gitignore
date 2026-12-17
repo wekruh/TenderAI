@@ -44,3 +44,6 @@ outputs/
 tenderai_finetune_kaggle.zip
 tenderai_ft_results.zip
 /models/
+
+# Generated academic report, contains project-authored content only.
+!output/pdf/TenderAI-submission-report.pdf

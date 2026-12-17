@@ -35,6 +35,15 @@ Answer generation and fine-tuned requirement extraction run on Windows, Linux an
 
 **TenderGrowth comparisons.** On *Şirket ve senaryo*, save a company profile and hypothetical investments, select one or more investments, then compare the baseline, each investment alone and all selected investments together against locally stored requirements. Opportunities are unique by procedure and lot; missing facts or source evidence remain unknown, and only an opportunity whose every examined criterion is satisfied is counted as such. The page retains document/page and review status. Results cover only available reviewed or extracted requirements, do not establish complete eligibility or predict winning, and do not imply investment return.
 
+## Submission review
+
+The [six-page report](output/pdf/TenderAI-submission-report.pdf) is a review draft.
+The editable source is [docs/SUBMISSION_REPORT.md](docs/SUBMISSION_REPORT.md).
+To rebuild it, install `requirements-report.txt` and run
+`python scripts/build_submission_report.py`. The
+[readiness inventory](docs/validation/READINESS-2026-12-16.md) records remaining
+independent checks and approval requirements.
+
 ## Work together
 
 Read [AGENTS.md](AGENTS.md), [onboarding](docs/AI_ONBOARDING.md), [team quickstart](docs/CONTRIBUTOR_QUICKSTART.md) and [contributing](CONTRIBUTING.md). Pick an unassigned [issue](https://github.com/wekruh/TenderAI/issues), check its dependencies, work on a task branch and request review through a pull request. Never mark machine-extracted requirements as human-reviewed. Tests and CI do not establish assignment completion; see [assignment requirements](docs/ASSIGNMENT_REQUIREMENTS.md), [RAG plan](docs/RAG_PIPELINE.md) and [evaluation plan](docs/EVALUATION_PLAN.md).

@@ -29,3 +29,24 @@
 2026-12-12 Birleşik çalıştırma 2: `scripts/kaggle_run2.ipynb` tek Kaggle oturumunda RAG ve fine-tuning karşılaştırmalarını yapar, sonuçları `results/run2/` altına yazar (run 1 dosyaları korunur). Bootstrap artık dokuz PDF'in hepsini işler; önceden `verification_phase2` altındaki BUDG, EC ve EFSA işlenmediği için bu belgelerdeki 7 değerlendirme alıntısı aramayla hiç bulunamazdı. `link_sources.py` EACEA, BUDG, EC ve EFSA belgelerini ilk sayfalarındaki prosedür numarasına bağlar; ITO_RPA'da numara olmadığı için bağlanmaz ve kapsamlı aramada dışarıda kalır. RAG deneyi `--scope` ile her soruyu kendi prosedür(ler)iyle sınırlı da çalıştırır, her sonucun füzyon ve cross-encoder skorunu ve sonlu olmayan skor sayısını kaydeder (run 1'deki reranker düşüşünün NaN kaynaklı olmadığını göstermek için). Cevap üretimi iki arama ayarıyla yapılır: run 1 ayarı (hibrit + sayfa + rerank) ve önerilen varsayılan (hibrit + sayfa, kapsamlı); cevap doğrulamanın gizleyeceği cevapların oranı da raporlanır. Sonuçlar taslak değerlendirme verisiyle üretildiği için ön sonuçtur.
 
 2026-12-13 Run 2 sonuçları `results/run2/` altına eklendi (adaptör ağırlıkları hariç). Kapsam filtresi aramayı hem iyileştirdi (MRR@5 0.526 → 0.581) hem hızlandırdı; genel reranker NaN olmadan da sıralamayı düşürdü, bu yüzden önerimiz hibrit + sayfa + kapsam filtresi, reranker kapalı (ekip kararı bekliyor). Cevaplar elle okunurken `…OP_0024` gibi belge adlarının atıf eşleştirmesinde bozulduğu bulundu; düzeltme ayrı PR'da (#57). Fine-tuned v2 gerçek 22 alıntıda 6-shot temel çizgiyi geçti (çekirdek koşul F1 0.29 → 0.55), ama alternatifleri düşürme ve uydurma koşul hataları sürüyor; karar motoru model çıktısına insan onayı olmadan dayanmamalı.
+
+2026-12-16: The local prompt comparison did not establish an improvement for the experimental advanced prompt. The original remains the default. Numeric answers now show a nearby cited source window for inspection. The window does not verify completeness. See docs/validation/PROMPT-local.md.
+
+2026-12-16: Definitive criterion results require human-verified source
+expressions. Draft calculations are labelled separately. Repeated source
+excerpts are grouped, conflicting expressions remain unknown, and conflicting
+scalar scenario values cannot establish a combined result. No human review
+statuses were changed. See DECISION-SAFETY-2026-12-16.md.
+
+2026-12-16: Source reconciliation proposals are bound to document, page,
+procedure, lot, version and excerpt hash. Stored variants and review statuses
+are preserved. Proposals may be previewed and never count as human approval.
+
+2026-12-16: The local presentation rehearsal exposed missing source documents.
+An additive sync backed up SQLite and Chroma, ingested three manifest PDFs and
+linked EACEA to its printed procedure reference. ITO_RPA remains unlinked.
+The wider retrieval candidate experiment did not improve hit@5 and reduced
+MRR@5 on the 13-case diagnostic set, so the original ranking was retained.
+Simple explicit numeric comparison mismatches in model proposals now trigger
+a warning and suppress the preview. This check is limited to a small set of
+English comparison phrases.

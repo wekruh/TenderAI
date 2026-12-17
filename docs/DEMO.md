@@ -1,5 +1,7 @@
 # Live demo guide (29–30 December 2026)
 
+See [presentation rehearsal](validation/PRESENTATION-REHEARSAL-2026-12-17.md) for current test results and limitations.
+
 This guide is for the two presenters running TenderAI from a fresh clone. The app compares company facts with **examined criteria** only. Its extracted requirements are AI drafts, not human-reviewed records; unknown evidence is never counted as satisfied. The local dataset combines TED notices with nine public PDFs. Notice records and PDF requirements are not guaranteed to be automatically matched.
 
 ## Requirements and setup
@@ -66,16 +68,16 @@ Before presenting, make sure bootstrap completed and the EuroHPC source PDF and 
 
    ```json
    {
-     "turnover_average": {"value": 500000, "currency": "EUR"},
+     "turnover_average": {"value": 500000, "currency": "EUR", "window_years": 2},
      "turnover_latest_year": {"value": 600000, "currency": "EUR"}
    }
    ```
 
 2. **2. İlan** (about 30 seconds): type `EUROHPC/2026/OP/0004` into **İlanlarda ara**, then select the matching **Belgeli ve şartlı ihaleler** entry in **Prosedür seçin**.
 
-3. **3. Şartlar** (about 45 seconds): the counts show 🟢 / 🔴 / ⚪ per status and a warning if criteria are unreviewed drafts. Open the turnover criterion from EuroHPC_admin page 17 under **Ayrıntılar**: it shows the quote, page, review status, the condition in words and why it has this status. It requires average yearly turnover over the last two financial years **above EUR 650,000, or** latest-year turnover **above EUR 650,000**. The demo facts (EUR 500,000 and EUR 600,000) make that examined criterion **🔴 Karşılanmıyor** (`not_satisfied`). Other criteria should remain **⚪ Bilinmiyor** (`unknown`) when their source, expression, or matching company facts are absent; unknown evidence is not presented as satisfied. Draft rows remain visibly unreviewed.
+3. **3. Şartlar** (about 45 seconds): open the EuroHPC turnover criterion under **Ayrıntılar**. Inspect the quote, page, review status and expression. Unreviewed criteria remain **⚪ Bilinmiyor**. A separately labelled draft calculation may be shown. Conflicting expressions are displayed for review and cannot establish a result.
 
-4. **4. Senaryo** (about 60 seconds): set **Senaryo adı** to `Turnover increase` and fill only **Son yıl cirosu** with `700000` (empty fields do not change; the JSON equivalent under **Gelişmiş** is `{"turnover_latest_year": {"value": 700000, "currency": "EUR"}}`). Click **Senaryoyu kaydet**, select `Turnover increase` in **Karşılaştırılacak senaryolar**, and click **Karşılaştır senaryoları**. The table under **Seçilen prosedür** shows every examined criterion with **Mevcut durum** and the scenario's status; the turnover criterion moves from 🔴 Karşılanmıyor to 🟢 Karşılanıyor ⬆ because the latest-year alternative is above EUR 650,000. The counts **Yeni karşılanan şartlar**, **Hâlâ karşılanmayan** and **Bilinmeyen** follow. With two or more scenarios a **Birleşik senaryo** column is added. The page warns that scenario facts are hypothetical; the result concerns examined criteria only.
+4. **4. Senaryo** (about 60 seconds): set **Senaryo adı** to `Turnover increase` and fill **Son yıl cirosu** with `700000`. Save and select the scenario, then click **Karşılaştır senaryoları**. Inspect the draft calculations and the verified counts. Unreviewed criteria do not increase **Yeni karşılanan şartlar**. With multiple scenarios a combined scenario is available. Results concern examined criteria only.
 
 5. **5. Soru** (about 2–3 minutes): enter `What is the minimum annual turnover required?` in **Sorunuz**, leave **Parça stratejisi** at **Sabit**, and click **Kaynakları ara**. The scoped search should return EuroHPC_admin page 17. If model dependencies are installed, enable **Bu kaynaklardan yanıt üret**, leave **Prompt** at **Gelişmiş (atıf ve belirsizlik)**, and click **Yanıt üret**. Show the answer and its source citation; read the cited page because model output is not automatically verified. Then replace the question with `Which company won the EUROHPC/2026/OP/0004 contract?`, click **Kaynakları ara**, enable generation if needed, and click **Yanıt üret**. The available examined tender documents do not identify a winner, so the expected response is **Yetersiz kanıt** or the unsupported-answer notice, not a named company.
 

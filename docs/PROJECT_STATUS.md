@@ -6,14 +6,70 @@ This document reports observed prototype capabilities, not completion of the uni
 |---|---|---|
 | TED | 300 real notices from 12 year/month windows are available as `data/samples/ted_notices.json`; competition and result types are included. `scripts/collect_ted.py` can query TED. | Sample is biased toward the last 25 notices of each selected month; robust corrections, lot and full live application integration need work. |
 | Sources and labels | Bootstrap obtains and ingests nine official PDFs with recorded hashes (six until 2026-12-12; BUDG, EC and EFSA were added so all evaluation questions are retrievable); eight are linked to their procedure, ITO_RPA has no procedure reference. Five partial source-backed requirements and roughly 1,434 unreviewed candidates exist; counts vary with extraction versions. | Verify notice/procedure/lot/version relationships and review individual requirements. Neither 100 labels nor 10 matches is a university-mandated minimum. |
-| Local app and database | SQLite storage, review queue/history, profile/scenario JSON, notices and experimental search UI exist. The first sidebar page, “Akış”, connects profile create/edit, searchable/paginated procedure selection (documented/requirement-bearing procedures first, then TED procedures), examined requirement decisions, single/all-procedure scenario comparisons and procedure-scoped grounded search. Database schema initialization and seed data run once per Streamlit process, using a 30-second SQLite connection timeout. Existing module pages remain available. | No shared database, authenticated reviewer identity or user-validated live demo. Akış reports only locally stored examined requirements; model-backed answers still require local model dependencies and artifacts. Manual review exchange is not live sync. |
+| Local app and database | SQLite storage, review queue/history, profile/scenario JSON, notices and experimental search UI exist. The first sidebar page, “Akış”, connects profile create/edit, searchable/paginated procedure selection (documented/requirement-bearing procedures first, then TED procedures), examined requirement decisions, single/all-procedure scenario comparisons and procedure-scoped grounded search. Database schema initialization and seed data run once per Streamlit process, using a 30-second SQLite connection timeout. Existing module pages remain available. | A single automated real-model browser walkthrough passed on 2026-12-16 ([local demo](validation/UI-002-local-demo.md)); shared database, authenticated reviewer identity and independent human demo review remain unverified. Akış reports only locally stored examined requirements; model-backed answers still require local model dependencies and artifacts. Manual review exchange is not live sync. |
 | RAG | Fixed and paragraph chunking, real embeddings, Chroma, BM25/RRF, parent page context, cross-encoder and experimental MLX Qwen output have been exercised on real data. Procedure/lot/version scope filtering uses SQL document metadata and requires known values only for dimensions selected by the user; unknown active dimensions are excluded and counted. On 2026-12-11, the Mac CPU cross-encoder produced finite scores after a float64 retry and ranked EuroHPC admin page 17 first for “minimum annual turnover”. | Scope mappings still need verification; answer support is a conservative anchor check, not semantic entailment; citation and insufficient-evidence behavior need independent evaluation. See [RAG_PIPELINE.md](RAG_PIPELINE.md). |
-| Decision engine | Four outcomes, nested boolean expressions, numeric/unit/currency and date/scope checks, with unit tests. CORE-002 adds deterministic baseline, single-investment and combined-investment comparisons, deduplicated by procedure + lot, with requirement provenance, list-valued fact unions, scalar-conflict reporting, hypothetical fact labels, not-applicable-aware counts and unknown-safe deltas. | Comparison is limited to locally stored requirement rows and is not independently validated; it does not establish complete eligibility or predict winning. Full unit-test discovery remains blocked by the missing `pypdf` dependency in this environment. Evidence fields do not verify underlying evidence. |
-| Fine-tuning | Run 2 on Kaggle T4 (2026-12-12, QLoRA v2, Qwen2.5-1.5B; `results/run2/`): on 22 real human-verified excerpts, base → 6-shot → fine-tuned v2 gives schema validity 0.14 → 0.18 → 0.82, core condition F1 0.00 → 0.29 → 0.55, exact match 0.00 → 0.00 → 0.18; leakage check 0 train/test pairs. Run 1 (`results/finetune/`) kept for reference. | 22 real labels human-verified on 2026-12-13 (PR #59), still a small set; v2 synthetic scores (exact 0.75) are tuned-on-test; hand-read errors: alternatives dropped (`euspa_t5`), invented conditions (`budg_ffc`, `ec_patch`), off-schema qualifiers; validation loss rises slightly after step 60; no real Turkish excerpt yet; adapter not integrated in the app. |
-| Fine-tuning smoke test | Real 10-step Qwen 1.5B MLX LoRA smoke test and adapter were produced locally. | Only a few examples; not the final training/evaluation. Windows CUDA run and working app integration of a final adapter remain unverified. |
+| Decision engine | Four outcomes, nested boolean expressions, numeric/unit/currency and date/scope checks, with unit tests. CORE-002 adds deterministic baseline, single-investment and combined-investment comparisons, deduplicated by procedure + lot, with requirement provenance, list-valued fact unions, scalar-conflict reporting, hypothetical fact labels, not-applicable-aware counts and unknown-safe deltas. | Comparison is limited to locally stored requirement rows and is not independently validated; it does not establish complete eligibility or predict winning. The local virtual environment passed 125 unit tests on 2026-12-16. Evidence fields do not verify underlying evidence. |
+| Fine-tuning | Run 2 on Kaggle T4 (2026-12-12, QLoRA v2, Qwen2.5-1.5B; `results/run2/`): on 22 real human-verified excerpts, base → 6-shot → fine-tuned v2 gives schema validity 0.14 → 0.18 → 0.82, core condition F1 0.00 → 0.29 → 0.55, exact match 0.00 → 0.00 → 0.18; leakage check 0 train/test pairs. Run 1 (`results/finetune/`) kept for reference. | 22 real labels human-verified on 2026-12-13 (PR #59), still a small set; v2 synthetic scores (exact 0.75) are tuned-on-test; hand-read errors: alternatives dropped (`euspa_t5`), invented conditions (`budg_ffc`, `ec_patch`), off-schema qualifiers; validation loss rises slightly after step 60; no real Turkish excerpt yet; the v2 adapter was loaded through the app model loader on CPU on 2026-12-16, with one identical-input base/adapter smoke comparison. See [FT-003 local smoke](validation/FT-003-local-smoke.md). |
+| Fine-tuning smoke test | Real 10-step Qwen 1.5B MLX LoRA smoke test and adapter were produced locally. | Only a few examples; not the final training/evaluation. Windows CUDA execution remains unverified; the separate v2 PEFT adapter passed a local CPU loader/extractor smoke test. |
 | Evaluation set | 30 human-verified cases (9 structured/API, 19 with PDF evidence (9 added 2026-12-10 from BUDG, EC, EACEA and EuroHPC), 4 document + company-profile, insufficient-evidence and scope cases) in `data/eval/eval_cases.jsonl`; `scripts/validate_eval.py` recomputes structured/rule answers and checks quotes on PDF pages. | All 30 cases human-verified on 2026-12-13 by Mohammed Mustafa Kareem Kareem (`data/reviews/2026-12-13_review.csv`, PR #59). `validate_eval.py` reports the 22 quotes unchecked until PDFs are present; run 2 found all 22 quotes on their PDF pages (`results/run2/validate_eval.txt`). |
 | RAG experiments | Run 2 on Kaggle T4 (2026-12-12, all 9 documents, 19 retrieval questions; `results/run2/`): hybrid + parent page MRR@5 0.526 vs dense 0.355; the procedure scope filter raises it to 0.581 and cuts query time 3.5×; the general reranker lowers it to 0.461 (855 scores, none NaN); advanced prompt with scoped retrieval cites the gold page 0.47. Run 1 (`results/rag/`, 10 questions) kept for reference. | Small question set (19 retrieval, 20 generation); answer coverage is a heuristic plus manual reading; a citation-name bug hid correct answers for OP_nnnn documents (fixed in PR #57, re-scored in PR #58); default retrieval setting (reranker on/off) awaits a team decision. |
 | Generation and API in the app | Cross-platform answer generation (transformers, shared model with the extractor, citation check against retrieved pages); live TED API search with save to the database. Headless Streamlit tests with a mocked generator and API. Five preliminary CPU runs of the real Qwen model were recorded on 2026-12-11; unsupported outputs are hidden and I01 is classified as insufficient. | The five cases are draft and not human-reviewed; the support heuristic does not detect incomplete answers or all semantic errors. Live TED API behavior remains unverified from a user machine. |
 | Setup and tests | Private repository, issues, CI and a clean GitHub clone with a new Python 3.12 environment were exercised on macOS; 20 unit tests were recorded after review exchange changes. | Windows and concurrent edits are not verified; external PDF/model downloads and disk space are required. CI success is not final validation. |
 
 Project objective, user workflow and exclusions: [PRD.md](PRD.md). Sources and reproducibility: [DATA_ACCESS.md](DATA_ACCESS.md). Original PDF-derived mandatory requirements: [ASSIGNMENT_REQUIREMENTS.md](ASSIGNMENT_REQUIREMENTS.md). Historical research and reports are preserved; their statements describe the time of those tests, not necessarily today's state.
+
+## Submission preparation
+
+On 2026-12-16, strict evaluation validation found 30 human-verified cases and 22 matching PDF quotes. A live TED search returned five notices. The source-context display and prompt smoke comparison are documented in [PROMPT-local](validation/PROMPT-local.md). The six-page [report](SUBMISSION_REPORT.md) and [readiness inventory](validation/READINESS-2026-12-16.md) await independent review and submission approval.
+
+## Decision safety recheck — 2026-12-16
+
+The regression suite passed 135 tests. The read-only local check grouped 20
+stored requirement rows into 15 source groups, 5 of which have conflicting
+expressions. All local rows remain machine-extracted or partially reviewed.
+Unreviewed expressions no longer produce definitive satisfied counts. A
+EuroHPC browser walkthrough showed 10 unknown criteria and zero newly
+satisfied criteria after a hypothetical change. See
+[decision safety checks](validation/DECISION-SAFETY-2026-12-16.md).
+Earlier demo and report counts describe the pre-fix behavior.
+
+A subsequent source reconciliation produced seven source-bound technical
+proposals, covering the five conflict groups plus SV1 and P2. The proposals
+are shown in requirement details and remain unreviewed. See
+[reconciliation](validation/SOURCE-RECONCILIATION-2026-12-16.md).
+
+## Presentation rehearsal — 2026-12-17
+
+Local source sync added three manifest PDFs and linked EACEA after backing up
+SQLite and Chroma. The local store now contains 9 documents, 721 pages and
+5,366 chunks. Eight documents have procedure links. ITO_RPA remains unlinked.
+The 20 requirement records and their review states were preserved.
+
+The current regression suite passed 142 tests. Browser and retrieval checks,
+model limitations and presentation steps are recorded in
+[the rehearsal](validation/PRESENTATION-REHEARSAL-2026-12-17.md).
+Independent validation and final submission approval remain pending.
+
+## Grounded answer safety — 2026-12-17
+
+A five-case local base-model check exposed bare numeric answers that could
+pass the support check. The guard now rejects bare numbers and checks
+currency/amount pairs against cited pages. The recorded answers were rejected
+on offline replay. See [grounding check](validation/GROUNDING-CHECK-2026-12-17.md)
+for scope and limitations.
+
+## Page focused retrieval experiment — 2026-12-17
+
+The page focused search found a gold page in 14/19 top-five lists compared
+with 13/19 for the scoped baseline without reranking. The application exposes
+both search options. The experimental prompt has two incomplete diagnostic
+results and needs further evaluation. See the
+[experiment](validation/FOCUSED-RETRIEVAL-2026-12-17.md).
+
+## Colab QA retrieval evaluation — 2026-12-17
+
+The separate QA adapter was tested with local retrieval on 15 public cases.
+All gold pages were retrieved in 9/15 cases. Exact citation sets matched in
+8/15 base and 5/15 adapter outputs. An experimental per-procedure comparison
+improved X02, while X01 remains incomplete. Application defaults are unchanged.
+See [the evaluation](validation/COLAB-QA-RETRIEVAL-2026-12-17.md).
