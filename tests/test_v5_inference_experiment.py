@@ -35,3 +35,10 @@ class ExperimentTests(unittest.TestCase):
             messages = messages_for(method, original, spans=['Excerpt'])
             self.assertIn('Verified verbatim', messages[-1]['content'])
             self.assertEqual(messages[0]['content'] != 'system', method in ('G', 'H'))
+
+    def test_precision_instruction_keeps_original_and_spans(self):
+        original = [{'role': 'system', 'content': 'system'}, {'role': 'user', 'content': 'Excerpt'}]
+        messages = messages_for('I', original, spans=['Excerpt'])
+        self.assertIn('unsupported assumptions', messages[0]['content'])
+        self.assertIn('Verified verbatim', messages[1]['content'])
+        self.assertEqual(original[0]['content'], 'system')

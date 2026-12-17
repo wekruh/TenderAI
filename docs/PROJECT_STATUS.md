@@ -138,3 +138,28 @@ No training or human approval was performed. See
 
 The final Windows regression ran 277 tests, with 271 passed and six skipped.
 Task validation reported 38 tasks, 14 requirements and zero errors.
+
+## V6-A training and evaluation — 2026-12-18
+
+The V6-A synthetic training completed locally. On 22 inspected real
+development excerpts, V6-A F scored 60.00% Core F1 versus 71.11% for
+V5 F. The synthetic regression scored 95.08% Core F1 for both, with
+lower V6 exact match. V5 F remains the stronger development candidate.
+No V6-B training or application integration was performed. See
+[training evidence](validation/V6-A-TRAINING.md),
+[data audit](validation/V6-DATA-AND-EVALUATION.md) and
+[evaluation](validation/V6-A-EVALUATION.md).
+
+The Windows regression ran 293 tests, with 287 passed and six skipped.
+Task validation reported 38 tasks, 14 requirements and zero errors.
+
+## Local review interface — 2026-12-18
+
+The CPU-only loopback review page was implemented and tested with temporary
+fixtures. The corrected v4 queue loaded 13 unreviewed drafts, with PDF hashes
+and page bounds verified. The queue remains local and reuse rights are
+unknown. No human decisions or training export were created. See
+[local review instructions](LOCAL-REVIEW-UI.md).
+
+The Windows regression ran 287 tests, with 281 passed and six skipped.
+Task validation reported 38 tasks, 14 requirements and zero errors.

@@ -17,6 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model-path', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--cases', nargs='+', default=['D02', 'D05', 'D06'])
     args = parser.parse_args()
     if args.model_path.resolve().name != REVISION:
         parser.error('Pinned snapshot required')
@@ -36,7 +37,7 @@ def main():
                                                        quantization_config=quant, device_map={'': 0}).eval()
     rows = []
     for case in cases:
-        if case['id'] not in ('D02', 'D05', 'D06'):
+        if case['id'] not in args.cases:
             continue
         name = case['evidence'][0]['document']
         source = sources[name]
