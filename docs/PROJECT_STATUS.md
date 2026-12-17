@@ -85,3 +85,11 @@ incomplete for inherited rows. See
 The full MPS development comparison completed on 22 excerpts. V3/V4
 schema validity was 0.8636/0.8182, exact match 0.1818/0.2273 and core F1
 0.5909/0.5778. Independent review remains pending.
+
+## V5 extraction preparation — 2026-12-17
+
+V5 adds a pinned 3B CUDA training workflow and a separate real development
+evaluator. The local base-only MPS evaluation completed 22 excerpts. Free
+Colab T4 allocation was rejected twice due to usage limits, so no V5
+training or adapter evaluation completed. The optional MLX pilot remains
+unverified on hardware. See [V5 evaluation and Windows instructions](validation/V5-REAL-EXTRACTION-2026-12-17.md).
