@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from database.store import connect
+from core.retrieval.focused import scoped_query
 
 MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
 RERANK = 'cross-encoder/ms-marco-MiniLM-L-6-v2'
@@ -97,7 +98,7 @@ class Search:
 
     def search(self, query, k=5, strategy='fixed', hybrid=True, parent=True,
                rerank=True, document_id=None, procedure_ids=None,
-               procedure_id=None, lot=None, version=None):
+               procedure_id=None, lot=None, version=None, focus=False):
         # Singular alias is convenient for callers; explicit empty list means no procedures.
         if procedure_ids is None and procedure_id is not None:
             procedure_ids = [procedure_id]
@@ -105,6 +106,9 @@ class Search:
             procedure_ids = list(procedure_ids)
         active = procedure_ids is not None or lot is not None or version is not None
         scope = {'procedure_ids': procedure_ids, 'lot': lot, 'version': version}
+        # Scope remains a hard SQL/Chroma filter. Only ranking uses the
+        # cleaned text; callers retain the original question for generation.
+        ranking_query = scoped_query(query, procedure_ids)
 
         sql = ('select c.*,d.procedure_id,d.lot_id,d.version from chunks c '
                'left join documents d on d.id=c.document_id where c.strategy=?')
@@ -132,7 +136,7 @@ class Search:
             where = {'$and': [where, {'document_id': {'$in': sorted(eligible)}}]}
         indexed_count = self.col.count()
         if indexed_count:
-            query_vector = self.embed.encode([query], normalize_embeddings=True)
+            query_vector = self.embed.encode([ranking_query], normalize_embeddings=True)
             if hasattr(query_vector, 'tolist'):
                 query_vector = query_vector.tolist()
             dense = self.col.query(query_embeddings=query_vector,
@@ -144,15 +148,23 @@ class Search:
         if hybrid:
             from rank_bm25 import BM25Okapi
             bm = BM25Okapi([tokens(r['text']) for r in rows])
-            values = bm.get_scores(tokens(query))
+            values = bm.get_scores(tokens(ranking_query))
             order = sorted(range(len(rows)), key=lambda i: values[i], reverse=True)[:30]
             for rank, i in enumerate(order):
                 if values[i] > 0:
                     ident = rows[i]['id']
                     scores[ident] = scores.get(ident, 0) + 1 / (61 + rank)
         candidates = [lookup[ident] for ident in sorted(scores, key=scores.get, reverse=True)[:30]]
+        if focus and parent:
+            from core.retrieval.focused import focused_candidates
+            doc_ids = sorted({r['document_id'] for r in rows})
+            pages = {}
+            for doc_id in doc_ids:
+                for page in self.db.execute('select page,text from pages where document_id=?', (doc_id,)):
+                    pages[(doc_id, int(page['page']))] = page['text']
+            candidates = focused_candidates(rows, pages, candidates, ranking_query)
         for row in candidates:
-            row['retrieval_score'] = scores[row['id']]
+            row['retrieval_score'] = scores.get(row['id'], 0.0)
         rerank_warning = None
         if rerank and candidates:
             if getattr(self, '_cross', None) is None:
@@ -162,10 +174,10 @@ class Search:
             # creating pathological batches and makes model inputs reproducible.
             max_length = min(256, int(getattr(self._cross, 'max_length', 256) or 256))
             try:
-                values = self._cross.predict([(query, row['text']) for row in candidates],
+                values = self._cross.predict([(ranking_query, row['text']) for row in candidates],
                                              max_length=max_length, batch_size=8)
             except TypeError:  # small test doubles and older sentence-transformers
-                values = self._cross.predict([(query, row['text']) for row in candidates])
+                values = self._cross.predict([(ranking_query, row['text']) for row in candidates])
             # Some macOS ARM CPU builds can return NaN from float32 BERT linear
             # projections even when inputs and weights are finite. Retry once in
             # float64 only on this failure path; normal machines retain float32.
@@ -174,7 +186,7 @@ class Search:
                 promote = getattr(model, 'double', None)
                 if callable(promote):
                     promote()
-                    values = self._cross.predict([(query, row['text']) for row in candidates],
+                    values = self._cross.predict([(ranking_query, row['text']) for row in candidates],
                                                  max_length=max_length, batch_size=8)
             scored, invalid = [], []
             for index, row in enumerate(candidates):
@@ -222,6 +234,9 @@ class Search:
                 page = self.db.execute('select text from pages where document_id=? and page=?',
                                        (row['document_id'], row['page'])).fetchone()
                 row['context'] = (page['text'] if page else row['text'])[:3500]
+                if focus:
+                    from core.retrieval.focused import focused_context
+                    row['context'] = focused_context(page['text'] if page else row['text'], ranking_query)
             else:
                 row['context'] = row['text']
             result.append(row)
