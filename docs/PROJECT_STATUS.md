@@ -73,3 +73,15 @@ All gold pages were retrieved in 9/15 cases. Exact citation sets matched in
 8/15 base and 5/15 adapter outputs. An experimental per-procedure comparison
 improved X02, while X01 remains incomplete. Application defaults are unchanged.
 See [the evaluation](validation/COLAB-QA-RETRIEVAL-2026-12-17.md).
+
+## V4 extraction evaluation readiness — 2026-12-17
+
+The archived V3 outputs were re-scored on 22 reviewed excerpts. These
+inspected examples remain development data. Matched local base/V3/V4
+evaluation and split screening are available, with no independent approved
+real test established. The synthetic training procedure metadata is
+incomplete for inherited rows. See
+[V4 real extraction readiness](validation/V4-REAL-EXTRACTION-2026-12-17.md).
+The full MPS development comparison completed on 22 excerpts. V3/V4
+schema validity was 0.8636/0.8182, exact match 0.1818/0.2273 and core F1
+0.5909/0.5778. Independent review remains pending.

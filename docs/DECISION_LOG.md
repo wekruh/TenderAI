@@ -50,3 +50,10 @@ MRR@5 on the 13-case diagnostic set, so the original ranking was retained.
 Simple explicit numeric comparison mismatches in model proposals now trigger
 a warning and suppress the preview. This check is limited to a small set of
 English comparison phrases.
+
+2026-12-17 V4 extraction: keep the 22 previously inspected, human-verified
+real excerpts as development evidence. A fresh independent real test
+requires separately reviewed, procedure-disjoint sources and training
+provenance checks. Synthetic scores are reported separately. The split
+screen never changes review status. See
+[V4 evaluation readiness](validation/V4-REAL-EXTRACTION-2026-12-17.md).
