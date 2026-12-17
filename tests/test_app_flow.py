@@ -137,6 +137,10 @@ class AppFlowTests(unittest.TestCase):
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
         self.assertTrue(any('Kaynaklarda doğrulanamadı' in x.value for x in self.app.warning))
         self.assertFalse(any(x.value == 'Invented award winner' for x in self.app.markdown))
+        # Editing a question invalidates the old evidence before another search.
+        next(x for x in self.app.text_input if x.label == 'Sorunuz').set_value('Yeni soru?').run()
+        self.assertNotIn('flow_hits', self.app.session_state)
+        self.assertFalse(any(x.key == 'flow_generate' for x in self.app.button))
         self.assertEqual(self.patch_mocks[1].call_count, 1, 'schema seed runs once across Streamlit reruns')
 
     def test_form_inputs_turkish_labels_and_scenario_table(self):
@@ -158,7 +162,7 @@ class AppFlowTests(unittest.TestCase):
         next(x for x in self.app.text_input if x.label == 'İlanlarda ara').set_value('EUROHPC').run()
         self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
         frames = self._frames()
-        self.assertIn('🔴 Karşılanmıyor', frames)
+        self.assertIn('⚪ Bilinmiyor', frames)
         self.assertNotIn('not_satisfied', frames)
         self.assertTrue(any('insan onayından geçmedi' in str(x.value) for x in self.app.warning))
         self.assertTrue(any('ortalama yıllık ciro > 650.000 EUR (2 yıl) VEYA son yıl cirosu > 650.000 EUR' in str(x.value) for x in self.app.markdown))
@@ -172,7 +176,12 @@ class AppFlowTests(unittest.TestCase):
         next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Ciro artışı').run()
         next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
         frames = self._frames()
-        self.assertIn('🟢 Karşılanıyor ⬆', frames)
+        self.assertTrue(any('Ciro artışı · taslak hesap' in x.value.columns for x in self.app.dataframe))
+        self.assertIn('İfade hesabı olumlu (doğrulanmadı)', frames)
+        self.assertNotIn('🟢 Karşılanıyor ⬆', frames)
+        # Changing the selection clears the previous comparison.
+        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').set_value([]).run()
+        self.assertNotIn('flow_growth_outputs', self.app.session_state)
         # An empty scenario is refused instead of saved.
         next(x for x in self.app.text_input if x.label == 'Senaryo adı').set_value('Boş')
         next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(None)

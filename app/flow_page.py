@@ -3,13 +3,14 @@ import json
 
 from core.growth.compare import compare_growth
 from core.decision_engine.validated import assess_requirement
-from app.flow_ui import (CURRENCIES, describe_expression, facts_from_form, form_defaults, is_draft,
+from core.decision_engine.source_groups import group_source_rows
+from app.flow_ui import (CURRENCIES, describe_expression, facts_from_form, form_defaults, is_draft, preview_label,
                          reason_label, review_label, scenario_rows, status_label)
 
 
 def _requirements(conn, procedure_id):
     rows = conn.execute(
-        """select r.*,d.source_url,d.version from requirements r
+        """select r.*,d.source_url,d.version,d.procedure_id as document_procedure_id,d.lot_id as document_lot_id from requirements r
            left join documents d on d.id=r.document_id
            where r.procedure_id=? order by coalesce(r.lot_id,''),r.id""",
         (procedure_id,),
@@ -23,7 +24,7 @@ def _requirements(conn, procedure_id):
             item['expression'] = None
         item['document_name'] = item.get('source_url') or item.get('document_id')
         items.append(item)
-    return items
+    return group_source_rows(items)
 
 
 def _notice_text(row):
@@ -209,6 +210,11 @@ def render(st, conn):
         try: profile = json.loads(company['profile_json'])
         except (ValueError, TypeError): profile = {}
 
+    context_signature = json.dumps([company_id, procedure_id, profile], sort_keys=True, ensure_ascii=False)
+    if st.session_state.get('flow_growth_context') != context_signature:
+        st.session_state.pop('flow_growth_outputs', None)
+        st.session_state['flow_growth_context'] = context_signature
+
     with requirements_tab:
         st.subheader('İncelenen şartlar')
         st.caption('Her şart, seçilen şirketin bilgileriyle deterministik karar motorunda karşılaştırılır. Dil modeli karar vermez.')
@@ -247,6 +253,21 @@ def render(st, conn):
                         st.markdown(f"> {text}")
                         doc = req.get('source_url') or req.get('document_id') or 'bilinmiyor'
                         st.caption(f"Kaynak: {doc} · sayfa {req.get('page') or 'bilinmiyor'} · {review_label(req.get('verification_status'))}")
+                        if req.get('source_row_ids'):
+                            st.caption('Aynı kaynağa bağlı kayıtlar: ' + ', '.join(req['source_row_ids']))
+                        if req.get('source_variants'):
+                            for variant in req['source_variants']:
+                                st.caption(str(variant.get('id')) + ' · ' + review_label(variant.get('verification_status')))
+                                st.write(describe_expression(variant.get('expression')))
+                        if req.get('source_proposal'):
+                            proposal = req['source_proposal']
+                            st.markdown('**Teknik düzeltme önerisi · insan incelemesi bekliyor**')
+                            st.write(proposal['note'])
+                            st.json(proposal['expression'])
+                        if result.get('preview_status'):
+                            label = 'Teknik öneri hesabı: ' if req.get('source_proposal') else 'Taslak ifadenin hesabı: '
+                            st.caption(label + preview_label(result['preview_status']) +
+                                       ' · Kaynak koşullarının tamamı doğrulanmadı.')
                         st.write('Koşul: ' + describe_expression(req.get('expression')))
                         st.write(reason_label(result, req, profile))
                 st.caption('Eksik kaynak, ifade veya şirket bilgisi sonucu bilinmiyor olarak kalır; bilinmeyen şart karşılandı gösterilmez.')
@@ -277,9 +298,13 @@ def render(st, conn):
                 except (ValueError, TypeError) as exc: st.error(str(exc))
             saved = [dict(r) for r in conn.execute('select * from scenarios where company_id=? order by name,id', (company['id'],))]
             selected_scenarios = st.multiselect('Karşılaştırılacak senaryolar', saved, format_func=lambda x:x['name'], key='flow_selected_scenarios')
+            selection_signature = json.dumps([(x['id'], x['changes_json']) for x in selected_scenarios], ensure_ascii=False)
+            if st.session_state.get('flow_growth_selection') != selection_signature:
+                st.session_state.pop('flow_growth_outputs', None)
+                st.session_state['flow_growth_selection'] = selection_signature
             if st.button('Karşılaştır senaryoları', key='flow_compare', type='primary'):
                 try:
-                    rows = conn.execute('select r.*,d.source_url,d.version from requirements r left join documents d on d.id=r.document_id').fetchall()
+                    rows = conn.execute('select r.*,d.source_url,d.version,d.procedure_id as document_procedure_id,d.lot_id as document_lot_id from requirements r left join documents d on d.id=r.document_id').fetchall()
                     requirements = []
                     for row in rows:
                         item = dict(row)
@@ -322,7 +347,7 @@ def render(st, conn):
                                 delta = output['deltas'][label]
                                 st.markdown(f"**Yeni karşılanan şartlar:** {len(delta['criteria_newly_met'])} · **Hâlâ karşılanmayan:** {len(delta['criteria_still_unmet'])} · **Bilinmeyen:** {len(delta['criteria_still_unknown'])}")
                         conflicts = output['results'].get('Combined scenario', {}).get('conflicts', [])
-                        for conflict in conflicts: st.warning(f"Birleşik senaryoda {conflict['field']} alanı çakışıyor: {', '.join(conflict['scenario_names'])}. Son senaryonun değeri kullanıldı.")
+                        for conflict in conflicts: st.warning(f"Birleşik senaryoda {conflict['field']} alanı çakışıyor: {', '.join(conflict['scenario_names'])}. Çakışan değer bilinmiyor olarak değerlendirildi.")
     with question_tab:
         st.subheader('Prosedüre bağlı kaynaklı soru')
         st.caption('Arama yalnız seçilen prosedürün belgelerinde yapılır. Yanıt üretimi isteğe bağlıdır; her atıf getirilen sayfalarla karşılaştırılır.')
@@ -331,7 +356,12 @@ def render(st, conn):
             strategy = st.selectbox('Parça stratejisi', ['fixed','section'], format_func=lambda x:'Sabit' if x=='fixed' else 'Bölüm', key='flow_strategy')
             hybrid = st.checkbox('Hibrit arama', True, key='flow_hybrid')
             parent = st.checkbox('Üst sayfa bağlamı', True, key='flow_parent')
-            rerank = st.checkbox('Yeniden sıralama', True, key='flow_rerank')
+            focus = st.checkbox('Kriter ve sayfa odaklı arama', True, key='flow_focus', disabled=not parent)
+            rerank = st.checkbox('Yeniden sıralama', False, key='flow_rerank')
+        search_signature = json.dumps([procedure_id, question.strip(), strategy, hybrid, parent, rerank, focus], ensure_ascii=False)
+        if st.session_state.get('flow_search_signature') != search_signature:
+            for key in ('flow_hits', 'flow_hits_query', 'flow_scope_skipped', 'flow_answer', 'flow_search_signature'):
+                st.session_state.pop(key, None)
         if st.button('Kaynakları ara', key='flow_search', type='primary'):
             if not procedure_id:
                 st.error('Önce İlan adımında bir prosedür seçin.')
@@ -340,9 +370,10 @@ def render(st, conn):
                 try:
                     from app.search_cache import get_search
                     with st.spinner('Kaynaklar aranıyor…'):
-                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, procedure_ids=[procedure_id])
+                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, focus=focus, procedure_ids=[procedure_id])
                     st.session_state['flow_hits'] = hits
                     st.session_state['flow_hits_query'] = question
+                    st.session_state['flow_search_signature'] = search_signature
                     st.session_state['flow_scope_skipped'] = getattr(hits, 'scope_unknown_documents_skipped', 0)
                     st.session_state.pop('flow_answer', None)
                 except (ImportError, OSError, RuntimeError) as exc: st.error(f'Arama kullanılamıyor: {exc}')
@@ -371,7 +402,7 @@ def render(st, conn):
                 if not generate:
                     st.caption('Yanıt üretimi isteğe bağlıdır; model yalnızca üretim düğmesine tıklanınca yüklenir.')
                 else:
-                    prompt = st.radio('Prompt', ['advanced','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'baseline':'Temel'}[value], key='flow_prompt', horizontal=True)
+                    prompt = st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'advanced_v3':'Koşul odaklı (deneysel)', 'baseline':'Temel'}[value], key='flow_prompt', horizontal=True)
                     if st.button('Yanıt üret', key='flow_generate'):
                         try:
                             with st.spinner('Model yükleniyor ve yanıt üretiliyor. İlk çalıştırmada CPU üzerinde 1–3 dakika sürebilir…'):
@@ -379,11 +410,17 @@ def render(st, conn):
                                 from core.generation.answer import generate_answer
                                 result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
                             if result.get('unsupported'):
-                                st.warning('⛔ Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor: yanıttaki sayı veya adlar atıf yapılan sayfalarda geçmiyor.')
+                                st.warning('⛔ Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor. Kaynak sayfalarını inceleyin.')
+                                for passage in result.get('candidate_passages', []):
+                                    st.caption(f"İlgili kaynak adayı · {passage['document']} s.{passage['page']} · inceleme gerekli")
+                                    st.text(passage['text'])
                             if result.get('insufficient'):
                                 st.info('Yetersiz kanıt: getirilen sayfalar bu soruyu yanıtlamıyor.')
                             if not result.get('unsupported') and not result.get('insufficient'):
                                 st.subheader('Yanıt'); st.write(result['answer'] or '(boş)')
+                                for excerpt in result.get('source_excerpts', []):
+                                    st.caption(f"Kaynak bağlamı · {excerpt['document']} s.{excerpt['page']}")
+                                    st.text(excerpt['text'])
                             if result['uncertainty']: st.caption('Belirsizlik: ' + result['uncertainty'])
                             if result['valid_citations']:
                                 st.success('Kaynakla eşleşen atıflar: ' + ', '.join(f'{d} s.{p}' for d,p in result['valid_citations']))

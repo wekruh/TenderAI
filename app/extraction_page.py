@@ -2,7 +2,8 @@
 import json
 import pathlib
 
-from core.extraction.model_extractor import DEFAULT_ADAPTER, DEFAULT_BASE, assess_extracted, required_facts
+from app.flow_ui import preview_label
+from core.extraction.model_extractor import DEFAULT_ADAPTER, DEFAULT_BASE, assess_extracted, required_facts, comparison_warnings
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATUS_TR = {'satisfied': 'Karşılıyor', 'not_satisfied': 'Karşılamıyor', 'unknown': 'Bilinmiyor (kanıt eksik)', 'not_applicable': 'Uygulanmaz'}
@@ -96,6 +97,8 @@ def render(st):
     best = state['runs'][0]
     if best['errors'] or not best['parsed']:
         return
+    for warning in comparison_warnings(best['parsed'].get('expression'), state['source'].get('original_text')):
+        st.warning(warning)
     needed = required_facts(best['parsed'].get('expression'))
     if not needed:
         st.info('Bu alıntıda kontrol edilebilir bir koşul yok (expression: null).')
@@ -108,4 +111,7 @@ def render(st):
             facts[fact['key']] = {'value': value, **({'currency': fact['currency']} if fact.get('currency') else {})}
     result = assess_extracted(best['parsed'], facts, state['source'])
     st.metric('Ön değerlendirme', STATUS_TR.get(result['status'], result['status']))
+    if result.get('preview_status'):
+        st.caption('Model ifadesinin taslak hesabı: ' + preview_label(result['preview_status']) +
+                   ' · Kaynak koşullarının tamamı doğrulanmadı.')
     st.caption(f"Geçici sonuç: {result['reason']}. Kaynak sayfası ve şartın anlamı insan tarafından doğrulanmalıdır.")

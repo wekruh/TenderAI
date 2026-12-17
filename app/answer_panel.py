@@ -2,7 +2,7 @@
 from core.generation.answer import generate_answer
 from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
 
-PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı belirt)', 'baseline': 'Baseline (soru + kanıt)'}
+PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı belirt)', 'advanced_v3': 'Koşul odaklı (deneysel)', 'baseline': 'Baseline (soru + kanıt)'}
 
 
 def render_answer(st, question, hits):
@@ -30,10 +30,14 @@ def render_answer(st, question, hits):
     if not result.get('unsupported') and not result.get('insufficient'):
         st.subheader('Yanıt')
         st.write(result['answer'] or '(boş)')
+        for excerpt in result.get('source_excerpts', []):
+            st.caption(f"Kaynak bağlamı · {excerpt['document']} s.{excerpt['page']}")
+            st.text(excerpt['text'])
     if result['uncertainty']:
         st.caption('Belirsizlik: ' + result['uncertainty'])
-    if prompt == 'advanced' and not result['json_valid']:
-        st.warning('Model istenen JSON biçiminde yanıt vermedi; ham metin gösteriliyor.')
+    if (prompt in ('advanced', 'advanced_v3') and not result['json_valid']
+            and result.get('answer_mode') != 'source_selection'):
+        st.warning('Model istenen JSON biçiminde yanıt vermedi; yanıt gösterilmiyor.')
     ok = ', '.join(f'{d or "?"} s.{p}' for d, p in result['valid_citations'])
     bad = ', '.join(f'{d or "?"} s.{p}' for d, p in result['invalid_citations'])
     if ok:

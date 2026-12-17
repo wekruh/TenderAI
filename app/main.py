@@ -84,7 +84,7 @@ elif page=='Şirket ve senaryo':
    try:
     profile=json.loads(company['profile_json'])
     reqs=[]
-    rows=c.execute('''select r.*,d.source_url,d.version from requirements r left join documents d on d.id=r.document_id order by r.procedure_id,coalesce(r.lot_id,''),r.id,r.document_id''').fetchall()
+    rows=c.execute('''select r.*,d.source_url,d.version,d.procedure_id as document_procedure_id,d.lot_id as document_lot_id from requirements r left join documents d on d.id=r.document_id order by r.procedure_id,coalesce(r.lot_id,''),r.id,r.document_id''').fetchall()
     for row in rows:
      item=dict(row)
      if item.get('expression_json'):
@@ -140,9 +140,9 @@ else:
  active_scope={'procedure':procedure,'lot':lot_choice}
  st.caption(f"Etkin kapsam: prosedür: {procedure}; lot: {lot_choice}")
  strategy=st.selectbox('Parça stratejisi',['fixed','section'],index=0,format_func=lambda x:'Sabit' if x=='fixed' else 'Bölüm')
- q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);rerank=st.checkbox('Reranking',True)
+ q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);focus=st.checkbox('Kriter ve sayfa odaklı arama',True,disabled=not parent);rerank=st.checkbox('Reranking',False)
  if st.button('Ara') and q:
-  s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,procedure_ids=procedure_ids,lot=lot);st.session_state['hits']=hits;st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope
+  s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,focus=focus,procedure_ids=procedure_ids,lot=lot);st.session_state['hits']=hits;st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope
  if 'hits' in st.session_state:
   st.caption('Etkin kapsam: '+str(st.session_state.get('active_scope',active_scope)))
   skipped=st.session_state.get('scope_unknown_skipped',0)

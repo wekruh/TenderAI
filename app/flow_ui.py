@@ -47,6 +47,11 @@ def status_label(status):
     return f'{icon} {text}'
 
 
+def preview_label(status):
+    return {'satisfied': 'İfade hesabı olumlu', 'not_satisfied': 'İfade hesabı olumsuz',
+            'unknown': 'İfade hesabı belirsiz', 'not_applicable': 'İfade uygulanamaz'}.get(status, 'Belirsiz')
+
+
 def review_label(status):
     return REVIEW.get(status or '', f'{status} (incelenmemiş)' if status else 'Bilinmiyor (incelenmemiş)')
 
@@ -60,8 +65,16 @@ def reason_label(result, requirement, facts):
     reason = result.get('reason')
     if reason == 'missing source evidence':
         return 'Kaynak belge, sayfa veya alıntı eksik; sonuç kanıt sayılmaz.'
+    if reason == 'invalid source expression':
+        return 'Kaynak koşulunun yapılandırılmış ifadesi geçersiz; inceleme gerekiyor.'
     if reason == 'expression missing':
         return 'Bu şart için yapılandırılmış koşul yok; otomatik değerlendirilemez.'
+    if reason == 'source meaning not verified':
+        return 'Şartın tamamı ve kaynakla eşleşmesi insan incelemesi bekliyor.'
+    if reason == 'conflicting source expressions':
+        return 'Aynı kaynak için farklı koşullar kayıtlı; uzlaştırma gerekiyor.'
+    if reason in ('unconfirmed document procedure', 'unconfirmed document lot'):
+        return 'Belgenin prosedür veya lot eşleşmesi doğrulanmadı.'
     if result.get('status') == 'unknown':
         fields = missing_fields(requirement.get('expression'), facts)
         if fields:
@@ -152,6 +165,8 @@ def facts_from_form(base, values, defaults):
                 facts.pop(field, None)
             else:
                 facts[field] = {'value': values[field], 'currency': values.get('currency') or 'EUR'}
+                if field == 'turnover_average':
+                    facts[field]['window_years'] = 2
     for field in COUNT_FIELDS:
         if values.get(field) != defaults.get(field):
             if values.get(field) is None:
@@ -174,6 +189,7 @@ def scenario_rows(growth, procedure_id=None):
     if 'Baseline' not in results:
         return []
     by_label = {}
+    previews = {}
     for label in labels:
         for op in results[label]['opportunities']:
             if procedure_id and op['procedure_id'] != procedure_id:
@@ -181,11 +197,17 @@ def scenario_rows(growth, procedure_id=None):
             for req in op['requirements']:
                 by_label.setdefault(req['id'], {'text': req['text'], 'procedure': op['procedure_id'],
                                                 'page': (req.get('provenance') or {}).get('page')})[label] = req['status']
+                if req.get('preview_status'):
+                    previews.setdefault(req['id'], {})[label] = req['preview_status']
     rows = []
     for req_id, item in by_label.items():
         base = item.get('Baseline')
         row = {'şart': item['text'], 'prosedür': item['procedure'], 'sayfa': item['page'] or 'bilinmiyor',
                'Mevcut durum': status_label(base)}
+        if req_id in previews:
+            for label, preview in previews[req_id].items():
+                title = 'Mevcut' if label == 'Baseline' else ('Birleşik' if label == 'Combined scenario' else label)
+                row[f'{title} · taslak hesap'] = preview_label(preview) + ' (doğrulanmadı)'
         changed = False
         for label in labels[1:]:
             status = item.get(label)

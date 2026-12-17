@@ -9,7 +9,7 @@ TURNOVER = {'op': 'or', 'args': [
     {'op': 'gt', 'field': 'turnover_average', 'value': 650000, 'currency': 'EUR', 'window_years': 2},
     {'op': 'gt', 'field': 'turnover_latest_year', 'value': 650000, 'currency': 'EUR'}]}
 REQ = {'id': 'R1', 'document_id': 'doc', 'page': 17, 'original_text': 'Average yearly turnover ...',
-       'expression': TURNOVER, 'verification_status': 'machine_extracted'}
+       'expression': TURNOVER, 'verification_status': 'human_verified'}
 
 
 class FlowUiTests(unittest.TestCase):
@@ -53,8 +53,8 @@ class FlowUiTests(unittest.TestCase):
         self.assertEqual(missing_fields(TURNOVER, {}), ['turnover_average', 'turnover_latest_year'])
         self.assertIn('ortalama yıllık ciro', reason_label(result, REQ, {}))
         self.assertIn('Kaynak belge', reason_label({'status': 'unknown', 'reason': 'missing source evidence'}, REQ, {}))
-        satisfied = assess_requirement(REQ, {'turnover_latest_year': {'value': 700000, 'currency': 'EUR'}})
-        self.assertIn('geçicidir', reason_label(satisfied, REQ, {}))
+        satisfied = assess_requirement({**REQ, 'verification_status': 'machine_extracted'}, {'turnover_latest_year': {'value': 700000, 'currency': 'EUR'}})
+        self.assertIn('insan incelemesi', reason_label(satisfied, REQ, {}))
 
     def test_scenario_rows_mark_changes(self):
         def op(status):
