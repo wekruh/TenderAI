@@ -8,6 +8,7 @@ import json
 from typing import Any, Iterable, Mapping
 
 from core.decision_engine.validated import assess_requirement
+from core.decision_engine.source_groups import group_source_rows
 
 
 def _opportunity_key(requirement: Mapping[str, Any]) -> tuple[str, str]:
@@ -68,7 +69,18 @@ def _merge_facts(
         if len(distinct) > 1:
             conflicts.append({"field": field, "scenario_names": [name for name, _ in scalar_values],
                               "values": [value for _, value in scalar_values]})
+            facts[field]["value"] = None
     return facts, conflicts
+
+
+def _expression_fields(expression):
+    if not isinstance(expression, Mapping):
+        return set()
+    fields = {expression["field"]} if expression.get("field") else set()
+    children = expression.get("args")
+    for child in children if isinstance(children, (list, tuple)) else []:
+        fields.update(_expression_fields(child))
+    return fields
 
 
 def compare_growth(
@@ -86,7 +98,7 @@ def compare_growth(
     the lexicographically first serialized representation.
     """
     grouped: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
-    for raw in requirements:
+    for raw in group_source_rows(requirements):
         item = dict(raw)
         key = _opportunity_key(item)
         req_id = str(item.get("id") or "")
@@ -132,23 +144,26 @@ def compare_growth(
             for req_id, req in sorted(grouped[(procedure_id, lot_id)].items()):
                 evaluated = assess_requirement(req, facts, as_of=as_of)
                 expression = req.get("expression")
-                field = expression.get("field") if isinstance(expression, Mapping) else None
-                fact = facts.get(field) if field is not None else None
-                fact = fact if isinstance(fact, Mapping) else {}
+                used_facts = [facts[field] for field in sorted(_expression_fields(expression))
+                              if isinstance(facts.get(field), Mapping)]
+                hypothetical = any(fact.get("hypothetical") for fact in used_facts)
+                scenario_names = list(dict.fromkeys(name for fact in used_facts for name in fact.get("scenario_names", [])))
                 examined.append({
                     "id": req_id,
                     "text": req.get("original_text"),
                     "status": evaluated["status"],
                     "provisional": evaluated["provisional"],
                     "reason": evaluated["reason"],
-                    "hypothetical": deepcopy(fact.get("hypothetical", False)),
-                    "scenario_names": deepcopy(fact.get("scenario_names", [])),
+                    "preview_status": evaluated.get("preview_status"),
+                    "hypothetical": hypothetical,
+                    "scenario_names": scenario_names,
                     "provenance": {
                         "document_id": req.get("document_id"),
                         "document": req.get("document_name") or req.get("source_url") or req.get("document_id"),
                         "page": req.get("page"),
                         "version": req.get("version"),
                         "review_status": req.get("verification_status") or "unknown",
+                        "source_row_ids": req.get("source_row_ids", [req_id]),
                     },
                 })
             statuses = [criterion["status"] for criterion in examined]
