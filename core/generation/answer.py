@@ -79,7 +79,9 @@ def _content_terms(text):
                              'alternatives alternative happens happen work works need needs '
                              'qualify qualification accepted accept listed according '
                              'threshold thresholds time period periods related condition '
-                             'conditions meet criterion criteria look like as of technical capacity'.split())
+                             'conditions meet criterion criteria look like as of technical capacity '
+                             'soon after before length'.split())
+    text = re.sub(r'\b(\w+)\(s\)', r'\1s', str(text), flags=re.I)
     text = re.sub(r'\bpeer\s*[-‐‑–]?\s*review\b', 'peerreview', _without_procedure_ids(text), flags=re.I)
     words = re.findall(r'[a-z]+\d+[a-z0-9]*|[a-z]+|\d+', text.casefold())
     result = set()
@@ -94,6 +96,8 @@ def _content_terms(text):
             word = word[:-3]
         elif len(word) > 4 and word.endswith('ed'):
             word = word[:-2]
+            if len(word) > 2 and word[-1] == word[-2]:
+                word = word[:-1]
         elif len(word) > 4 and word.endswith('es') and word[-3] in 'sxz':
             word = word[:-2]
         elif len(word) > 4 and word.endswith('s'):
@@ -107,7 +111,16 @@ def _content_terms(text):
 
 def selection_passages(question, hits, names, limit=3):
     """Rank verbatim candidate sentences for a short source-selection response."""
-    terms = _content_terms(question)
+    # Institutional names in the subject of "does X require" identify the
+    # source, not the requested criterion. Procedure scope is checked by
+    # retrieval. Keep role names in questions about people.
+    criterion_question = re.sub(r'\b(?:lots?|lot)\s+\d+(?:\s*(?:,|and)\s*\d+)*', ' ', question, flags=re.I)
+    if re.search(r'\b(?:length|how long)\b', criterion_question, re.I):
+        criterion_question = re.split(r'\bfor\b', criterion_question, maxsplit=1, flags=re.I)[0]
+    criterion_question = re.sub(
+        r'\b(?:does|do)\s+[^?]+?\s+(?:require|mandate|stipulate)\b',
+        ' require ', criterion_question, flags=re.I)
+    terms = _content_terms(criterion_question)
     if 'project' in terms:
         terms.discard('referenc')
     for hit in hits:
@@ -121,7 +134,10 @@ def selection_passages(question, hits, names, limit=3):
     weights = {term: 1 + math.log((len(hits) + 1) /
                (1 + sum(term in page for page in page_terms))) for term in terms}
     total_weight = sum(weights.values())
-    codes = set(re.findall(r'\b[A-Z]\d{1,3}\b', question.upper()))
+    action_question = bool(re.search(r'\bwhat must .+\bdo\b', question, re.I))
+    codes = {c.upper() for c in re.findall(
+        r'\b(?:criterion|criteria|under|code|requirement|for|the)\s+([A-Z]{1,3}\d{1,3})\b',
+        question, re.I)}
     for rank, hit in enumerate(hits):
         text = str(hit.get('context') or hit.get('text') or '')
         text = re.sub(r'(\w)-\s*\n\s*(\w)', r'\1\2', text)
@@ -130,6 +146,20 @@ def selection_passages(question, hits, names, limit=3):
         # Table headings can interrupt a criterion across PDF line breaks.
         # Recover the complete block before splitting those headings.
         flat = re.sub(r'\s+', ' ', text).strip()
+        # Retain a complete labelled criterion when the question asks for
+        # its conditions. Tables often separate its sentences by line breaks.
+        broad = bool(re.search(r'\b(?:conditions|requirements|under which|what must .+ do)\b', question, re.I))
+        full_blocks = set()
+        if broad:
+            for m in re.finditer(r'\b[A-Z]{1,3}\d{1,3}\s+The\s+\w+', flat):
+                end = re.search(r'\b(?:The Tenderer, including|The Tenderer must|IMPORTANT NOTE|'
+                                r'Basis for assessment|Evidence\b|Criterion\s+[A-Z]\d+|'
+                                r'[A-Z]{1,3}\d{1,3}\s+(?:The|Mandatory|[-–]))\b',
+                                flat[m.end():], re.I)
+                block = (flat[m.start():m.end() + end.start()] if end else flat[m.start():]).strip()
+                if 15 <= len(block) <= 2400:
+                    sections.append(block)
+                    full_blocks.add(block)
         marker = re.compile(r'\b(?:Criterion\s+[A-Z]\d+|[A-Z]\d+\s+(?:Mandatory|[-–]\s+[A-Z]))')
         markers = list(marker.finditer(flat))
         for i, match in enumerate(markers):
@@ -140,8 +170,8 @@ def selection_passages(question, hits, names, limit=3):
                 sections.append(block)
         for section in sections:
             section = re.sub(r'\s+', ' ', section).strip()
-            sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z])', section)
-            spans = []
+            sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z•\uf0b7])', section)
+            spans = ([section] if broad and re.match(r'^[A-Z]{1,3}\d{1,3}\s+The\b', section) else [])
             for i, sentence in enumerate(sentences):
                 if i and re.match(r'^It\b', sentence):
                     sentence = sentences[i - 1] + ' ' + sentence
@@ -169,17 +199,29 @@ def selection_passages(question, hits, names, limit=3):
                 if 15 <= len(block) <= 1000:
                     spans.append(block)
             for sentence in spans:
-                if not 15 <= len(sentence) <= 1000:
+                if not 15 <= len(sentence) <= (2400 if broad else 1000):
                     continue
+                if codes:
+                    # A code mentioned in a different criterion's prose does
+                    # not identify that criterion. Require its own heading.
+                    heading = re.search(r'\b(?:Criterion\s+)?([A-Z]{1,3}\d{1,3})\s+(?:Mandatory\b|Minimum\b|[-–:]|The\b)', sentence, re.I)
+                    if not heading or heading.group(1).upper() not in codes:
+                        continue
                 label = re.search(r'\b[A-Z]\d+\s+(?=The\b)', sentence)
                 if label:
                     sentence = sentence[label.start():]
                 matched = terms & _content_terms(sentence)
                 coverage = sum(weights[t] for t in matched) / total_weight
-                if not matched or (len(terms) > 1 and len(matched) < 2) or coverage < 0.55:
+                minimum_coverage = 0.43 if action_question and len(matched) >= 3 else 0.55
+                if not matched or (len(terms) > 1 and len(matched) < 2) or coverage < minimum_coverage:
                     continue
                 directive = bool(re.search(r'\b(must|shall|within|above|below|at least|'
                                            r'at most|minimum|maximum|mandatory|hosting)\b', sentence, re.I))
+                definition = bool(re.search(r'\b(?:is considered to be|is defined as|equals|means that|consists of)\b', sentence, re.I)
+                                  and re.search(r'\b(?:what (?:is|are)|how long|length)\b', question, re.I))
+                submission_route = bool(re.search(r'\bsubmitted\s+(?:via|through|using)\b', sentence, re.I)
+                                        and re.search(r'\bhow\b.*\bsubmit', question, re.I))
+                directive = directive or definition or submission_route
                 if not directive:
                     continue
                 # A location question needs the action it asks about, rather
@@ -197,7 +239,7 @@ def selection_passages(question, hits, names, limit=3):
                                    for m in locations):
                             continue
                 alternatives = bool(re.search(r'\b(?:or|unless|except|alternatively)\b', sentence, re.I))
-                code_match = bool(codes.intersection(re.findall(r'\b[A-Z]\d{1,3}\b', sentence.upper())))
+                code_match = bool(codes.intersection(re.findall(r'\b[A-Z]{1,3}\d{1,3}\b', sentence.upper())))
                 quantified = bool(re.search(r'\b(?:above|below|at least|at most|within|exactly)\s+'
                                             r'(?:\w+\s+){0,2}\d|\b(?:at least|at most)\s+'
                                             r'(?:one|two|three|four|five|six|seven|eight|nine)\b', sentence, re.I))
@@ -205,12 +247,21 @@ def selection_passages(question, hits, names, limit=3):
                 if evidence_only and not {'evidenc', 'templat', 'form'} & terms and not quantified:
                     continue
                 list_conditions = code_match and bool(re.search(r'[•●]', sentence))
+                full_criterion = (sentence in full_blocks and len(sentence) > 120 and
+                                  bool(re.search(r'[.!?]\s+[A-Z]', sentence)))
+                direct_reference = bool({'project', 'referenc'} <= _content_terms(question) and
+                                        re.search(r'\breference to\b', sentence, re.I))
                 score = (coverage + 0.12 + (0.04 if alternatives else 0) +
                          (0.16 if code_match else 0) + (0.10 if quantified else 0) -
+                         (0.0 if broad and len(sentence) > 1000 else max(0, len(sentence) - 220) / 3000) +
+                         (0.20 if broad and len(sentence) > 1000 else 0) +
+                         (0.20 if full_criterion else 0) +
+                         (0.20 if direct_reference else 0) +
+                         (0.20 if definition or submission_route else 0) -
                          (0.12 if evidence_only and not {'evidenc', 'templat'} & terms else 0) +
                          (0.35 if list_conditions else 0) -
                          (0.08 if re.search(r'\w(?:Corr|Annex)\.\d', sentence) else 0) -
-                         max(0, len(sentence) - 220) / 3000 - rank * 0.01)
+                         rank * 0.01)
                 candidates.append((score, hit, sentence))
     candidates.sort(key=lambda item: item[0], reverse=True)
     result, seen, pages = [], set(), set()
@@ -228,6 +279,64 @@ def selection_passages(question, hits, names, limit=3):
         if len(result) == limit:
             break
     return result
+
+
+def expand_selected_passage(question, selected, hits, names):
+    """Keep nearby qualifications and enumerations attached to a quotation."""
+    selected = dict(selected)
+    normalize = lambda text: re.sub(r'\s+', ' ', re.sub(r'(\w)-\s*\n\s*(\w)', r'\1\2', text)).strip()
+    for hit in hits:
+        if (names.get(hit['document_id'], hit['document_id'][:12]), int(hit['page'])) != (
+                selected['document'], selected['page']):
+            continue
+        text = normalize(hit.get('context') or hit.get('text') or '')
+        quote = normalize(selected['text'])
+        start = text.find(quote)
+        if start < 0:
+            return selected
+        tail = text[start + len(quote):].strip()
+        if not tail:
+            return selected
+        # An explicit list introduction makes the following items part of the
+        # same requirement. Include a directly following exception or condition.
+        intro = re.match(r'^([^•\uf0b7]{0,250}\b(?:following|these)\b[^:]{0,100}:)\s*([•\uf0b7].*)', tail, re.I)
+        if intro:
+            rest = intro.group(2)
+            end = re.search(r'(?<=[.!?])\s+(?=(?:Only if|Unless|Except|Otherwise|The [A-Z][A-Za-z]+ will|[A-Z][A-Za-z]+ reserves)\b)', rest)
+            listing = rest[:end.start()] if end else rest
+            remainder = rest[end.start():].strip() if end else ''
+            condition = re.match(r'^(?:Only if|Unless|Except|Otherwise)\b.*?[.!?](?=\s|$)', remainder, re.I)
+            extra = intro.group(1) + ' ' + listing
+            if condition:
+                extra += ' ' + condition.group()
+                follow = remainder[condition.end():].strip()
+                another = re.match(r'^([^•\uf0b7]{0,250}\b(?:following|these)\b[^:]{0,100}:)\s*([•\uf0b7].*)',
+                                   follow, re.I)
+                if another:
+                    stop = re.search(r'(?<=[.!?])\s+(?=(?:Only if|Unless|Except|Otherwise|The [A-Z][A-Za-z]+ will|[A-Z][A-Za-z]+ reserves)\b)',
+                                     another.group(2))
+                    items = another.group(2)[:stop.start()] if stop else another.group(2)
+                    extra += ' ' + another.group(1) + ' ' + items
+            if len(quote + extra) <= 3500:
+                selected['text'] = quote + ' ' + extra
+            return selected
+        # For a compound question, retain nearby sentences that cover another
+        # requested topic. Allow one intervening sentence in the same passage.
+        if re.search(r'\s+and\s+', question, re.I):
+            terms = _content_terms(question)
+            covered = terms & _content_terms(quote)
+            tail = re.split(r'\s+\d+(?:\.\d+){2,}\s+', tail, maxsplit=1)[0]
+            sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z])', tail)[:3]
+            last = 0
+            for i, sentence in enumerate(sentences):
+                added = (terms & _content_terms(sentence)) - covered
+                if added and re.search(r'\b(?:must|shall|is|are|be|required)\b', sentence, re.I):
+                    last = i + 1
+                    covered.update(added)
+            if last and len(quote + ' '.join(sentences[:last])) <= 2000:
+                selected['text'] = quote + ' ' + ' '.join(sentences[:last])
+        return selected
+    return selected
 
 
 def select_source_answer(model, question, passages, max_new_tokens=12):
@@ -266,6 +375,40 @@ def select_source_answer(model, question, passages, max_new_tokens=12):
     if not match or match.group(1).upper() not in available_labels:
         return raw, None
     return raw, passages[labels.index(match.group(1).upper())]
+
+
+def criterion_variants(question, selected, hits, names):
+    """Expose differing quotations of the same labelled criterion for review."""
+    heading = re.compile(r'\b(?:Criterion\s+)?([A-Z]{1,3}\d{1,3})\s+(?:Mandatory\b|Minimum\b|[-–:]|The\b)', re.I)
+    match = heading.search(selected['text'])
+    if not match:
+        return []
+    code = match.group(1).upper()
+    normalize = lambda text: set(re.findall(r'\w+', text.casefold()))
+    original = normalize(selected['text'])
+    qualifiers = set('or unless except equivalent above below minimum maximum latest last past'.split())
+    variants = []
+    seen_pages = {selected['page']}
+    for hit in hits:
+        if names.get(hit['document_id'], hit['document_id'][:12]) != selected['document']:
+            continue
+        if int(hit['page']) in seen_pages:
+            continue
+        seen_pages.add(int(hit['page']))
+        for candidate in selection_passages(question, [hit], names):
+            other = heading.search(candidate['text'])
+            if not other or other.group(1).upper() != code:
+                continue
+            words = normalize(candidate['text'])
+            important = (words ^ original) & qualifiers
+            numbers = {w for w in words if w.isdigit()} ^ {w for w in original if w.isdigit()}
+            similarity = len(words & original) / max(1, len(words | original))
+            if similarity >= 0.45 and (important or numbers):
+                variants.append(candidate)
+                break
+        if len(variants) == 2:
+            break
+    return variants
 
 
 def _query_terms(text):
@@ -587,7 +730,11 @@ def generate_answer(model, question, hits, prompt='advanced', max_new_tokens=300
     if prompt in ('advanced', 'advanced_v3'):
         # Explicit comparisons need a separate source selection per procedure.
         # Never use one procedure's passage to fill another procedure's slot.
-        procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
+        # Explicit references must survive even when retrieval found no page
+        # for one of them. Otherwise a partial result could look complete.
+        explicit = list(dict.fromkeys(m.group().upper() for m in _PROCEDURE_ID.finditer(question)))
+        procedures = (explicit if len(explicit) > 1 else
+                      list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id'))))
         if re.match(r'^\s*compare\b', question, re.I) and len(procedures) > 1:
             from core.generation.scoped_qa import comparison_queries
             queries = comparison_queries(question, procedures)
@@ -599,14 +746,24 @@ def generate_answer(model, question, hits, prompt='advanced', max_new_tokens=300
                     label, selected = select_source_answer(model, query, candidates)
                     labels.append(label)
                     if selected:
+                        selected = expand_selected_passage(query, selected, scoped, names)
                         selected_parts.append(dict(selected, procedure=procedure))
                 if len(selected_parts) == len(queries):
-                    citations = [(p['document'], p['page']) for p in selected_parts]
+                    variants = []
+                    for part, (_, query) in zip(selected_parts, queries):
+                        scoped = [h for h in hits if h.get('procedure_id') == part['procedure']]
+                        variants.extend(criterion_variants(query, part, scoped, names))
+                    citations = [(p['document'], p['page']) for p in selected_parts + variants]
                     answer = '\n'.join(f"{p['procedure']}: {p['text']}" for p in selected_parts)
+                    uncertainty = 'Source quotations. Review the cited pages.'
+                    if variants:
+                        answer += '\nOther passages with the same criterion label differ.\n' + '\n'.join(
+                            f"{p['document']} page {p['page']}: {p['text']}" for p in variants)
+                        uncertainty = 'Source passages differ. Verify version and applicability before relying on them.'
                     return {'answer': answer, 'citations': citations, 'valid_citations': citations,
-                            'invalid_citations': [], 'uncertainty': 'Source quotations. Review the cited pages.',
+                            'invalid_citations': [], 'uncertainty': uncertainty,
                             'json_valid': False, 'insufficient': False, 'unsupported': False,
-                            'source_excerpts': selected_parts, 'candidate_passages': [],
+                            'source_excerpts': selected_parts + variants, 'candidate_passages': [],
                             'answer_mode': 'source_selection', 'raw': ','.join(labels)}
                 return {'answer': 'Insufficient evidence for the complete comparison', 'citations': [],
                         'valid_citations': [], 'invalid_citations': [], 'uncertainty': 'A source was not selected for every procedure.',
@@ -616,11 +773,20 @@ def generate_answer(model, question, hits, prompt='advanced', max_new_tokens=300
         candidates = selection_passages(question, hits, names)
         raw, selected = select_source_answer(model, question, candidates)
         if selected:
+            selected = expand_selected_passage(question, selected, hits, names)
             citation = (selected['document'], selected['page'])
-            return {'answer': selected['text'], 'citations': [citation], 'valid_citations': [citation],
-                    'invalid_citations': [], 'uncertainty': 'Source quotation. Review the cited page.',
+            variants = criterion_variants(question, selected, hits, names)
+            citations = [citation] + [(p['document'], p['page']) for p in variants]
+            answer = selected['text']
+            uncertainty = 'Source quotation. Review the cited page.'
+            if variants:
+                answer += '\nOther passages with the same criterion label differ.\n' + '\n'.join(
+                    f"{p['document']} page {p['page']}: {p['text']}" for p in variants)
+                uncertainty = 'Source passages differ. Verify version and applicability before relying on them.'
+            return {'answer': answer, 'citations': citations, 'valid_citations': citations,
+                    'invalid_citations': [], 'uncertainty': uncertainty,
                     'json_valid': False, 'insufficient': False, 'unsupported': False,
-                    'source_excerpts': [selected], 'candidate_passages': [],
+                    'source_excerpts': [selected] + variants, 'candidate_passages': [],
                     'answer_mode': 'source_selection', 'raw': raw}
         # A malformed selection cannot introduce claims into the answer. Some
         # model wrappers return structured answers, which still need validation.

@@ -17,6 +17,19 @@ def comparison_queries(question, procedures):
     return [(p, f'What are the {criterion} for {p}?') for p in dict.fromkeys(procedures)]
 
 
+def named_comparison_procedures(question, available):
+    """Find explicitly named procedures in their order in the question."""
+    found = []
+    for procedure in available:
+        if not procedure:
+            continue
+        match = re.search(r'(?<![\w/])' + re.escape(procedure) + r'(?![\w/])', question, re.I)
+        if match:
+            found.append((match.start(), procedure))
+    procedures = [procedure for _, procedure in sorted(found)]
+    return procedures if comparison_queries(question, procedures) else []
+
+
 def answer_comparison(model, search, question, procedures, names):
     queries = comparison_queries(question, procedures)
     if not queries:

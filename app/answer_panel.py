@@ -9,7 +9,14 @@ def render_answer(st, question, hits):
     if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
         return
     prompt = st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True)
-    top = st.slider('Modele verilecek kaynak sayısı', 1, min(5, len(hits)), min(3, len(hits))) if len(hits) > 1 else 1
+    from core.generation.scoped_qa import named_comparison_procedures
+    procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
+    comparison = named_comparison_procedures(question, procedures)
+    maximum = min(5, len(hits))
+    minimum = min(len(comparison), maximum) if comparison else 1
+    top = (st.slider('Modele verilecek kaynak sayısı', minimum, maximum,
+                     maximum if comparison else min(3, maximum))
+           if maximum > minimum else maximum)
     if not st.button('Yanıt üret'):
         return
     try:

@@ -142,7 +142,10 @@ else:
  strategy=st.selectbox('Parça stratejisi',['fixed','section'],index=0,format_func=lambda x:'Sabit' if x=='fixed' else 'Bölüm')
  q=st.text_input('Soru');hybrid=st.checkbox('Hibrit arama',True);parent=st.checkbox('Üst bağlam',True);focus=st.checkbox('Kriter ve sayfa odaklı arama',True,disabled=not parent);rerank=st.checkbox('Reranking',False)
  if st.button('Ara') and q:
-  s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,focus=focus,procedure_ids=procedure_ids,lot=lot);st.session_state['hits']=hits;st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope
+  from core.generation.scoped_qa import named_comparison_procedures
+  comparison = named_comparison_procedures(q, procedure_ids or procedures)
+  search_scope = comparison if comparison else procedure_ids
+  s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,focus=focus,procedure_ids=search_scope,lot=lot);st.session_state['hits']=hits;st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope
  if 'hits' in st.session_state:
   st.caption('Etkin kapsam: '+str(st.session_state.get('active_scope',active_scope)))
   skipped=st.session_state.get('scope_unknown_skipped',0)

@@ -2,7 +2,8 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-from core.generation.scoped_qa import answer_comparison, comparison_passages, comparison_queries
+from core.generation.scoped_qa import (answer_comparison, comparison_passages, comparison_queries,
+                                       named_comparison_procedures)
 
 
 class ScopedQATests(unittest.TestCase):
@@ -12,6 +13,12 @@ class ScopedQATests(unittest.TestCase):
         self.assertEqual(comparison_queries('Compare the turnover requirements of A and B', ['A', 'B']),
                          [('A', 'What are the turnover requirements for A?'),
                           ('B', 'What are the turnover requirements for B?')])
+
+    def test_named_procedures_follow_question_order_and_exact_boundaries(self):
+        question = 'Compare turnover of BBB/2026/OP/0002 and AAA/2026/OP/0001'
+        available = ['AAA/2026/OP/0001', 'BBB/2026/OP/0002', 'AAA/2026/OP/000']
+        self.assertEqual(named_comparison_procedures(question, available),
+                         ['BBB/2026/OP/0002', 'AAA/2026/OP/0001'])
 
     def test_passages_preserve_procedure_and_page(self):
         db = sqlite3.connect(':memory:')

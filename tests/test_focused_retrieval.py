@@ -1,6 +1,8 @@
 import unittest
 
-from core.retrieval.focused import criterion_codes, focused_candidates, focused_context, page_tokens, scoped_query
+from core.retrieval.focused import (comparison_queries, criterion_codes, focused_candidates,
+                                    focused_context, page_tokens, ranking_terms, scoped_query,
+                                    scoped_ranking_query)
 
 
 class FocusedRetrievalTests(unittest.TestCase):
@@ -40,6 +42,30 @@ class FocusedRetrievalTests(unittest.TestCase):
         context = focused_context(text, 'T1 required project duration')
         self.assertIn('T1 required project duration', context[:1500])
         self.assertLessEqual(len(context), 3500)
+
+    def test_window_ranking_uses_clause_and_explicit_code(self):
+        rows = [{'document_id': 'a', 'page': 1}, {'document_id': 'a', 'page': 2}]
+        pages = {('a', 1): 'Peer review platform overview. ' * 100,
+                 ('a', 2): 'SV1 Mandatory hosting of the platform in separate zones.'}
+        hits = focused_candidates(rows, pages, rows[:1], 'Where is the platform hosted under SV1?')
+        self.assertEqual(hits[0]['page'], 2)
+
+    def test_question_expansion_and_scoped_aliases(self):
+        self.assertIn('locat', ranking_terms('Where is the service hosted?'))
+        self.assertIn('financial', ranking_terms('What turnover applies?'))
+        self.assertEqual(scoped_ranking_query('Where is the EuroHPC platform hosted?',
+                                              ['EUROHPC/2026/OP/0004']),
+                         'where is the platform hosted')
+        self.assertEqual(scoped_ranking_query('Who is EuroHPC?', ['EUROHPC/2026/OP/0004']),
+                         'Who is EuroHPC?')
+        self.assertIn('other', scoped_ranking_query('What does Other require for ABC/2025?',
+                                                    ['ABC/2025']))
+
+    def test_comparison_requires_all_named_procedures(self):
+        self.assertEqual(comparison_queries('Compare the cost of A and B', ['A', 'B']),
+                         [('A', 'What are the cost for A?'), ('B', 'What are the cost for B?')])
+        self.assertEqual(comparison_queries('Compare the cost of A and B', ['A', 'C']), [])
+        self.assertEqual(comparison_queries('What is the cost of A and B?', ['A', 'B']), [])
 
 
 if __name__ == '__main__':

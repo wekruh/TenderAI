@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from database.store import connect
-from core.retrieval.focused import scoped_query
+from core.retrieval.focused import comparison_queries, scoped_query, scoped_ranking_query
 
 MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
 RERANK = 'cross-encoder/ms-marco-MiniLM-L-6-v2'
@@ -96,6 +96,39 @@ class Search:
             eligible.add(d['id'])
         return eligible, len(unknown)
 
+    def search_comparison(self, query, procedure_ids, k=5, **kwargs):
+        """Search each named procedure separately and interleave its ranked pages."""
+        procedures = list(dict.fromkeys(procedure_ids or []))
+        queries = comparison_queries(query, procedures)
+        if not queries:
+            raise ValueError('An explicit comparison with known procedures is required')
+        scope = {'procedure_ids': procedures, 'lot': kwargs.get('lot'), 'version': kwargs.get('version')}
+        result = SearchResults(scope=scope)
+        if k <= 0:
+            return result
+        kwargs.setdefault('focus', True)
+        groups = []
+        for procedure, subquery in queries:
+            hits = self.search(subquery, procedure_ids=[procedure], k=k, **kwargs)
+            groups.append(hits)
+            result.scope_unknown_documents_skipped = max(
+                result.scope_unknown_documents_skipped, hits.scope_unknown_documents_skipped)
+            if hits.rerank_warning:
+                result.rerank_warning = hits.rerank_warning
+        seen = set()
+        for rank in range(k):
+            for hits in groups:
+                if rank >= len(hits):
+                    continue
+                hit = hits[rank]
+                key = (hit['document_id'], int(hit['page']))
+                if key not in seen:
+                    result.append(hit)
+                    seen.add(key)
+                    if len(result) >= k:
+                        return result
+        return result
+
     def search(self, query, k=5, strategy='fixed', hybrid=True, parent=True,
                rerank=True, document_id=None, procedure_ids=None,
                procedure_id=None, lot=None, version=None, focus=False):
@@ -104,11 +137,16 @@ class Search:
             procedure_ids = [procedure_id]
         elif procedure_ids is not None:
             procedure_ids = list(procedure_ids)
+        if focus and parent and procedure_ids and comparison_queries(query, procedure_ids):
+            return self.search_comparison(query, procedure_ids, k=k, strategy=strategy,
+                                          hybrid=hybrid, parent=parent, rerank=rerank,
+                                          document_id=document_id, lot=lot, version=version, focus=focus)
         active = procedure_ids is not None or lot is not None or version is not None
         scope = {'procedure_ids': procedure_ids, 'lot': lot, 'version': version}
         # Scope remains a hard SQL/Chroma filter. Only ranking uses the
         # cleaned text; callers retain the original question for generation.
-        ranking_query = scoped_query(query, procedure_ids)
+        ranking_query = (scoped_ranking_query(query, procedure_ids) if focus
+                         else scoped_query(query, procedure_ids))
 
         sql = ('select c.*,d.procedure_id,d.lot_id,d.version from chunks c '
                'left join documents d on d.id=c.document_id where c.strategy=?')

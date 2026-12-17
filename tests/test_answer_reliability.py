@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from core.generation.answer import (generate_answer, relevant_passages, selection_passages,
+from core.generation.answer import (expand_selected_passage, generate_answer, relevant_passages, selection_passages,
                                     select_source_answer, validate_evidence)
 
 
@@ -62,7 +63,6 @@ class AnswerReliabilityTests(unittest.TestCase):
         model = Selector()
         hits = [{'document_id': 'one', 'page': 17,
                  'context': 'Turnover must exceed EUR 650,000 over two years, or the latest year.'}]
-        from unittest.mock import patch
         with patch('core.generation.answer.document_names', return_value=self.names):
             result = generate_answer(model, 'What turnover is required?', hits)
         self.assertEqual(result['answer'], hits[0]['context'])
@@ -93,6 +93,71 @@ class AnswerReliabilityTests(unittest.TestCase):
         passages = selection_passages('What must the T1 project look like?', hits, self.names)
         self.assertIn('Over 500 staff', passages[0]['text'])
         self.assertNotIn('Basis for assessment', passages[0]['text'])
+
+    def test_explicit_criterion_code_excludes_other_headings(self):
+        hits = [{'document_id': 'one', 'page': 7, 'context':
+                 'CF5 Mandatory Platform shall be hosted in a European cloud domain.'},
+                {'document_id': 'one', 'page': 9, 'context':
+                 'SV1 Mandatory Hosting of the platform must be in two EU cloud zones.'}]
+        passages = selection_passages('Where must the platform be hosted under SV1?', hits, self.names)
+        self.assertTrue(passages)
+        self.assertTrue(all(p['page'] == 9 for p in passages))
+
+    def test_missing_comparison_procedure_cannot_be_filled_by_another(self):
+        class Selector:
+            def chat(self, *args, **kwargs):
+                return 'A'
+
+        hits = [{'document_id': 'one', 'page': 7, 'procedure_id': 'AAA/2026/OP/0001',
+                 'context': 'Annual turnover must exceed EUR 100,000.'}]
+        with patch('core.generation.answer.document_names', return_value=self.names):
+            result = generate_answer(Selector(), 'Compare turnover of AAA/2026/OP/0001 and BBB/2026/OP/0002', hits)
+        self.assertTrue(result['insufficient'])
+        self.assertEqual(result['valid_citations'], [])
+
+    def test_different_labelled_passages_are_exposed_for_review(self):
+        class Selector:
+            def chat(self, *args, **kwargs):
+                return 'A'
+
+        hits = [
+            {'document_id': 'one', 'page': 7,
+             'context': 'T5 The tenderer must have certification or equivalent.'},
+            {'document_id': 'one', 'page': 8,
+             'context': 'T5 The tenderer must have certification.'}]
+        with patch('core.generation.answer.document_names', return_value=self.names):
+            result = generate_answer(Selector(), 'What certification is required?', hits)
+        self.assertEqual({p for _, p in result['valid_citations']}, {7, 8})
+        self.assertIn('Verify version', result['uncertainty'])
+
+    def test_list_introduction_and_condition_stay_with_requirement(self):
+        text = ('The contractor must notify the authority. The contractor shall provide the following information: '
+                '\uf0b7 Purpose of the change. \uf0b7 Risks and mitigation. Only if the authority agrees may work begin. '
+                'The authority reserves other rights.')
+        hit = {'document_id': 'one', 'page': 7, 'context': text}
+        selected = {'document': 'Tender_one', 'page': 7, 'text': 'The contractor must notify the authority.'}
+        result = expand_selected_passage('What must the contractor do?', selected, [hit], self.names)
+        self.assertIn('Risks and mitigation', result['text'])
+        self.assertIn('Only if the authority agrees', result['text'])
+        self.assertNotIn('reserves other rights', result['text'])
+
+    def test_definition_does_not_match_a_noun_in_a_heading(self):
+        hit = {'document_id': 'one', 'page': 7,
+               'context': 'Time and means orders. A person-day is considered to be 8 hours work.'}
+        passages = selection_passages('What is the length of a person-day for time-and-means orders?',
+                                      [hit], self.names)
+        self.assertIn('8 hours', passages[0]['text'])
+
+    def test_broad_criterion_keeps_technical_qualifiers(self):
+        hit = {'document_id': 'one', 'page': 7, 'context':
+               'T6 The tenderer must provide a reference to exactly two projects. '
+               'The references shall include experience with a relational database. '
+               'The references shall include experience with three-tier architecture. '
+               'The Tenderer, including its team, is assessed together.'}
+        passages = selection_passages('How many project references are required and under which conditions?',
+                                      [hit], self.names)
+        self.assertIn('relational database', passages[0]['text'])
+        self.assertIn('three-tier architecture', passages[0]['text'])
 
 
 if __name__ == '__main__':
