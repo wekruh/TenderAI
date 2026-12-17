@@ -406,7 +406,7 @@ def render(st, conn):
                     if st.button('Yanıt üret', key='flow_generate'):
                         try:
                             with st.spinner('Model yükleniyor ve yanıt üretiliyor. İlk çalıştırmada CPU üzerinde 1–3 dakika sürebilir…'):
-                                model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER)
+                                model = get_model(DEFAULT_BASE, None)
                                 from core.generation.answer import generate_answer
                                 result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
                             if result.get('unsupported'):

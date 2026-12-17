@@ -21,7 +21,7 @@ def render_answer(st, question, hits):
         return
     try:
         from app.model_cache import get_model
-        model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER)
+        model = get_model(DEFAULT_BASE, None)
     except ImportError:
         st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
         return

@@ -4,6 +4,7 @@ import pathlib
 
 from app.flow_ui import preview_label
 from core.extraction.model_extractor import DEFAULT_ADAPTER, DEFAULT_BASE, assess_extracted, required_facts, comparison_warnings
+from core.models.local_model import V3_ADAPTER, V3_BASE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATUS_TR = {'satisfied': 'Karşılıyor', 'not_satisfied': 'Karşılamıyor', 'unknown': 'Bilinmiyor (kanıt eksik)', 'not_applicable': 'Uygulanmaz'}
@@ -21,10 +22,10 @@ def examples():
     return out
 
 
-def _extractor(st, base, adapter):
+def _extractor(st, base, adapter, device=None):
     from app.model_cache import get_model
     from core.extraction.model_extractor import RequirementExtractor
-    return RequirementExtractor(model=get_model(base, adapter))
+    return RequirementExtractor(model=get_model(base, adapter, device))
 
 
 def _fact_input(st, fact, idx):
@@ -52,34 +53,65 @@ def render(st):
     st.caption('Model yalnızca yapı önerir. Çıktı şema kontrolünden geçer; uygunluk sonucunu deterministik karar motoru, '
                'sizin girdiğiniz şirket bilgileriyle verir. Eksik bilgi "bilinmiyor" kalır. Sonuç insan onaylı değildir.')
     with st.expander('Model ayarları'):
-        base = st.text_input('Base model', DEFAULT_BASE)
-        adapter = st.text_input('Adaptör klasörü', DEFAULT_ADAPTER)
+        preset = st.selectbox('Çıkarma modeli', ['Varsayılan / ortam', 'Colab V3', 'Özel adaptör', 'Yalnızca temel model'])
+        base = st.text_input('Base model', V3_BASE if preset == 'Colab V3' else DEFAULT_BASE,
+                             key=f'extraction_base_{preset}')
+        device_choice = st.selectbox('Model aygıtı', ['Otomatik', 'CPU', 'MPS', 'CUDA'])
+        device = {'Otomatik': None, 'CPU': 'cpu', 'MPS': 'mps', 'CUDA': 'cuda'}[device_choice]
+        if device == 'mps':
+            st.caption('MPS için Apple GPU desteği gerekir. Aygıt kullanılamazsa yükleme durur.')
+        if preset == 'Colab V3':
+            adapter = V3_ADAPTER
+        elif preset == 'Özel adaptör':
+            adapter = st.text_input('Adaptör klasörü', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
+        elif preset == 'Yalnızca temel model':
+            adapter = None
+        else:
+            adapter = DEFAULT_ADAPTER or None
+        if adapter:
+            st.caption(f'Adaptör klasörü · {adapter}')
+        elif preset == 'Yalnızca temel model' or preset == 'Varsayılan / ortam':
+            st.caption('Yalnızca temel model kullanılacak.')
         compare = st.checkbox('Base model ile karşılaştır', value=True)
-        if not pathlib.Path(adapter, 'adapter_config.json').exists():
-            st.warning('Adaptör bulunamadı: Kaggle çıktısındaki adapter/ klasörünü buraya koyun (models/tenderai-adapter).')
+        missing = preset == 'Özel adaptör' and not adapter
+        if adapter:
+            folder = pathlib.Path(adapter).expanduser()
+            missing = not ((folder / 'adapter_config.json').is_file() and any(
+                (folder / name).is_file() for name in ('adapter_model.safetensors', 'adapter_model.bin')))
+        if missing:
+            st.error('Adaptör yapılandırması veya ağırlıkları bulunamadı. Bir adaptör klasörü seçin.')
     ex = examples()
     pick = st.selectbox('Örnek (gerçek şartname alıntıları)', ['— kendi metnim —'] + list(ex))
     source = {'document_id': 'user_input', 'page': 0}
     default = ''
     if pick in ex:
         default, meta = ex[pick]
-        source = {'document_id': meta['document'], 'page': meta['page']}
+        source = {'document_id': meta['document'], 'page': meta['page'],
+                  'procedure_id': meta.get('procedure'), 'lot_id': meta.get('lot_id'),
+                  'version': meta.get('version')}
     text = st.text_area('Şartname alıntısı', default, height=120)
-    if st.button('Şartı çıkar') and text.strip():
+    if text != default:
+        source = {'document_id': 'user_input', 'page': 0}
+    if st.button('Şartı çıkar', disabled=missing) and text.strip():
         try:
-            model = _extractor(st, base, adapter)
+            model = _extractor(st, base, adapter, device)
         except ImportError:
             st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
             return
-        except OSError as e:
+        except (OSError, ValueError, RuntimeError) as e:
             st.error(f'Model yüklenemedi: {e}')
             return
-        runs = [model.extract(text, use_adapter=True)]
-        if compare and model.has_adapter:
-            runs.append(model.extract(text, use_adapter=False))
-        st.session_state['extraction'] = {'text': text, 'runs': runs, 'source': {**source, 'original_text': text}}
+        try:
+            runs = [model.extract(text, use_adapter=bool(adapter))]
+            if compare and adapter and model.has_adapter:
+                runs.append(model.extract(text, use_adapter=False))
+        except RuntimeError as e:
+            st.error(f'Model çıkarımı tamamlanamadı: {e}')
+            return
+        st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device),
+                                          'source': {**source, 'original_text': text}}
     state = st.session_state.get('extraction')
-    if not state or state['text'] != text:
+    if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device):
         return
     cols = st.columns(len(state['runs']))
     for col, run in zip(cols, state['runs']):

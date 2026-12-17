@@ -109,6 +109,137 @@ def _content_terms(text):
     return result
 
 
+_SELECTION_WORDS = {
+    'days': 'day', 'hours': 'hour', 'years': 'year',
+    'sent': 'send', 'sending': 'send', 'returned': 'return',
+    'disclose': 'indicat', 'disclosed': 'indicat', 'disclosure': 'indicat',
+    'indicate': 'indicat', 'indicated': 'indicat', 'indicating': 'indicat',
+    'used': 'use', 'using': 'use', 'utilised': 'use', 'utilized': 'use',
+    'utilising': 'use',
+    'preparing': 'prepar', 'preparation': 'prepar', 'prepared': 'prepar',
+    'constitute': 'defin', 'considered': 'defin', 'defined': 'defin',
+    'closing': 'deadlin', 'close': 'deadlin', 'deadline': 'deadlin',
+    'travelling': 'travel', 'traveling': 'travel', 'travelled': 'travel',
+    'chargeable': 'charg', 'charged': 'charg',
+    'compliance': 'complianc', 'compliant': 'complianc',
+    'recognized': 'recognis', 'recognised': 'recognis',
+}
+_SELECTION_FILLER = {'when', 'who', 'how', 'what', 'which', 'long', 'many',
+                     'much', 'within', 'per', 'exact', 'constitut', 'than'}
+
+
+def _selection_terms(text):
+    """Normalize common inflections and question scaffolding for passage ranking."""
+    text = _without_procedure_ids(text)
+    text = re.sub(r'\b(?:send|sent|sending)\s+back\b', ' return ', text, flags=re.I)
+    # The regulation's standard abbreviation also names the data protection topic.
+    text = re.sub(r'\bGDPR\b', ' GDPR data protection ', text, flags=re.I)
+    text = re.sub(r'\bFWC\b', ' FWC framework contract ', text, flags=re.I)
+    text = re.sub(r'\blots?\s+\d+(?:\s*(?:,|and)\s*\d+)*', ' ', text, flags=re.I)
+    result = set()
+    for word in re.findall(r'[a-z]+(?:\d+[a-z0-9]*)?|\d+', text.casefold()):
+        if word in _SELECTION_WORDS:
+            result.add(_SELECTION_WORDS[word])
+            continue
+        result.update(_content_terms(word) - _SELECTION_FILLER)
+    return result
+
+
+def _answer_shape(question, text):
+    """Require an answer-shaped passage for questions with a clear answer type."""
+    number = bool(re.search(r'\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b', text, re.I))
+    # A quotation using an unresolved role cannot identify the requested role.
+    if re.search(r'\b(?:this|that) (?:role|person|position)\b', text, re.I):
+        return False
+    if re.search(r'\b(?:date|deadline)\s+and\s+time\b', question, re.I):
+        return bool(re.search(r'\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}', text)
+                    and re.search(r'\b\d{1,2}:\d{2}\b', text))
+    if re.search(r'\bmandatory\b', question, re.I) and re.search(r'\b(?:condition|requirement)\b', question, re.I):
+        if not re.search(r'\b(?:must|shall|mandatory|required|requirement|compliance)\b', text, re.I):
+            return False
+    each = re.search(r'\b(?:for each|every)\s+([a-z]+(?:[- ][a-z]+){0,2})', question, re.I)
+    if each:
+        if re.match(r'\s*(?:if|unless|when)\b', text, re.I):
+            return False
+        # The requested object must occur in the source, even when a passage
+        # shares the actor and generic action words with the question.
+        object_words = re.split(r'\s+(?:in|under|of|for|must|should|can|is|are)\b',
+                                each.group(1), maxsplit=1, flags=re.I)[0]
+        if not _selection_terms(object_words) <= _selection_terms(text):
+            return False
+    if re.match(r'\s*(?:how many|how long|within what|what (?:is the )?length)\b', question, re.I):
+        return number
+    if re.match(r'\s*when\b', question, re.I):
+        return bool(re.search(r'\d{1,2}[/.-]\d{1,2}|\b(?:before|after|within|until|during)\s+'
+                              r'(?:\d+|one|two|three|four|five|six|seven|the start|the end)\b', text, re.I))
+    if re.search(r'\b(?:date|time)\b', question, re.I) and re.search(r'\b(?:closing|deadline|date and time)\b', question, re.I):
+        return bool(re.search(r'\d{1,2}[/.-]\d{1,2}|\d{1,2}:\d{2}', text))
+    if re.match(r'\s*who\b', question, re.I):
+        return bool(re.search(r'\b(?:by|shall|must|proposed|responsible|provides?)\b', text, re.I))
+    return True
+
+
+def _additional_passages(question, hits, names):
+    """Find short contiguous source spans with strong topic and answer-shape support."""
+    topic = re.split(r'\bfor\b', question, maxsplit=1, flags=re.I)[0] if re.match(
+        r'\s*(?:how many|how long|what (?:is the )?length)\b', question, re.I) else question
+    terms = _selection_terms(topic)
+    terms.difference_update({'apply', 'stat'})
+    if len(terms) < 2:
+        return []
+    codes = {c.upper() for c in re.findall(
+        r'\b(?:criterion|criteria|under|code|requirement|for|the)\s+([A-Z]{1,3}\d{1,3})\b',
+        question, re.I)}
+    found = []
+    for rank, hit in enumerate(hits):
+        raw = str(hit.get('context') or hit.get('text') or '')
+        raw = re.sub(r'(\w)-\s*\n\s*(\w)', r'\1\2', raw)
+        # PDF tables and line-wrapped sentences often lack sentence punctuation.
+        # Keep contiguous lines so the answer remains a source quotation.
+        lines = [line.strip() for line in raw.splitlines() if line.strip()]
+        flat = re.sub(r'\s+', ' ', raw).strip()
+        sentences = re.split(r'(?<=[.!?;])\s+(?=[A-Z•\uf0b7])', flat)
+        spans = sentences + [sentences[i] + ' ' + sentences[i+1] for i in range(len(sentences)-1)]
+        # Timetable rows often have no terminal punctuation. Require the date
+        # and its label in the same contiguous span.
+        if re.search(r'\b(?:when|date|deadline|time)\b', question, re.I):
+            spans.extend(' '.join(lines[i:i+n]) for i in range(len(lines))
+                         for n in range(1, min(6, len(lines)-i)+1)
+                         if re.search(r'\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}'
+                                      r'(?:\s+at\s+\d{1,2}:\d{2}(?:\s*\([A-Z]{2,5}\))?)?$',
+                                      ' '.join(lines[i:i+n]), re.I)
+                         and not re.match(r'\d', lines[i]))
+        for span in spans:
+            span = re.sub(r'\s+', ' ', span).strip()
+            if not 15 <= len(span) <= 600 or not _answer_shape(question, span):
+                continue
+            dated = bool(re.search(r'\d{1,2}[/.-]\d{1,2}', span))
+            if not dated and not re.search(r'[.!?;]$', span):
+                continue
+            if dated and len(re.findall(r'\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}', span)) > 1:
+                continue
+            if re.search(r'\b(?:what must|what .+ must .+ do)\b', question, re.I) and not re.search(
+                    r'\b(?:must|shall|needs? to|required|only|have to)\b', span, re.I):
+                continue
+            if re.search(r'\bthis role\b', span, re.I):
+                continue
+            if codes and not codes.intersection(re.findall(r'\b[A-Z]{1,3}\d{1,3}\b', span.upper())):
+                continue
+            # A bare heading or fragment cannot establish an answer.
+            if not re.search(r'\b(?:is|are|must|shall|has|have|may|will|not|within|before|after|'
+                             r'proposed|propose|considered|require[ds]?|can|only|no more than)\b|\d', span, re.I):
+                continue
+            matched = terms & _selection_terms(span)
+            coverage = len(matched) / len(terms)
+            if len(matched) < 2 or coverage < 0.70:
+                continue
+            score = coverage + 0.13 + (0.06 if _answer_shape(question, span) and
+                re.match(r'\s*(?:when|who|how many|how long|within what|what (?:is the )?length)\b', question, re.I)
+                else 0) - max(0, len(span) - 180) / 4000 - rank * 0.01
+            found.append((score, hit, span))
+    return found
+
+
 def selection_passages(question, hits, names, limit=3):
     """Rank verbatim candidate sentences for a short source-selection response."""
     # Institutional names in the subject of "does X require" identify the
@@ -263,6 +394,8 @@ def selection_passages(question, hits, names, limit=3):
                          (0.08 if re.search(r'\w(?:Corr|Annex)\.\d', sentence) else 0) -
                          rank * 0.01)
                 candidates.append((score, hit, sentence))
+    candidates.extend(_additional_passages(question, hits, names))
+    candidates = [item for item in candidates if _answer_shape(question, item[2])]
     candidates.sort(key=lambda item: item[0], reverse=True)
     result, seen, pages = [], set(), set()
     for score, hit, sentence in candidates:
@@ -294,13 +427,22 @@ def expand_selected_passage(question, selected, hits, names):
         start = text.find(quote)
         if start < 0:
             return selected
-        tail = text[start + len(quote):].strip()
+        original_length = len(quote)
+        if re.search(r'\b(?:this|that|the) (?:role|person|position)\b', quote, re.I):
+            preceding = text[:start].strip()
+            previous = re.split(r'(?<=[.!?])\s+(?=[A-Z])', preceding)[-1] if preceding else ''
+            if 15 <= len(previous) <= 400 and re.search(r'\b(?:role|manager|consultant|position)\b', previous, re.I):
+                selected['text'] = previous + ' ' + quote
+                quote = selected['text']
+        tail = text[start + original_length:].strip()
         if not tail:
             return selected
         # An explicit list introduction makes the following items part of the
         # same requirement. Include a directly following exception or condition.
         intro = re.match(r'^([^•\uf0b7]{0,250}\b(?:following|these)\b[^:]{0,100}:)\s*([•\uf0b7].*)', tail, re.I)
-        if intro:
+        broad_request = bool(re.search(r'\b(?:what\s+must\b.+\bdo|what .+ must do|conditions|requirements|following)\b',
+                                       question, re.I))
+        if intro and broad_request:
             rest = intro.group(2)
             end = re.search(r'(?<=[.!?])\s+(?=(?:Only if|Unless|Except|Otherwise|The [A-Z][A-Za-z]+ will|[A-Z][A-Za-z]+ reserves)\b)', rest)
             listing = rest[:end.start()] if end else rest
@@ -322,7 +464,8 @@ def expand_selected_passage(question, selected, hits, names):
             return selected
         # For a compound question, retain nearby sentences that cover another
         # requested topic. Allow one intervening sentence in the same passage.
-        if re.search(r'\s+and\s+', question, re.I):
+        compound_question = re.sub(r'\btime and means\b', 'time-and-means', question, flags=re.I)
+        if re.search(r'\s+and\s+', compound_question, re.I):
             terms = _content_terms(question)
             covered = terms & _content_terms(quote)
             tail = re.split(r'\s+\d+(?:\.\d+){2,}\s+', tail, maxsplit=1)[0]

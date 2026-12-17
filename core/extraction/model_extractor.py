@@ -114,6 +114,50 @@ _COMPARISON = re.compile(
     r'(?:\s*\((\d+)\))?(?:\s+(million|billion))?(?!\w)', re.I)
 _MONEY_FIELDS = {'turnover_average', 'turnover_latest_year', 'specific_turnover_average',
                  'net_equity', 'insurance_cover'}
+_TIME_FIELDS = {'response_time_hours': 'hours', 'resolution_time_hours': 'hours',
+                'delivery_days': 'days', 'warranty_months': 'months', 'experience_years': 'years'}
+_TIME_SUBJECTS = {
+    'response_time_hours': r'\b(?:respond\w*|response|reply|acknowledg\w*|return|send back)\b',
+    'resolution_time_hours': r'\b(?:resolv\w*|resolution|repair\w*|fix\w*|restor\w*)\b',
+    'delivery_days': r'\b(?:deliver\w*|delivery|submit\w*|submission)\b',
+    'warranty_months': r'\b(?:warrant\w*|guarantee\w*)\b',
+    'experience_years': r'\bexperience\b',
+}
+_TIME_QUANTITY = re.compile(
+    r'\b(?P<count>\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)'
+    r'(?:\s*\((?P<paren>\d+)\))?\s+(?:(?:working|business|calendar)\s+)?'
+    r'(?P<unit>hours?|days?|weeks?|months?|years?)\b', re.I)
+
+
+def _time_unit_warnings(leaves, text):
+    """Flag explicit unit conflicts without converting or rewriting values.
+
+    Match the same numeric value first, then narrow by explicit subject when
+    possible. Ambiguous quantities in the expected unit prevent a warning.
+    """
+    quantities = []
+    for match in _TIME_QUANTITY.finditer(text):
+        value = _source_number(match.group('count'), match.group('paren'))
+        if value is not None:
+            clause, _ = _source_clause(text, match.start(), match.end())
+            phrase = re.sub(r'\s+', ' ', match.group(0))
+            quantities.append((value, match.group('unit').casefold().rstrip('s'), phrase, clause))
+    warnings = []
+    for leaf in leaves:
+        field = leaf.get('field')
+        if field not in _TIME_FIELDS or isinstance(leaf.get('value'), bool):
+            continue
+        expected = _TIME_FIELDS[field].rstrip('s')
+        matches = [(unit, phrase, clause) for value, unit, phrase, clause in quantities
+                   if value == leaf.get('value')]
+        subject_matches = [item for item in matches if re.search(_TIME_SUBJECTS[field], item[2], re.I)]
+        if subject_matches:
+            matches = subject_matches
+        if matches and all(unit != expected for unit, _, _ in matches):
+            source_units = ', '.join(dict.fromkeys(phrase for _, phrase, _ in matches))
+            warnings.append(f'Source states {source_units}; {field} uses {_TIME_FIELDS[field]}. '
+                            'The unit requires review.')
+    return warnings
 
 
 def _source_clause(text, start, end):
@@ -300,7 +344,7 @@ def comparison_warnings(expression, text):
     if not isinstance(text, str) or not isinstance(expression, dict):
         return []
     leaves = list(conditions(expression))
-    warnings = []
+    warnings = _time_unit_warnings(leaves, text)
     for match in _COMPARISON.finditer(text):
         value = _source_number(match.group(2), match.group(3), match.group(4))
         expected = _COMPARISONS[match.group(1).casefold()]
