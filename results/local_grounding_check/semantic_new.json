@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "id": "D07",
+      "gold_page_found": true,
+      "pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          49
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          92
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          59
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          20
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          6
+        ]
+      ],
+      "answer": "EUR 12,000,000",
+      "unsupported": true,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          20
+        ]
+      ],
+      "expected": "An average yearly turnover of at least EUR 12,000,000 during the past two financial years.",
+      "seconds": 61.75
+    },
+    {
+      "id": "D10",
+      "gold_page_found": false,
+      "pages": [
+        [
+          "EuroHPC_tech",
+          10
+        ],
+        [
+          "EuroHPC_tech",
+          6
+        ],
+        [
+          "EuroHPC_tech",
+          5
+        ],
+        [
+          "EuroHPC_tech",
+          32
+        ],
+        [
+          "EuroHPC_admin",
+          1
+        ]
+      ],
+      "answer": "Europe",
+      "unsupported": false,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EuroHPC_tech",
+          10
+        ]
+      ],
+      "expected": "In at least two separate environments (main and backup) in cloud zones located in the European Union, with quick failover (mandatory requirement SV1).",
+      "seconds": 22.89
+    },
+    {
+      "id": "D12",
+      "gold_page_found": true,
+      "pages": [
+        [
+          "BUDG_2026_OP_0013",
+          29
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          28
+        ]
+      ],
+      "answer": "The reference project for criterion T1 of BUDG/2026/OP/0013 must consist of 18 (maximum 20) different project references for Time and Means types and 2 (maximum 3) project references for Fixed Price or Quoted Time and Means types.",
+      "unsupported": true,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          29
+        ]
+      ],
+      "expected": "The reference project must last at least two years and be for a client active in at least 2 countries with over 500 staff.",
+      "seconds": 52.7
+    },
+    {
+      "id": "X02",
+      "gold_page_found": false,
+      "pages": [
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ]
+      ],
+      "answer": "```json\n{\n  \"answer\": \"EUROHPC/2026/OP/0004 requires a commitment letter stating the entity's financial and economic capacity, while BUDG/2026/OP/0013 does not specify a commitment letter but instead provides a template for proving the entity's turnover.\",\n  \"citations\": [\n    {\n      \"id\": \"EuroHPC_admin_page_49\",\n      \"page\": 49,\n      \"text\": \"Commitment letter by an entity on whose capacities is being relied\"\n    },\n    {\n      \"id\": \"EuroHPC_tech_page_1\",\n      \"page\": 1,\n      \"text\": \"Acquisition, Development, Hosting and Support of the EuroHPC JU Access Calls Peer-Review Platform\"\n    },\n    {\n      \"id\": \"EuroHPC_admin_page_48\",\n      \"page\": 48,\n      \"text\": \"Commitment letter by an identified subcontractor\"\n    },\n    {\n      \"id\": \"BUDG_2026_OP_0013_page_42\",\n      \"page\": 42,\n      \"text\": \"Statement of turnover/Financial selection template\"\n    },\n    {\n      \"id\": \"BUDG_2026_OP_0013_page_23\",\n      \"page\": 23,\n      \"text",
+      "unsupported": true,
+      "insufficient": false,
+      "json_valid": false,
+      "valid_citations": [
+        [
+          "EuroHPC_admin_page_49",
+          49
+        ],
+        [
+          "EuroHPC_tech_page_1",
+          1
+        ],
+        [
+          "EuroHPC_admin_page_48",
+          48
+        ],
+        [
+          "BUDG_2026_OP_0013_page_42",
+          42
+        ],
+        [
+          "BUDG_2026_OP_0013_page_23",
+          23
+        ]
+      ],
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "seconds": 70.33
+    }
+  ],
+  "review": "technical inspection only"
+}

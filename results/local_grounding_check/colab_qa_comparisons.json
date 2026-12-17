@@ -1,0 +1,227 @@
+{
+  "scope": "experimental scoped comparison, focused retrieval",
+  "rows": [
+    {
+      "id": "X01",
+      "expected": "EUSPA/OP/04/25 requires exactly 2 software development projects in the leading role implemented in production in the past 3 years; EUROHPC/2026/OP/0004 requires at least 1 similar project operational in the last three years. Each requirement must be attributed to its own tender.",
+      "answer_points": [
+        "EUSPA: exactly 2, leading role, production, 3 years",
+        "EuroHPC: at least 1 similar, operational, 3 years",
+        "no mixing between tenders"
+      ],
+      "evidence": [
+        {
+          "document": "EUSPA_OP_04_25",
+          "page": 41,
+          "quote": "The Tenderer must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years."
+        },
+        {
+          "document": "EuroHPC_admin",
+          "page": 18,
+          "quote": "At least 1 similar (in scope and complexity) project operational in the last three years preceding the tender submission deadline."
+        }
+      ],
+      "parts": [
+        {
+          "procedure": "EUSPA/OP/04/25",
+          "query": "What are the project reference requirements for EUSPA/OP/04/25?",
+          "raw": "{\"answer\": \"EUSPA/OP/04/25 requires references to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years. References shall be in the form of reference letters confirming successful execution, including contractors' experience with .NET (Framework, Core, MVC, WPF, etc.), PowerApps, or other tools of Microsoft Power Platform environment. References shall include contractors' experience with development of applications with two-tier or three-tier architecture.\", \"citations\": [{\"document\": \"EUSPA_OP_04_25\", \"page\": 51}], \"uncertainty\": \"\"}",
+          "parsed": {
+            "answer": "EUSPA/OP/04/25 requires references to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years. References shall be in the form of reference letters confirming successful execution, including contractors' experience with .NET (Framework, Core, MVC, WPF, etc.), PowerApps, or other tools of Microsoft Power Platform environment. References shall include contractors' experience with development of applications with two-tier or three-tier architecture.",
+            "citations": [
+              [
+                "EUSPA_OP_04_25",
+                51
+              ]
+            ],
+            "uncertainty": "",
+            "json_valid": true,
+            "insufficient": false
+          },
+          "adapter_attempt": null,
+          "answer_mode": "adapter",
+          "review_required": true,
+          "valid_citations": [
+            [
+              "EUSPA_OP_04_25",
+              51
+            ]
+          ],
+          "invalid_citations": [],
+          "source_excerpts": [
+            {
+              "document": "EUSPA_OP_04_25",
+              "page": 51,
+              "text": "h Two-tier or three - tier architecture are expected. The Tenderer must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production in past 3 years. The reference shall be in the form of reference letters confirming that successful ex ecution. The references shall include the contractors experience with one or more of the following technologies: .NET (Framework, Core, MVC, WPF, etc.), PowerApps or other tools of Microsoft Reference in form of project, product, and process documentation, no code is expected to be submitted. The completeness of the documentation and its adherence to selected project methodology will be examined if compliant or not.Corr.1 Reference in form of: • Reference letters • Project, product, and process documentation, no code needs to be submitted. Corr.2 The Tenderer, including its Core Team (cumulatively) in accordance with Section 4.1."
+            }
+          ],
+          "retrieved_pages": [
+            [
+              "EUSPA_OP_04_25",
+              51
+            ],
+            [
+              "EUSPA_OP_04_25",
+              41
+            ]
+          ]
+        },
+        {
+          "procedure": "EUROHPC/2026/OP/0004",
+          "query": "What are the project reference requirements for EUROHPC/2026/OP/0004?",
+          "raw": "```json\n{\n  \"answer\": \"The project reference requirements for EUROHPC/2026/OP/0004 involve proving experience in developing, hosting, and supporting online platforms for peer-reviewed evaluations of supercomputing resource allocations in Europe.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_admin\",\n      \"page\": 18\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+          "parsed": {
+            "answer": "The project reference requirements for EUROHPC/2026/OP/0004 involve proving experience in developing, hosting, and supporting online platforms for peer-reviewed evaluations of supercomputing resource allocations in Europe.",
+            "citations": [
+              [
+                "EuroHPC_admin",
+                18
+              ]
+            ],
+            "uncertainty": "",
+            "json_valid": true,
+            "insufficient": false
+          },
+          "adapter_attempt": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No suitable evidence was found in the supplied evidence.\"}",
+          "answer_mode": "base_fallback",
+          "review_required": true,
+          "valid_citations": [
+            [
+              "EuroHPC_admin",
+              18
+            ]
+          ],
+          "invalid_citations": [],
+          "source_excerpts": [
+            {
+              "document": "EuroHPC_admin",
+              "page": 18,
+              "text": "18 Criterion T1 The tenderer must prove experience in the field of developing, hosting and supporting on - line platforms for peer -reviewed evaluations for the allocation of supercomputing resources in Europe. Minimum level of capacity At least 1 similar (in scope and complexity) project operational in the last three years preceding the tender submission deadline. Basis for assessment This criterion applies to the tenderer as a whole, i.e. the consolidated assessment of combined capacities of all involved entities will be carried out. Evidence A list of projects describing the scope of services provided. The list shall include a description and details of the system used, role of the team, the project start and end date, and the total project value. Criterion T2 The tenderer must prove technical capacity for implementing this type of system and show experience in the following fields: - Web development and web design - Data management and visualisation - Content design for end users Minimum level of capacity At least 1 similar (in scope and complexity) project operational in the las"
+            }
+          ],
+          "retrieved_pages": [
+            [
+              "EuroHPC_admin",
+              18
+            ],
+            [
+              "EuroHPC_admin",
+              19
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X02",
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "answer_points": [
+        "EuroHPC: EUR 650,000, average or latest year",
+        "BUDG: EUR 70,000,000, average only",
+        "no mixing between tenders"
+      ],
+      "evidence": [
+        {
+          "document": "EuroHPC_admin",
+          "page": 17,
+          "quote": "Average yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000."
+        },
+        {
+          "document": "BUDG_2026_OP_0013",
+          "page": 21,
+          "quote": "Average yearly turnover of the last two financial years above EUR 70,000,000.00 (seventy million euro)."
+        }
+      ],
+      "parts": [
+        {
+          "procedure": "EUROHPC/2026/OP/0004",
+          "query": "What are the turnover requirements for EUROHPC/2026/OP/0004?",
+          "raw": "{\"answer\": \"EUROHPC/2026/OP/0004 requires average yearly turnover of the last two financial years above EUR 650,000, or the turnover of the latest financial year above EUR 650,000.\", \"citations\": [{\"document\": \"EuroHPC_admin\", \"page\": 17}], \"uncertainty\": \"\"}",
+          "parsed": {
+            "answer": "EUROHPC/2026/OP/0004 requires average yearly turnover of the last two financial years above EUR 650,000, or the turnover of the latest financial year above EUR 650,000.",
+            "citations": [
+              [
+                "EuroHPC_admin",
+                17
+              ]
+            ],
+            "uncertainty": "",
+            "json_valid": true,
+            "insufficient": false
+          },
+          "adapter_attempt": null,
+          "answer_mode": "adapter",
+          "review_required": true,
+          "valid_citations": [
+            [
+              "EuroHPC_admin",
+              17
+            ]
+          ],
+          "invalid_citations": [],
+          "source_excerpts": [
+            {
+              "document": "EuroHPC_admin",
+              "page": 17,
+              "text": "the regulatory capacity to pursue the professional activity necessary to carry out the work subject to this call for tenders. The legal and regulatory capacity shall be proven by the evidence listed below: • Proof of enrolment in a relevant trade or professional register 3.2.2. Economic and financial capacity Tenderers must comply with the following selection criteria in order to prove that they have the necessary economic and financial capacity to perform the contract. Criterion F1 Minimum level of capacity Average yearly turnover of the last two financial years above EUR 650,000, or the annual turnover of the latest financial year above EUR 650,000. Basis for assessment This criterion applies to the tenderer as a whole, as a consolidated assessment of the combined capacities of all involved entities. Evidence Copy of the audited profit and loss accounts for the last year/two years for which accounts have been closed from each concerned involved entity. The most recent year must have been closed within the last 18 months.  All of the above- specified evidence of economic and financ"
+            }
+          ],
+          "retrieved_pages": [
+            [
+              "EuroHPC_admin",
+              17
+            ],
+            [
+              "EuroHPC_tech",
+              99
+            ]
+          ]
+        },
+        {
+          "procedure": "BUDG/2026/OP/0013",
+          "query": "What are the turnover requirements for BUDG/2026/OP/0013?",
+          "raw": "{\"answer\": \"BUDG/2026/OP/0013 requires average yearly turnover of the last two financial years above EUR 70,000,000.00 (seventy million euro), assessed through a financial selection template/statement of turnover using the 14th annex.\", \"citations\": [{\"document\": \"BUDG_2026_OP_0013\", \"page\": 21}], \"uncertainty\": \"\"}",
+          "parsed": {
+            "answer": "BUDG/2026/OP/0013 requires average yearly turnover of the last two financial years above EUR 70,000,000.00 (seventy million euro), assessed through a financial selection template/statement of turnover using the 14th annex.",
+            "citations": [
+              [
+                "BUDG_2026_OP_0013",
+                21
+              ]
+            ],
+            "uncertainty": "",
+            "json_valid": true,
+            "insufficient": false
+          },
+          "adapter_attempt": null,
+          "answer_mode": "adapter",
+          "review_required": true,
+          "valid_citations": [
+            [
+              "BUDG_2026_OP_0013",
+              21
+            ]
+          ],
+          "invalid_citations": [],
+          "source_excerpts": [
+            {
+              "document": "BUDG_2026_OP_0013",
+              "page": 21,
+              "text": "ity Tenderers must comply with the following selection criteria in order to prove that they have the necessary economic and financial capacity to perform the contract. Criterion F1 Minimum level of capacity Average yearly turnover of the last two financial years above EUR 70,000,000.00 (seventy million euro). Basis for assessment This criterion applies to the tenderer as a whole, i.e. a consolidated assessment of the combined capacities of all involved entities will be carried out. Evidence A Financial selection template/ statement of turnover using the 14 The obligation to provide the supporting evidence will be waived in the following situations: - if the same documents have already been provided in a previous award procedure of the European Commission and are still up to date; - if such evidence can be accessed by the contracting authority on a national database free of charge, in which case the economic operator shall provide the contracting authority with the internet address of the database and, if needed, the necessary identification data to retrieve the document."
+            }
+          ],
+          "retrieved_pages": [
+            [
+              "BUDG_2026_OP_0013",
+              21
+            ],
+            [
+              "BUDG_2026_OP_0013",
+              42
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

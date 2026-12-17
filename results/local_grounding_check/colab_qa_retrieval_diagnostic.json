@@ -1,0 +1,592 @@
+[
+  {
+    "id": "X01",
+    "procedure": "EUSPA/OP/04/25",
+    "variant": "original",
+    "pages": [
+      [
+        "EUSPA_OP_04_25",
+        11
+      ],
+      [
+        "EUSPA_OP_04_25",
+        51
+      ],
+      [
+        "EUSPA_OP_04_25",
+        41
+      ],
+      [
+        "EUSPA_OP_04_25",
+        6
+      ],
+      [
+        "EUSPA_OP_04_25",
+        7
+      ],
+      [
+        "EUSPA_OP_04_25",
+        39
+      ],
+      [
+        "EUSPA_OP_04_25",
+        52
+      ],
+      [
+        "EUSPA_OP_04_25",
+        16
+      ],
+      [
+        "EUSPA_OP_04_25",
+        42
+      ],
+      [
+        "EUSPA_OP_04_25",
+        12
+      ]
+    ],
+    "gold_ranks": [
+      3
+    ]
+  },
+  {
+    "id": "X01",
+    "procedure": "EUSPA/OP/04/25",
+    "variant": "split",
+    "pages": [
+      [
+        "EUSPA_OP_04_25",
+        51
+      ],
+      [
+        "EUSPA_OP_04_25",
+        41
+      ],
+      [
+        "EUSPA_OP_04_25",
+        33
+      ],
+      [
+        "EUSPA_OP_04_25",
+        50
+      ],
+      [
+        "EUSPA_OP_04_25",
+        20
+      ],
+      [
+        "EUSPA_OP_04_25",
+        7
+      ],
+      [
+        "EUSPA_OP_04_25",
+        12
+      ],
+      [
+        "EUSPA_OP_04_25",
+        15
+      ],
+      [
+        "EUSPA_OP_04_25",
+        52
+      ],
+      [
+        "EUSPA_OP_04_25",
+        42
+      ]
+    ],
+    "gold_ranks": [
+      2
+    ]
+  },
+  {
+    "id": "X01",
+    "procedure": "EUSPA/OP/04/25",
+    "variant": "reranked",
+    "pages": [
+      [
+        "EUSPA_OP_04_25",
+        41
+      ],
+      [
+        "EUSPA_OP_04_25",
+        50
+      ],
+      [
+        "EUSPA_OP_04_25",
+        52
+      ],
+      [
+        "EUSPA_OP_04_25",
+        25
+      ],
+      [
+        "EUSPA_OP_04_25",
+        42
+      ],
+      [
+        "EUSPA_OP_04_25",
+        39
+      ],
+      [
+        "EUSPA_OP_04_25",
+        34
+      ],
+      [
+        "EUSPA_OP_04_25",
+        7
+      ],
+      [
+        "EUSPA_OP_04_25",
+        37
+      ],
+      [
+        "EUSPA_OP_04_25",
+        33
+      ]
+    ],
+    "gold_ranks": [
+      1
+    ]
+  },
+  {
+    "id": "X01",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "original",
+    "pages": [
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_tech",
+        4
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ],
+      [
+        "EuroHPC_tech",
+        32
+      ],
+      [
+        "EuroHPC_tech",
+        100
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ]
+    ],
+    "gold_ranks": []
+  },
+  {
+    "id": "X01",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "split",
+    "pages": [
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ],
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_tech",
+        4
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ],
+      [
+        "EuroHPC_admin",
+        45
+      ],
+      [
+        "EuroHPC_tech",
+        32
+      ]
+    ],
+    "gold_ranks": []
+  },
+  {
+    "id": "X01",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "reranked",
+    "pages": [
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        45
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_tech",
+        32
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_tech",
+        31
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ]
+    ],
+    "gold_ranks": []
+  },
+  {
+    "id": "X02",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "original",
+    "pages": [
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_tech",
+        4
+      ],
+      [
+        "EuroHPC_admin",
+        17
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ],
+      [
+        "EuroHPC_admin",
+        45
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ]
+    ],
+    "gold_ranks": [
+      6
+    ]
+  },
+  {
+    "id": "X02",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "split",
+    "pages": [
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_admin",
+        17
+      ],
+      [
+        "EuroHPC_tech",
+        4
+      ],
+      [
+        "EuroHPC_admin",
+        45
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ]
+    ],
+    "gold_ranks": [
+      6
+    ]
+  },
+  {
+    "id": "X02",
+    "procedure": "EUROHPC/2026/OP/0004",
+    "variant": "reranked",
+    "pages": [
+      [
+        "EuroHPC_tech",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        1
+      ],
+      [
+        "EuroHPC_admin",
+        49
+      ],
+      [
+        "EuroHPC_admin",
+        48
+      ],
+      [
+        "EuroHPC_admin",
+        45
+      ],
+      [
+        "EuroHPC_tech",
+        6
+      ],
+      [
+        "EuroHPC_tech",
+        4
+      ],
+      [
+        "EuroHPC_tech",
+        3
+      ],
+      [
+        "EuroHPC_admin",
+        3
+      ],
+      [
+        "EuroHPC_tech",
+        5
+      ]
+    ],
+    "gold_ranks": []
+  },
+  {
+    "id": "X02",
+    "procedure": "BUDG/2026/OP/0013",
+    "variant": "original",
+    "pages": [
+      [
+        "BUDG_2026_OP_0013",
+        42
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        24
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        5
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        25
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        1
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        7
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        23
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        6
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        22
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        21
+      ]
+    ],
+    "gold_ranks": [
+      10
+    ]
+  },
+  {
+    "id": "X02",
+    "procedure": "BUDG/2026/OP/0013",
+    "variant": "split",
+    "pages": [
+      [
+        "BUDG_2026_OP_0013",
+        42
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        6
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        24
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        21
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        25
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        2
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        26
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        38
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        22
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        34
+      ]
+    ],
+    "gold_ranks": [
+      4
+    ]
+  },
+  {
+    "id": "X02",
+    "procedure": "BUDG/2026/OP/0013",
+    "variant": "reranked",
+    "pages": [
+      [
+        "BUDG_2026_OP_0013",
+        42
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        24
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        29
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        23
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        31
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        7
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        26
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        14
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        1
+      ],
+      [
+        "BUDG_2026_OP_0013",
+        25
+      ]
+    ],
+    "gold_ranks": []
+  }
+]
