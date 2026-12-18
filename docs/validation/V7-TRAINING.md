@@ -48,3 +48,21 @@ The separate 48-row diagnostic is reserved for post-training assessment.
 The hard corpus hash is pinned in `training_state_v7b.py`.
 Continuation requires successful V7-A evaluation and independent data
 clearance. No V7-B run is implied by this plan.
+
+## V7-B completed
+
+The smoke and pilot gates passed. The full continuation used 1,400
+training rows and 46 validation rows with no length skips. It completed
+in 2,036.8 seconds. Training loss was 0.004073 and best validation loss
+was 0.0008852 at checkpoint 50. Peak allocated GPU memory was 6.09 GB.
+
+The monitor sampled 72°C, 7,922 MiB device usage and 71.3% RAM at
+their respective peaks. Minimum sampled free disk was 127,732,953,088
+bytes. No stop reason occurred. The 504 exported tensors matched
+checkpoint 50, and all 504 differed from the V7-A parent. LICENSE and
+NOTICE were present. These checks ran on CPU after training.
+
+Local evidence is under `%LOCALAPPDATA%/TenderAI-v7-B`. Synthetic
+validation loss does not establish performance on real documents.
+The frozen real, historical synthetic and separate diagnostic
+evaluations are reported separately.
