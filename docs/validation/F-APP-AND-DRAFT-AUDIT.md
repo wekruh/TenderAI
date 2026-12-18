@@ -18,6 +18,16 @@ accuracy. The first run hit a Windows Chroma temporary-file cleanup error.
 The retry completed with cleanup tolerance, which can leave temporary files.
 The ordinary UI tests exercise the opt-in controls separately.
 
+## CUDA NF4 selection
+
+In the extraction page, choose the local base snapshot and V5 adapter under
+the custom adapter preset, select CUDA, then enable CUDA NF4 and the experimental
+two-stage option. The default loader and options remain unchanged. NF4 requires
+local model files, CUDA, bitsandbytes and the model dependencies. F also requires
+xgrammar. A monitored Streamlit AppTest exercised these controls with the
+local V5 adapter and produced schema-valid output in 5.14 seconds after loading.
+The smoke used user-entered text, so its source was marked as user input.
+
 ## Draft evidence checks
 
 `python scripts/audit_draft_evidence.py --input <local-drafts> --output <new-local-report>`

@@ -118,3 +118,32 @@ class LocalModel:
         if adapter:
             return 'fine-tuned' if self.has_adapter else 'base (no adapter found)'
         return 'base'
+
+
+class NF4LocalModel(LocalModel):
+    """Explicit CUDA-only, locally cached NF4 loader for experimental inference."""
+
+    def load(self):
+        if self.model is not None:
+            return self
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError('NF4 için CUDA aygıtı gerekiyor.')
+        base_path = adapter_base_path(self.base_model, self.adapter)
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        try:
+            import bitsandbytes  # noqa: F401
+        except ImportError as exc:
+            raise RuntimeError('NF4 için bitsandbytes kurulmalı.') from exc
+        self.tokenizer = AutoTokenizer.from_pretrained(base_path, local_files_only=True)
+        quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
+                                   bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)
+        model = AutoModelForCausalLM.from_pretrained(
+            base_path, local_files_only=True, quantization_config=quant, device_map={'': 0})
+        if self.adapter:
+            from peft import PeftModel
+            model = PeftModel.from_pretrained(model, str(pathlib.Path(self.adapter).expanduser()),
+                                              local_files_only=True)
+            self.has_adapter = True
+        self.model, self.device = model.eval(), 'cuda'
+        return self

@@ -22,10 +22,11 @@ def examples():
     return out
 
 
-def _extractor(st, base, adapter, device=None):
+def _extractor(st, base, adapter, device=None, quantized=False):
     from app.model_cache import get_model
     from core.extraction.model_extractor import RequirementExtractor
-    return RequirementExtractor(model=get_model(base, adapter, device))
+    model = get_model(base, adapter, device, True) if quantized else get_model(base, adapter, device)
+    return RequirementExtractor(model=model)
 
 
 def _fact_input(st, fact, idx):
@@ -75,6 +76,8 @@ def render(st):
         compare = st.checkbox('Base model ile karşılaştır', value=True)
         use_f = st.checkbox('İki aşamalı + şema (F, deneysel)', value=False, disabled=not adapter,
                             help='V5 adaptörü ve xgrammar gerektirir. Çıktı insan onayı gerektirir.') and bool(adapter)
+        nf4 = st.checkbox('CUDA NF4 (yerel 4-bit)', value=False, disabled=device != 'cuda',
+                          help='CUDA, bitsandbytes ve yerel model dosyaları gerekir.') and device == 'cuda'
         missing = preset == 'Özel adaptör' and not adapter
         if adapter:
             folder = pathlib.Path(adapter).expanduser()
@@ -96,7 +99,7 @@ def render(st):
         source = {'document_id': 'user_input', 'page': 0}
     if st.button('Şartı çıkar', disabled=missing or (use_f and not adapter)) and text.strip():
         try:
-            model = _extractor(st, base, adapter, device)
+            model = _extractor(st, base, adapter, device, nf4)
         except ImportError:
             st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
             return
@@ -114,10 +117,10 @@ def render(st):
         except (RuntimeError, ValueError, ImportError, OSError) as e:
             st.error(f'Model çıkarımı tamamlanamadı: {e}')
             return
-        st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device, use_f, compare),
+        st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device, use_f, compare, nf4),
                                           'source': {**source, 'original_text': text}}
     state = st.session_state.get('extraction')
-    if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device, use_f, compare):
+    if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device, use_f, compare, nf4):
         return
     cols = st.columns(len(state['runs']))
     for col, run in zip(cols, state['runs']):
