@@ -85,6 +85,7 @@ def main():
     for name in ('model', 'load-model', 'parent', 'data', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--preflight', action='store_true')
+    parser.add_argument('--precision', choices=('fp16', 'bf16'), default='fp16')
     args = parser.parse_args()
     if args.output.exists():
         parser.error('Output must be a new directory')
@@ -98,6 +99,7 @@ def main():
         parser.error('Parent configuration mismatch')
     train, valid = prepare(args.data)
     spec = {'model': MODEL_ID, 'revision': MODEL_REVISION, 'epochs': 1, 'lr': 1e-5,
+            'precision': args.precision,
             'seed': 42, 'batch_size': 1, 'gradient_accumulation': 1,
             'train_count': len(train), 'validation_count': len(valid),
             'tasks': dict(Counter(r['metadata'].get('task', 'replay') for r in train)),
@@ -118,6 +120,8 @@ def main():
     from .train import Collator, FiniteCallback, FiniteTrainer, LogCallback, encode, load_model
     if not torch.cuda.is_available():
         parser.error('CUDA required')
+    if args.precision == 'bf16' and not torch.cuda.is_bf16_supported():
+        parser.error('BF16 is not supported by the local GPU')
     free, total = torch.cuda.mem_get_info()
     if total < 7.5 * 1024**3 or free < 6.5 * 1024**3 or psutil.virtual_memory().available < 2 * 1024**3:
         parser.error('Insufficient memory')
@@ -134,7 +138,14 @@ def main():
     enc, val = encode_all(train), encode_all(valid)
     args.output.mkdir(parents=True)
     (args.output / 'training_spec.json').write_text(json.dumps(spec, indent=2), encoding='utf8')
-    base = load_model(str(args.load_model), True)
+    if args.precision == 'bf16':
+        from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+        quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
+                                   bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)
+        base = AutoModelForCausalLM.from_pretrained(str(args.load_model), local_files_only=True,
+                    quantization_config=quant, device_map={'': 0})
+    else:
+        base = load_model(str(args.load_model), True)
     base.config.use_cache = False
     base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True)
     model = PeftModel.from_pretrained(base, str(args.parent), is_trainable=True, local_files_only=True)
@@ -144,12 +155,38 @@ def main():
     settings = TrainingArguments(output_dir=str(args.output / 'checkpoints'), num_train_epochs=1,
         learning_rate=1e-5, per_device_train_batch_size=1, per_device_eval_batch_size=1,
         gradient_accumulation_steps=1, lr_scheduler_type='cosine', warmup_steps=0,
-        eval_strategy='epoch', save_strategy='no', logging_steps=5, fp16=True,
+        eval_strategy='epoch', save_strategy='no', logging_steps=5,
+        fp16=args.precision == 'fp16', bf16=args.precision == 'bf16',
         gradient_checkpointing=True, seed=42, report_to='none', remove_unused_columns=False,
         logging_nan_inf_filter=False, dataloader_num_workers=0)
     log = LogCallback()
-    trainer = FiniteTrainer(model=model, args=settings, train_dataset=enc, eval_dataset=val,
-        data_collator=Collator(tok.pad_token_id), callbacks=[log, FiniteCallback()])
+    # Record the source index if the existing finite-gradient guard stops a run.
+    for i, row in enumerate(enc):
+        row['_pilot_index'] = i
+    class TracedCollator:
+        def __call__(self, rows):
+            indexes = [r.get('_pilot_index', -1) for r in rows]
+            clean = [{k: v for k, v in r.items() if k != '_pilot_index'} for r in rows]
+            batch = Collator(tok.pad_token_id)(clean)
+            batch['_pilot_index'] = indexes
+            return batch
+    class TracedTrainer(FiniteTrainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            self.last_pilot_index = inputs.pop('_pilot_index')[0]
+            return super().compute_loss(model, inputs, return_outputs=return_outputs,
+                                        num_items_in_batch=num_items_in_batch)
+    class TracedFiniteCallback(FiniteCallback):
+        def on_pre_optimizer_step(self, args, state, control, model=None, **kwargs):
+            try:
+                return super().on_pre_optimizer_step(args, state, control, model=model, **kwargs)
+            except FloatingPointError:
+                index = getattr(trainer, 'last_pilot_index', None)
+                print(json.dumps({'nonfinite_step': state.global_step, 'sample_index': index,
+                    'sample_metadata': train[index]['metadata'] if index is not None and index >= 0 else None,
+                    'precision': args.fp16 and 'fp16' or 'bf16'}), flush=True)
+                raise
+    trainer = TracedTrainer(model=model, args=settings, train_dataset=enc, eval_dataset=val,
+        data_collator=TracedCollator(), callbacks=[log, TracedFiniteCallback()])
     torch.cuda.reset_peak_memory_stats()
     start = time.monotonic()
     result = trainer.train()
