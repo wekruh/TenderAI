@@ -8,6 +8,8 @@ PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı
 def render_answer(st, question, hits):
     if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
         return
+    use_nf4 = st.checkbox('Yerel CUDA NF4 ile yanıt üret', value=False,
+                          help='Yerel model ve adaptör, CUDA ve bitsandbytes gerektirir.')
     prompt = st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True)
     from core.generation.scoped_qa import named_comparison_procedures
     procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
@@ -21,11 +23,12 @@ def render_answer(st, question, hits):
         return
     try:
         from app.model_cache import get_model
-        model = get_model(DEFAULT_BASE, None)
+        model = (get_model(DEFAULT_BASE, DEFAULT_ADAPTER or None, 'cuda', True)
+                 if use_nf4 else get_model(DEFAULT_BASE, None))
     except ImportError:
         st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
         return
-    except OSError as e:
+    except (OSError, ValueError, RuntimeError) as e:
         st.error(f'Model yüklenemedi: {e}')
         return
     with st.spinner('Yanıt üretiliyor…'):

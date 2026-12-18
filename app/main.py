@@ -16,7 +16,7 @@ def _database():
     return conn
 
 c=_database()
-page=st.sidebar.radio('Modül',['Akış','İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama'])
+page=st.sidebar.radio('Modül',['Akış','İnceleme','İlanlar','Şirket ve senaryo','Şart çıkarma (fine-tuned)','Kaynaklı arama','Belge yükle'])
 if page=='Akış':
  from app.flow_page import render
  render(st,c)
@@ -124,6 +124,9 @@ elif page=='Şirket ve senaryo':
 elif page=='Şart çıkarma (fine-tuned)':
     from app.extraction_page import render
     render(st)
+elif page=='Belge yükle':
+ from app.upload_page import render
+ render(st,c)
 else:
  st.warning('Arama sonuçları insan tarafından incelenmemiş kaynak parçalarıdır.')
  from app.search_cache import get_search
