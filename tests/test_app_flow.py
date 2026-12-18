@@ -32,7 +32,7 @@ class AppFlowTests(unittest.TestCase):
         import streamlit as st
         st.cache_resource.clear()
         self.patches = [
-            patch('database.store.initialize', side_effect=lambda: __import__('database.store', fromlist=['connect']).connect(self.db_path)),
+            patch('database.store.initialize', side_effect=lambda: self.conn),
             patch('database.store.seed', return_value=None),
             patch('app.search_cache.get_search', return_value=FakeSearch()),
             patch.dict(sys.modules, {'core.models.local_model': __import__('types').SimpleNamespace(DEFAULT_ADAPTER='adapter', DEFAULT_BASE='base')}),
