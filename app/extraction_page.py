@@ -73,6 +73,8 @@ def render(st):
         elif preset == 'Yalnızca temel model' or preset == 'Varsayılan / ortam':
             st.caption('Yalnızca temel model kullanılacak.')
         compare = st.checkbox('Base model ile karşılaştır', value=True)
+        use_f = st.checkbox('İki aşamalı + şema (F, deneysel)', value=False, disabled=not adapter,
+                            help='V5 adaptörü ve xgrammar gerektirir. Çıktı insan onayı gerektirir.') and bool(adapter)
         missing = preset == 'Özel adaptör' and not adapter
         if adapter:
             folder = pathlib.Path(adapter).expanduser()
@@ -92,7 +94,7 @@ def render(st):
     text = st.text_area('Şartname alıntısı', default, height=120)
     if text != default:
         source = {'document_id': 'user_input', 'page': 0}
-    if st.button('Şartı çıkar', disabled=missing) and text.strip():
+    if st.button('Şartı çıkar', disabled=missing or (use_f and not adapter)) and text.strip():
         try:
             model = _extractor(st, base, adapter, device)
         except ImportError:
@@ -102,16 +104,20 @@ def render(st):
             st.error(f'Model yüklenemedi: {e}')
             return
         try:
-            runs = [model.extract(text, use_adapter=bool(adapter))]
+            if use_f:
+                from core.extraction.f_method import extract_f
+                runs = [extract_f(model.lm, text)]
+            else:
+                runs = [model.extract(text, use_adapter=bool(adapter))]
             if compare and adapter and model.has_adapter:
                 runs.append(model.extract(text, use_adapter=False))
-        except RuntimeError as e:
+        except (RuntimeError, ValueError, ImportError, OSError) as e:
             st.error(f'Model çıkarımı tamamlanamadı: {e}')
             return
-        st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device),
+        st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device, use_f, compare),
                                           'source': {**source, 'original_text': text}}
     state = st.session_state.get('extraction')
-    if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device):
+    if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device, use_f, compare):
         return
     cols = st.columns(len(state['runs']))
     for col, run in zip(cols, state['runs']):
