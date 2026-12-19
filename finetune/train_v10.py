@@ -85,7 +85,8 @@ def main():
         return encoded
     enc, val = tokenize(train), tokenize(valid)
     if args.mode == 'smoke':
-        enc, val = enc[:8], val[:4]
+        enc = sorted(enc, key=lambda row: len(row['input_ids']), reverse=True)[:8]
+        val = sorted(val, key=lambda row: len(row['input_ids']), reverse=True)[:4]
     output.mkdir(parents=True)
     code_files = ['finetune/train_v10.py', 'finetune/qa_v10_data.py', 'finetune/qa_v10_inference.py',
                   'finetune/train.py', 'core/generation/experimental_verify.py',
@@ -93,6 +94,9 @@ def main():
                   'scripts/run_v10_pilot.py', 'scripts/monitor_gpu_job.py']
     spec = {'revision': REVISION, 'manifest_sha256': MANIFEST_SHA, 'data_hashes': hashes,
             'mode': args.mode, 'train_rows': len(enc), 'valid_rows': len(val),
+            'smoke_selection': 'longest-first' if args.mode == 'smoke' else None,
+            'max_train_tokens': max(len(row['input_ids']) for row in enc),
+            'max_valid_tokens': max(len(row['input_ids']) for row in val),
             'max_length': MAX_LENGTH, 'batch_size': 1, 'gradient_accumulation': 4,
             'precision': 'bf16', 'lora_r': 8, 'lora_alpha': 16,
             'targets': ['q_proj', 'v_proj'], 'learning_rate': 1e-4, 'seed': 42,

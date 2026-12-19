@@ -44,12 +44,15 @@ After the data audit and explicit authorization, run
 `--hashes-sha256`, `--base`, `--output`, `--mode smoke` and
 `--authorize-training`. The Windows job monitor stops on missing telemetry,
 RAM at 90%, GPU temperature at 85°C, disk at or below 35 GiB, or the time limit.
-The two-step smoke checks finite losses, gradients and changed saved LoRA B
+The two-step smoke uses the longest tokenized training and validation rows to
+check peak memory, finite losses, gradients and changed saved LoRA B
 weights. The pilot requires a successful matching smoke via `--smoke-result`.
 Run it separately with `--mode pilot` and a new output path only after approval.
 
 The pilot uses BF16 NF4, batch size 1, accumulation 4, a 1,536-token limit,
-rank 8 on query/value projections and at most one epoch. It has a 45-minute
+rank 8 on query/value projections and at most one epoch. Gradient checkpointing
+is enabled. The launcher sets the CUDA allocator split and garbage-collection
+thresholds for its child process only. It has a 45-minute
 monitor limit. No checkpoints are written during training. The final adapter,
 specification, loss log and hashes remain in the external output directory.
 

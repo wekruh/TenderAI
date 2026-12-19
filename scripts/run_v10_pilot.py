@@ -16,7 +16,8 @@ def verify_smoke(path, hashes):
     path = Path(path)
     spec = json.loads((path / 'spec.json').read_text(encoding='utf8'))
     info = json.loads((path / 'run_info.json').read_text(encoding='utf8'))
-    if (spec.get('mode') != 'smoke' or spec.get('data_hashes') != hashes or
+    if (spec.get('mode') != 'smoke' or spec.get('smoke_selection') != 'longest-first' or
+            spec.get('data_hashes') != hashes or
             info.get('steps') != 2 or info.get('nonzero_lora_b') is not True or
             not all(math.isfinite(info.get(k, float('nan')))
                                               for k in ('train_loss', 'eval_loss')) or
@@ -55,7 +56,8 @@ def main():
     os.environ.update(TENDERAI_V10_MONITORED='1', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
                       HF_DATASETS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1',
                       ANONYMIZED_TELEMETRY='FALSE', DO_NOT_TRACK='1', OMP_NUM_THREADS='1',
-                      MKL_NUM_THREADS='1', TOKENIZERS_PARALLELISM='false', PYTHONUTF8='1')
+                      MKL_NUM_THREADS='1', TOKENIZERS_PARALLELISM='false', PYTHONUTF8='1',
+                      PYTORCH_CUDA_ALLOC_CONF='max_split_size_mb:128,garbage_collection_threshold:0.8')
     os.chdir(ROOT)
     command = [sys.executable, '-m', 'finetune.train_v10', '--data', str(args.data.resolve()),
                '--hashes', str(args.hashes.resolve()), '--base', str(args.base.resolve()),

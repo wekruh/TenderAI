@@ -109,7 +109,7 @@ class V10Tests(unittest.TestCase):
         folder = self.root / 'smoke'
         (folder / 'adapter').mkdir(parents=True)
         (folder / 'adapter/adapter_model.safetensors').write_bytes(b'test')
-        spec = dict(mode='smoke', data_hashes=self.hashes,
+        spec = dict(mode='smoke', smoke_selection='longest-first', data_hashes=self.hashes,
                     code_sha256={'finetune/qa_v10_data.py': digest(Path(__file__).resolve().parents[1] / 'finetune/qa_v10_data.py')})
         info = dict(steps=2, nonzero_lora_b=True, train_loss=0.5, eval_loss=0.4,
                     adapter_sha256=digest(folder / 'adapter/adapter_model.safetensors'))
