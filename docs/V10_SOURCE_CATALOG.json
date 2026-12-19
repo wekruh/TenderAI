@@ -1,0 +1,81 @@
+{
+  "permission_notice": "https://www.euspa.europa.eu/copyright-notice",
+  "scope": "Public EUSPA-authored administrative text only. Excludes third-party material, logos, trademarks and documents with contrary notices. No human review implied.",
+  "sources": {
+    "12-23": {
+      "document": "EUSPA-OP-12-23",
+      "procedure": "EUSPA/OP/12/23",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/documents/EUSPA-OP-12-23%20Annex%20I%20-%20Tender%20Specifications%20v1.3%20-%20after%20corrig.6.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/eras-euspaop1223",
+      "sha256": "2498b4d998c510e4ab839674bfe4b8449d8f58d93c710b1aadf1d7d13d5d5054",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "20-24": {
+      "document": "EUSPA-OP-20-24",
+      "procedure": "EUSPA/OP/20/24",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/documents/EUSPA-OP-20-24%20-%20Tender%20Specifications%20v1.1%20-%20Corr%201.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/penetration-testing-support-services",
+      "sha256": "e0d8b670da30b0723c86ef92d6623c9cdc62dd8e2c8942683bd3691c73e8a76f",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "01-23": {
+      "document": "EUSPA-OP-01-23",
+      "procedure": "EUSPA/OP/01/23",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/procurement/euspa-op-01-23_annex_i_-_tender_specifications.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/security-accreditation-support-services-1",
+      "sha256": "25b91a5f9e7ecaef9ecbb2f38993d8ebd6b9de800a3a8642c474560d2c79ff94",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "06-23": {
+      "document": "EUSPA-OP-06-23",
+      "procedure": "EUSPA/OP/06/23",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/procurement/euspa-op-06-23_tender_specifications.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/provision-express-courier-and-mail-services-euspa-all",
+      "sha256": "8244dd2e729c94c977e91a727a7caea1aed6b489a2d12383a62cde228f3fe0aa",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "33-24": {
+      "document": "EUSPA-OP-33-24",
+      "procedure": "EUSPA/OP/33/24",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/documents/EUSPA-OP-33-24%20Annex%20I%20to%20ITT%20-%20Tender%20Specifications%20after%20Corrigendum%203.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/it-services-consulting-software-development-internet",
+      "sha256": "135e4a8cc3b05295117a791be33ea2769c4e88931ba50ac2cd8bcaa06af7dc01",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "29-24": {
+      "document": "EUSPA-OP-29-24",
+      "procedure": "EUSPA/OP/29/24",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/documents/EUSPA-OP-29-24%20-%20Annex%20I%20to%20the%20ITT%20-%20Tender%20Specifications%20after%20Corrigendum%201.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/euspaop2924-integrated-communication-services",
+      "sha256": "5d1b7782976acb2034747cc7163a1853844eeed58b2c4bbf4d5fb2b971b24181",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    },
+    "18-24": {
+      "document": "EUSPA-OP-18-24",
+      "procedure": "EUSPA/OP/18/24",
+      "source_url": "https://www.euspa.europa.eu/sites/default/files/documents/Annex%20I%20-%20Tender%20Specifications%20-%20CORRIGENDUM%203.pdf",
+      "landing_url": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/galileo-reference-centre-grc-facility-management-and",
+      "sha256": "1111fadb8d0ec4602c35546647905b8a6c70040a6fcadf6d8def293695d8f607",
+      "license": "© EUSPA 2026; https://www.euspa.europa.eu/copyright-notice",
+      "permission": "permitted"
+    }
+  },
+  "excluded_procedures": [
+    "EUSPA/OP/19/24",
+    "EUSPA/OP/02/25",
+    "EUSPA/OP/04/25",
+    "EUSPA/OP/18/26",
+    "EUSPA/OP/16/25",
+    "EDA/ESI/OP/101",
+    "26.RTI.OP.102",
+    "BUDG/2026/OP/0013",
+    "EC/2024/OP/0024",
+    "EFSA/2025/OP/0001"
+  ]
+}
