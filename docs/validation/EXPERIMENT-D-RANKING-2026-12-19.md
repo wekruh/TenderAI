@@ -21,3 +21,16 @@ These papers motivate the experiment. Their reported gains do not establish gain
 ## Tests and freeze
 
 `python -m unittest tests.test_experimental_ranked tests.test_experimental_fallback -q` passed 11 CPU tests. D is frozen before the paired run. The local file SHA-256 for `experimental_ranked.py` is `055a9427377770948fc6e4f89a61f015c7550d7562241b11cd61f2500d1253c1`. Working-tree line endings may differ after checkout. The test suite covers source attribution, deterministic ranking, failure, abstention and preserved multi-source answers.
+
+## Paired evaluation
+
+The monitored run produced 110 outputs per variant using the same retrieved pages. D output SHA-256 was `f83b9704e5b3d04ae174a40935a60f667a38d81c58202809a1eb0f5796735444`. The outputs and source keys remain local. The manual source grade below uses the full reference key for a complete answer, with partial for a correct but incomplete answer, wrong for a non-answer or incorrect claim, and abstain for insufficient evidence. This conservative grade can penalize omissions beyond the precise question scope. It has no independent human approval.
+
+| Set | Complete | Partial | Wrong | Abstain |
+| --- | ---: | ---: | ---: | ---: |
+| D, original 80 | 55 | 15 | 8 | 2 |
+| D, fresh 30 | 17 | 7 | 4 | 2 |
+| D, total | 72 | 22 | 12 | 4 |
+| C+ baseline, total | 74 | 15 | 5 | 16 |
+
+D reduced abstentions but increased wrong answers. For example, `blind-02` describes jurisdiction without naming the courts, `blind-04` gives the score formula without the tie-break, and `new-16` ends before naming the supplier types. `new-13` discusses neutralising a risk without stating how to show its financial impact. A retrieved page or citation alone does not prove the answer addresses the question. Keep C+ as the default candidate and do not promote D on this evidence. A separate scope-only grade may differ.
