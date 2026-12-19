@@ -40,6 +40,21 @@ abstentions and an improvement of three complete answers failed. The
 wrong-answer and retrieval gates passed. The zero observed V10 wrong answers
 come with very low coverage. Do not integrate this pilot as the default.
 
+## Abstention diagnosis
+
+All 27 holdout V10 abstentions occurred during draft validation. Nine
+quotations lacked complete sentence boundaries, seven drafts were invalid
+JSON, six quotations were not found on the cited page, three had no usable
+quotations, one had an invalid answer and one lacked question anchors. The
+verifier accepted all three valid drafts.
+
+All 100 regression abstentions also occurred during draft validation. There
+were 37 missing quotations on cited pages, 24 incomplete sentences, 21 cases
+with no usable quotations, 15 invalid JSON responses, one invalid structure and
+two missing question anchors. The verifier added no rejections. These checks
+measure output format and attribution constraints as well as answer generation.
+They do not reveal how many rejected drafts were substantively correct.
+
 ## Reproducibility and limits
 
 The local run took 1,631.344 seconds. It used one shared NF4 base and V10
