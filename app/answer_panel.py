@@ -9,21 +9,26 @@ def render_answer(st, question, hits):
     if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
         return
     use_nf4 = st.checkbox('Yerel CUDA NF4 ile yanıt üret', value=False,
-                          help='Yerel model ve adaptör, CUDA ve bitsandbytes gerektirir.')
-    prompt = st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True)
+                          help='CUDA ve bitsandbytes gerekir. C+ temel modeli adaptörsüz kullanır.')
+    combined = use_nf4 and st.checkbox('Deneysel birleşik kaynak yanıtı (C+)', value=False)
+    prompt = ('advanced' if combined else
+              st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True))
     from core.generation.scoped_qa import named_comparison_procedures
     procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
     comparison = named_comparison_procedures(question, procedures)
     maximum = min(5, len(hits))
     minimum = min(len(comparison), maximum) if comparison else 1
-    top = (st.slider('Modele verilecek kaynak sayısı', minimum, maximum,
+    top = (maximum if combined else st.slider('Modele verilecek kaynak sayısı', minimum, maximum,
                      maximum if comparison else min(3, maximum))
            if maximum > minimum else maximum)
     if not st.button('Yanıt üret'):
         return
     try:
         from app.model_cache import get_model
-        model = (get_model(DEFAULT_BASE, DEFAULT_ADAPTER or None, 'cuda', True)
+        if combined:
+            from app.grounded_qa import combined_base
+        base = combined_base(DEFAULT_BASE) if combined else DEFAULT_BASE
+        model = (get_model(base, None if combined else DEFAULT_ADAPTER or None, 'cuda', True)
                  if use_nf4 else get_model(DEFAULT_BASE, None))
     except ImportError:
         st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
@@ -32,21 +37,27 @@ def render_answer(st, question, hits):
         st.error(f'Model yüklenemedi: {e}')
         return
     with st.spinner('Yanıt üretiliyor…'):
-        result = generate_answer(model, question, hits[:top], prompt)
+        if combined:
+            from app.grounded_qa import generate_combined_answer
+            result = generate_combined_answer(model, question, hits[:top])
+        else:
+            result = generate_answer(model, question, hits[:top], prompt)
     if result.get('unsupported'):
         st.error('Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor.')
     if result.get('insufficient'):
         st.info('Yetersiz kanıt')
     if not result.get('unsupported') and not result.get('insufficient'):
         st.subheader('Yanıt')
+        if combined:
+            st.caption('Deneysel C+ · ' + result.get('answer_mode', 'advanced'))
         st.write(result['answer'] or '(boş)')
         for excerpt in result.get('source_excerpts', []):
             st.caption(f"Kaynak bağlamı · {excerpt['document']} s.{excerpt['page']}")
             st.text(excerpt['text'])
     if result['uncertainty']:
         st.caption('Belirsizlik: ' + result['uncertainty'])
-    if (prompt in ('advanced', 'advanced_v3') and not result['json_valid']
-            and result.get('answer_mode') != 'source_selection'):
+    if (prompt in ('advanced', 'advanced_v3') and not result.get('json_valid', False)
+            and result.get('answer_mode') not in ('source_selection', 'experimental_quoted_generation', 'experimental_window_selection')):
         st.warning('Model istenen JSON biçiminde yanıt vermedi; yanıt gösterilmiyor.')
     ok = ', '.join(f'{d or "?"} s.{p}' for d, p in result['valid_citations'])
     bad = ', '.join(f'{d or "?"} s.{p}' for d, p in result['invalid_citations'])

@@ -402,13 +402,19 @@ def render(st, conn):
                 if not generate:
                     st.caption('Yanıt üretimi isteğe bağlıdır; model yalnızca üretim düğmesine tıklanınca yüklenir.')
                 else:
-                    prompt = st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'advanced_v3':'Koşul odaklı (deneysel)', 'baseline':'Temel'}[value], key='flow_prompt', horizontal=True)
+                    combined = st.checkbox('Deneysel birleşik kaynak yanıtı (C+)', key='flow_combined')
+                    prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'advanced_v3':'Koşul odaklı (deneysel)', 'baseline':'Temel'}[value], key='flow_prompt', horizontal=True))
                     if st.button('Yanıt üret', key='flow_generate'):
                         try:
                             with st.spinner('Model yükleniyor ve yanıt üretiliyor. İlk çalıştırmada CPU üzerinde 1–3 dakika sürebilir…'):
-                                model = get_model(DEFAULT_BASE, None)
-                                from core.generation.answer import generate_answer
-                                result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
+                                if combined:
+                                    from app.grounded_qa import combined_base, generate_combined_answer
+                                    model = get_model(combined_base(DEFAULT_BASE), None, 'cuda', True)
+                                    result = generate_combined_answer(model, st.session_state.get('flow_hits_query', question), hits[:5])
+                                else:
+                                    model = get_model(DEFAULT_BASE, None)
+                                    from core.generation.answer import generate_answer
+                                    result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
                             if result.get('unsupported'):
                                 st.warning('⛔ Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor. Kaynak sayfalarını inceleyin.')
                                 for passage in result.get('candidate_passages', []):
@@ -417,7 +423,9 @@ def render(st, conn):
                             if result.get('insufficient'):
                                 st.info('Yetersiz kanıt: getirilen sayfalar bu soruyu yanıtlamıyor.')
                             if not result.get('unsupported') and not result.get('insufficient'):
-                                st.subheader('Yanıt'); st.write(result['answer'] or '(boş)')
+                                st.subheader('Yanıt')
+                                if combined: st.caption('Deneysel C+ · ' + result.get('answer_mode', 'advanced'))
+                                st.write(result['answer'] or '(boş)')
                                 for excerpt in result.get('source_excerpts', []):
                                     st.caption(f"Kaynak bağlamı · {excerpt['document']} s.{excerpt['page']}")
                                     st.text(excerpt['text'])
@@ -432,6 +440,6 @@ def render(st, conn):
                                                 st.text(match.get('context') or match.get('text') or '')
                             if result['invalid_citations']: st.error('Getirilen kaynaklarla eşleşmeyen atıflar: ' + ', '.join(f'{d or "?"} s.{p}' for d,p in result['invalid_citations']))
                             st.caption('Model yanıtı otomatik doğrulanmış değildir; atıf yapılan sayfayı okuyun.')
-                        except (ImportError, OSError) as exc: st.error(f'Yerel model yüklenemedi: {exc}')
+                        except (ImportError, OSError, ValueError, RuntimeError) as exc: st.error(f'Yerel model yüklenemedi: {exc}')
         elif st.session_state.get('flow_hits_query'):
             st.info('Bu prosedür kapsamında kaynak bulunamadı.')
