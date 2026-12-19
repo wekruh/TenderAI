@@ -51,8 +51,11 @@ def development_replay(data, old, new):
     from finetune.metrics import aggregate, score_one
     references = load_references(data)
     rows = read_rows(data)
-    sources = {r['metadata']['id']: next(m['content'] for m in r['messages'] if m['role'] == 'user')
-               for r in rows}
+    sources = {}
+    for r in rows:
+        content = next(m['content'] for m in r['messages'] if m['role'] == 'user')
+        # Remove only the dataset's fixed prompt wrapper before matching source text.
+        sources[r['metadata']['id']] = content.removeprefix('Excerpt:\n')
     if set(references) != set(old) or set(old) != set(new):
         raise ValueError('Development case IDs differ')
     if any(old[k]['reference'] != references[k]['reference'] or new[k]['reference'] != references[k]['reference']
