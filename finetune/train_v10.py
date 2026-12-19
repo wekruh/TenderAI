@@ -62,7 +62,7 @@ def main():
         parser.error('Offline model loading required')
     base_path = verify_base(args.base)
     import psutil
-    if psutil.virtual_memory().percent >= 85 or psutil.disk_usage(output.parent).free <= 35 * 1024**3:
+    if psutil.virtual_memory().percent >= 85 or psutil.disk_usage(str(output.parent)).free <= 35 * 1024**3:
         parser.error('Insufficient RAM or disk headroom')
     import torch
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
