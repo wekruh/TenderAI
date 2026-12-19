@@ -31,3 +31,29 @@ including wrong answers and abstentions. Evaluate on frozen, unseen questions
 before considering integration. The numerical check compares literal forms,
 and may reject equivalent representations. No independent entailment model
 is used.
+
+## Frozen 110-question run, 2026-12-19
+
+The monitored local run used the same retrieved contexts for B and C.
+Both produced identical answers and abstention decisions on all 110 cases.
+The source review found the following outcomes.
+
+| Rubric | Complete | Partial | Wrong | Abstained |
+| --- | ---: | ---: | ---: | ---: |
+| Question scope | 17 | 0 | 1 | 92 |
+| Full reference detail | 12 | 5 | 1 | 92 |
+
+Of the 92 rejected drafts, 46 quotations were not found on the cited page,
+38 did not contain complete source sentences, three were invalid JSON, three
+had invalid structure, one had an invalid answer and one lacked question
+anchors. C did not verify rejected drafts and accepted all 18 valid B drafts.
+One wrong answer therefore survived verification. The result mainly measures
+the strict quotation format and direct drafting, with a same-model vote on
+the accepted subset. It does not establish independent semantic verification.
+
+The local B and C output hashes are respectively
+`41d9eb83f460bc9e3f112aef49f893f2a757b0c424487e1328c2d8e79e4c2c2a` and
+`49fd75272409e2bb8f07f8b0297f8a4d7ce6c8831400c16faf86e2989928a6ca`.
+Outputs and source keys remain local under `TenderAI-abcd-110` and the
+previously recorded source-audit directories. These are source comparisons,
+not independent human approval.
