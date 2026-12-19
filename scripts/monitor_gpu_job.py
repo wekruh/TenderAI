@@ -2,7 +2,7 @@
 import argparse
 import ctypes
 from ctypes import wintypes
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -140,11 +140,18 @@ def resume_suspended(process):
 
 
 def main():
+    global DEADLINE
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--duration-minutes', type=int,
+                        help='Set a fresh deadline for this job, from 1 to 60 minutes')
     parser.add_argument('--log', type=Path, required=True, help='New telemetry JSONL file')
     parser.add_argument('--disk', type=Path, required=True, help='Existing path on output drive')
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.duration_minutes is not None:
+        if not 1 <= args.duration_minutes <= 60:
+            parser.error('--duration-minutes must be between 1 and 60')
+        DEADLINE = datetime.now(timezone.utc) + timedelta(minutes=args.duration_minutes)
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     if not command or os.name != 'nt':
         parser.error('A Windows command is required')

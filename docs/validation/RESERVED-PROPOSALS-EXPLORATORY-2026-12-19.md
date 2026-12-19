@@ -46,6 +46,17 @@ These counts use the same heuristic mapping and manually selected subset
 for each model. They do not establish a statistically meaningful difference.
 The successful retry preserved the original source weights.
 
+The frozen fallback requires numeric values in both outputs, a V5 value
+absent from the source, and all V7 values present in the source. Of 32
+cases, 12 lacked numeric values in one or both outputs, 19 had all V5
+numeric values present, and one failed the V7 source-number check.
+Each model returned a null expression in five cases. String-valued
+conditions also do not supply numeric values to this rule. No case met
+the switch condition.
+
+The successful sharded V7 run sampled a peak of 65°C, 74.7% system RAM
+and 3,800 MiB GPU memory. The original snapshot remained unchanged.
+
 Raw outputs, the local diagnostic script, telemetry and the case-level
 summary are in `%LOCALAPPDATA%/TenderAI-reserved-infer`. No training,
 reference edits, human approvals or model promotion took place. This
