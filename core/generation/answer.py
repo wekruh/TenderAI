@@ -242,6 +242,60 @@ def _additional_passages(question, hits, names):
     return found
 
 
+def _structured_passages(question, hits):
+    """Preserve bounded requirements with lists or numbered clauses in PDF text."""
+    terms = _selection_terms(question) - {'differ', 'between', 'lot', 'lots', 'apply'}
+    if re.search(r'\bdemonstrat\w*\b', question, re.I):
+        terms.discard('demonstrat')
+        terms.update(_selection_terms('prove'))
+    if re.search(r'\bcapacity\b', question, re.I):
+        terms.add('capacity')
+    if len(terms) < 2:
+        return []
+    found = []
+    for rank, hit in enumerate(hits):
+        text = str(hit.get('context') or hit.get('text') or '')
+        text = re.sub(r'(\w)-\s*\n\s*(\w)', r'\1\2', text)
+        text = re.sub(r'\s+', ' ', text).strip()
+        blocks = []
+        # Numbered criteria stop at the next numbered criterion, not at a
+        # decimal point in a reference or currency amount.
+        markers = list(re.finditer(r'(?<!\w)\d+\.\d+\s+(?=(?:The|A|An)\s)', text))
+        for i, marker in enumerate(markers):
+            end = markers[i + 1].start() if i + 1 < len(markers) else len(text)
+            block = re.split(r'\b(?:To evidence compliance|Evidence required|IMPORTANT NOTE)\b',
+                             text[marker.start():end], maxsplit=1, flags=re.I)[0].strip()
+            blocks.append(block)
+        # Keep a list and its trailing period of applicability together.
+        for m in re.finditer(r'\b(?:The Tenderer|The tenderer|Tenderers)\s+(?:must|shall)\b', text):
+            tail = text[m.start():]
+            block = re.split(r'\b(?:To evidence compliance|Evidence required|IMPORTANT NOTE)\b',
+                             tail, maxsplit=1, flags=re.I)[0].strip()
+            if re.search(r':\s*[•\uf0b7]', block):
+                blocks.append(block)
+        # Some requirements use an explicit request instead of must/shall.
+        for m in re.finditer(r'\b(?:The tenderers|The tenderer|The Tenderer)\b[^.!?]{0,100}'
+                             r'\b(?:are asked|is asked|required)\s+to\s+(?:prove|demonstrate|provide)\b',
+                             text, re.I):
+            end = re.search(r'[.!?](?=\s|$)', text[m.end():])
+            if end:
+                prefix = re.search(r'\b[A-Z][A-Za-z ]{0,60}\s+Requirement\s*$', text[:m.start()])
+                blocks.append(text[prefix.start() if prefix else m.start():m.end() + end.end()])
+        for block in blocks:
+            if not 25 <= len(block) <= 2200:
+                continue
+            if not re.search(r'\b(?:must|shall|are asked to|is asked to|required to)\b', block, re.I):
+                continue
+            block_terms = _selection_terms(block)
+            if re.search(r'\bcapacity\b', block, re.I):
+                block_terms.add('capacity')
+            matched = terms & block_terms
+            coverage = len(matched) / len(terms)
+            if len(matched) >= 2 and coverage >= 0.8 and _answer_shape(question, block):
+                found.append((coverage + 0.18 - rank * 0.01, hit, block))
+    return found
+
+
 def selection_passages(question, hits, names, limit=3):
     """Rank verbatim candidate sentences for a short source-selection response."""
     # Institutional names in the subject of "does X require" identify the
@@ -397,6 +451,7 @@ def selection_passages(question, hits, names, limit=3):
                          rank * 0.01)
                 candidates.append((score, hit, sentence))
     candidates.extend(_additional_passages(question, hits, names))
+    candidates.extend(_structured_passages(question, hits))
     candidates = [item for item in candidates if _answer_shape(question, item[2])]
     candidates.sort(key=lambda item: item[0], reverse=True)
     result, seen, pages = [], set(), set()
@@ -404,6 +459,12 @@ def selection_passages(question, hits, names, limit=3):
         if result and score < result[0]['score'] - 0.015:
             break
         key = re.sub(r'\W+', ' ', sentence.casefold()).strip()
+        # A heading and a repeated criterion code can precede the exact
+        # same normative sentence on another page of the same document.
+        # Preserve punctuation and numbers when comparing the actual clause.
+        clause = re.search(r'\bThe Tenderer (?:must|shall)\b.*?[.!?](?=\s|$)', sentence, re.I)
+        if clause and not sentence[clause.end():].strip():
+            key = (hit['document_id'], clause.group().casefold())
         page_key = (hit['document_id'], int(hit['page']))
         if key in seen or page_key in pages:
             continue
@@ -443,9 +504,9 @@ def expand_selected_passage(question, selected, hits, names):
         # specifies its scope. Keep explicit elaborations in the quotation.
         # Stop at a new criterion or evidence-submission instruction.
         elaboration = re.match(
-            r'^(?:More specifically|Specifically|In particular|Such (?:experience|services|projects|activities)|'
+            r'^(?i:More specifically|Specifically|In particular|Such (?:experience|services|projects|activities)|'
             r'This (?:experience|requirement|criterion)|For (?:this|the same) (?:criterion|purpose))\b'
-            r'[^.!?]{10,450}[.!?](?=\s|$)', tail, re.I)
+            r'.{10,450}?[.!?](?=\s+[A-Z]|\s*$)', tail)
         if elaboration and len(quote) + len(elaboration.group()) < 2400:
             selected['text'] += ' ' + elaboration.group()
             quote = selected['text']
