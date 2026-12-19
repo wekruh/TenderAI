@@ -19,3 +19,18 @@ The local directory is `TenderAI-new30-audit` under the local application-data d
 Build an isolated index from the three exact PDFs. Scope retrieval to the question's procedure and record the top five pages. Run only the locked C+ route using the pinned local base and existing monitored GPU process. Keep the answer key outside the inference process and freeze outputs before grading. Classify each response as complete, partial, wrong or abstained against the requested facts and cited page. Report counts over all 30, page recall at five, and source or scope ambiguities separately. Do not promote the set to a human-reviewed benchmark or use it for training.
 
 This set broadens procedure coverage beyond the earlier five-procedure 80-question set. It is still small and limited to one agency. Earlier project probes used 04/25, so the audit excluded their direct question scopes. Novelty screening cannot prove absence of every semantic overlap.
+
+## Observed result
+
+The locked C+ run completed once on the isolated index. The output SHA-256 is `ac0046e344fd65bcdad59a1ad9d3c72daa7219defcd46915a0f3361cce59ba3f`. Two independent machine-assisted source grades agreed on the requested-scope totals below. These are provisional grades and have no human sign-off.
+
+| Procedure | Complete | Partial | Wrong | Abstained | Gold page in top 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 19/24 Corr. 2 | 6 | 0 | 1 | 3 | 10/10 |
+| 02/25 | 2 | 1 | 2 | 5 | 10/10 |
+| 04/25 Corr. 2 | 5 | 1 | 1 | 3 | 9/10 |
+| Total | 13 | 2 | 4 | 11 | 29/30 |
+
+The strict full-key interpretation gives 11 complete and 4 partial, with the same wrong and abstained counts. Two keys contain facts beyond the questions’ requested scope, so the displayed table grades the requested facts. The source-page hit counts exact document SHA and physical PDF page among the first five retrieved hits. The only miss was `new-29`, whose gold page 59 was absent. Retrieval success alone did not ensure a correct answer. For example, `new-11` selected a general passage instead of the place of performance, and `new-16` returned a truncated definition.
+
+The run took 141.89 seconds including ingestion, indexing and model loading. It made 13 generation calls with no recorded errors. Sampled peaks were 75.1% RAM, 64°C and 3,537 MiB VRAM. The local output and monitor are in `TenderAI-fresh-cplus` under the local application-data directory. No training or model promotion was performed.
