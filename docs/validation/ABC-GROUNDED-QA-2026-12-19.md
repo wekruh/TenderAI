@@ -59,7 +59,7 @@ Local artifacts are under `%LOCALAPPDATA%/TenderAI-abc-evaluation`.
 Comparison output SHA-256 values are
 `a9562aa6faecf9317b90aa342707f00894601f397e25914c49d3cdb19aeca8d6` (A),
 `edac695da4572044434c37f5372253662652cbb253e3be017249bcf062792525` (B), and
-`db0ee3d068798bee65a543c9c62ef9244fecf6055ff37f1ab0c6c459ff1b9ec` (C).
+`db0ee3d068798beee65a543c9c62ef9244fecf6055ff37f1ab0c6c459ff1b9ec` (C).
 The winner result SHA-256 is
 `fd46079a3fcf1a39a9f5d01ef17ac09e5102fa28efac960c5a3c63deaa1343c5`.
 The winner question manifest SHA-256 is
