@@ -85,6 +85,7 @@ def main():
                    sys.executable, "-m", "streamlit", "run",
                    str(root / "scripts/offline_demo_app.py"),
                    "--server.address=127.0.0.1", f"--server.port={args.port}",
+                   "--server.headless=true",
                    "--browser.gatherUsageStats=false"]
         # Preserve monitor argument parsing after the import path.
         command[2] = command[2].replace("sys.exit(m.main())", "sys.argv.pop(1); sys.exit(m.main())")
