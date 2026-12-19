@@ -21,6 +21,12 @@ C was locked before the separate 30-question run. In the comparison, C retained
 41 A answers, used B for 3 and abstained on 6. Rerun A matched all 50 prior
 answers, insufficiency flags and retrieved page lists.
 
+B completed blind-02, blind-06, blind-07, blind-08 and blind-16. It partially
+answered blind-09 and blind-19. Its wrong answer on fresh-09 concerned a
+different responsible party. C recovered blind-06, blind-07 and blind-16
+from A's abstentions. Exact quotation checks can still accept a passage about
+the wrong entity.
+
 ## Winner on 30 new questions
 
 The locked C ran once on a separately frozen questions-only manifest. Both
