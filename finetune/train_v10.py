@@ -72,7 +72,8 @@ def main():
         parser.error('Insufficient GPU memory headroom')
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, TrainingArguments, set_seed
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from .train import encode, Collator, FiniteCallback, FiniteTrainer, LogCallback
+    from .train import encode, Collator, FiniteCallback, LogCallback
+    from .qa_v10_loss import CompletionTrainer
     set_seed(42)
     torch.set_num_threads(1)
     tok = AutoTokenizer.from_pretrained(str(base_path), local_files_only=True)
@@ -89,6 +90,7 @@ def main():
         val = sorted(val, key=lambda row: len(row['input_ids']), reverse=True)[:4]
     output.mkdir(parents=True)
     code_files = ['finetune/train_v10.py', 'finetune/qa_v10_data.py', 'finetune/qa_v10_inference.py',
+                  'finetune/qa_v10_loss.py',
                   'finetune/train.py', 'core/generation/experimental_verify.py',
                   'core/generation/experimental_grounded.py', 'core/retrieval/focused.py',
                   'scripts/run_v10_pilot.py', 'scripts/monitor_gpu_job.py']
@@ -121,9 +123,9 @@ def main():
         warmup_steps=0, eval_strategy='no', save_strategy='no', logging_steps=1,
         bf16=True, fp16=False, gradient_checkpointing=True, seed=42,
         report_to='none', remove_unused_columns=False, logging_nan_inf_filter=False,
-        dataloader_num_workers=0)
+        dataloader_num_workers=0, label_names=['labels'])
     log = LogCallback()
-    trainer = FiniteTrainer(model=model, args=settings, train_dataset=enc, eval_dataset=val,
+    trainer = CompletionTrainer(model=model, args=settings, train_dataset=enc, eval_dataset=val,
                             data_collator=Collator(tok.pad_token_id), callbacks=[log, FiniteCallback()])
     torch.cuda.reset_peak_memory_stats()
     start = time.monotonic()

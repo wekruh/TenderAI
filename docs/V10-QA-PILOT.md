@@ -56,6 +56,11 @@ thresholds for its child process only. It has a 45-minute
 monitor limit. No checkpoints are written during training. The final adapter,
 specification, loss log and hashes remain in the external output directory.
 
+To reduce memory, the pilot projects logits only for supervised completion
+positions and computes the equivalent shifted cross-entropy. Evaluation declares
+the label field explicitly and returns only the loss. A CPU test compares the
+loss and gradients against the full Qwen forward pass.
+
 ## Evaluation
 
 `finetune.qa_v10_inference.load_v10(base_path, adapter_path)` loads one model
