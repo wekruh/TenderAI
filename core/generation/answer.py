@@ -110,6 +110,7 @@ def _content_terms(text):
 
 
 _SELECTION_WORDS = {
+    'liability': 'liab', 'liable': 'liab',
     'days': 'day', 'hours': 'hour', 'years': 'year',
     'sent': 'send', 'sending': 'send', 'returned': 'return',
     'disclose': 'indicat', 'disclosed': 'indicat', 'disclosure': 'indicat',
@@ -147,6 +148,32 @@ def _selection_terms(text):
 
 def _answer_shape(question, text):
     """Require an answer-shaped passage for questions with a clear answer type."""
+    if not re.search(r'[.!?;\d]\s*$', text):
+        return False
+    labels = re.findall(r'\b(?:[A-Z]\d+(?:\.\d+)+|(?:envelope|annex|section)\s+[A-Z0-9]+)\b',
+                        question, re.I)
+    if any(not re.search(r'\b' + re.escape(label) + r'\b', text, re.I) for label in labels):
+        return False
+    if re.search(r'\btemplates\b', question, re.I):
+        codes = set(re.findall(r'\bAnnex\s+([A-Z0-9]+(?:\.[A-Z0-9]+)+)\b', text, re.I))
+        if len(codes) < 2:
+            return False
+    if re.search(r'\bliability\b', question, re.I):
+        if not re.search(r'\b(?:liability|liable)\b', text, re.I):
+            return False
+        if re.search(r'\bgroup\b', question, re.I) and not re.search(r'\b(?:group|members)\b', text, re.I):
+            return False
+    if re.search(r'\boptional\b', question, re.I) and re.search(r'\bmandatory\b', question, re.I):
+        if not all(re.search(r'\b' + word + r'\b', text, re.I) for word in ('optional', 'mandatory')):
+            return False
+    if re.search(r'\b(?:score|points|threshold)\b', question, re.I):
+        qualifiers = re.findall(r'\b(?:technical|financial)\b', question, re.I)
+        if any(not re.search(r'\b' + re.escape(q) + r'\b', text, re.I) for q in qualifiers):
+            return False
+        if not (re.search(r'\b\d+(?:[.,]\d+)?\s*(?:points?|%)\b', text, re.I) or
+                re.search(r'[•\uf0b7].*\b\d+\s*$', text) or
+                re.search(r'\b(?:score|maximum)\b.{0,100}\b\d+\s*$', text, re.I)):
+            return False
     number = bool(re.search(r'\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b', text, re.I))
     # A quotation using an unresolved role cannot identify the requested role.
     if re.search(r'\b(?:this|that) (?:role|person|position)\b', text, re.I):
@@ -296,13 +323,121 @@ def _structured_passages(question, hits):
     return found
 
 
+def _contextual_passages(question, hits):
+    """Offer bounded source windows when a requirement is split across PDF lines.
+
+    These are verbatim candidates for the selector, never automatic answers.
+    Avoid using page-wide text as a substitute for a matching passage.
+    """
+    terms = _selection_terms(question) - {
+        'apply', 'stat', 'long', 'type', 'kind', 'if', 'envisag', 'includ',
+        'first', 'two', 'cumulativ', 'justification', 'belong', 'affect',
+        'mark', 'assign', 'besid', 'use', 'another', 'templat', 's'}
+    if len(terms) < 2:
+        return []
+    found = []
+    for rank, hit in enumerate(hits):
+        raw = str(hit.get('context') or hit.get('text') or '')
+        raw = re.sub(r'(\w)-\s*\n\s*(\w)', r'\1\2', raw)
+        requested_labels = re.findall(
+            r'\b(?:[A-Z]\d+(?:\.\d+)+|(?:envelope|annex|section)\s+[A-Z0-9]+)\b', question, re.I)
+        for label in requested_labels:
+            # A heading on its own line belongs to its following text. A
+            # mere cross-reference inside a sentence is not a heading.
+            match = re.search(r'(?m)^\s*' + re.escape(label) + r'\b', raw, re.I)
+            if not match:
+                continue
+            tail = re.sub(r'\s+', ' ', raw[match.start():match.start() + 650]).strip()
+            end = re.search(r'[.!?](?=\s+[A-Z0-9]|\s*$)', tail[len(label):])
+            if end:
+                quote = tail[:len(label) + end.end()]
+                if len(quote) >= len(label) + 15:
+                    found.append((1.30 - rank * 0.01, hit, quote))
+        lines = [re.sub(r'\s+', ' ', line).strip() for line in raw.splitlines() if line.strip()]
+        flat = ' '.join(lines)
+        sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z•\uf0b7])', flat)
+        spans = list(sentences)
+        spans.extend(sentences[i] + ' ' + sentences[i + 1] for i in range(len(sentences) - 1))
+        # Start at an explicit statement after a heading or list marker.
+        for start in re.finditer(r'\b(?:Only|The|A|An|All|Tenderers|Tenderer|If|Such|These)\s+', flat):
+            tail = flat[start.start():start.start() + 700]
+            end = re.search(r'[.!?](?=\s+[A-Z0-9]|\s*$)', tail)
+            if end:
+                spans.append(tail[:end.end()])
+        # Include the text after a numbered heading without altering its quote.
+        for heading in re.finditer(r'\b\d+\.\d+\s+[A-Z][a-z]+(?: [a-z]+){0,5}\s+(?=[A-Z])', flat):
+            tail = flat[heading.start():heading.start() + 700]
+            stop = re.search(r'(?<=[.!?])\s+(?=[A-Z])', tail)
+            if stop:
+                spans.append(tail[:stop.start()])
+        # Preserve numbered alternatives as a single source passage.
+        for match in re.finditer(r'(?<!\w)1\)\s+', flat):
+            end = re.search(r'\b(?:Or, failing that|To evidence|Evidence required)\b',
+                            flat[match.end():], re.I)
+            tail = flat[match.start():match.end() + end.start()] if end else ''
+            if tail and re.search(r'\b2\)\s+', tail):
+                before = flat[max(0, match.start() - 500):match.start()]
+                before = re.split(r'(?<=[.!?])\s+(?=[A-Z])', before)[-1]
+                spans.append((before + tail).strip())
+        # Explicit criterion or envelope labels can precede their content
+        # without a sentence boundary in the PDF text.
+        labels = re.findall(r'\b(?:[A-Z]\d+(?:\.\d+)+|(?:envelope|annex|section)\s+[A-Z0-9]+)\b',
+                            question, re.I)
+        for label in labels:
+            for match in re.finditer(r'\b' + re.escape(label) + r'\b', flat, re.I):
+                tail = flat[match.start():match.start() + 650]
+                stop = re.search(r'(?<=[.!?])\s+(?=[A-Z0-9])', tail)
+                if stop:
+                    spans.append(tail[:stop.start() + 1])
+        # Tables often put a label, bullet descriptions and a score on separate
+        # lines. Stop at the first standalone number to avoid the next row.
+        for i, line in enumerate(lines):
+            if not re.search(r'[A-Za-z]', line) or line.startswith(('•', '\uf0b7')):
+                continue
+            for j in range(i + 1, min(i + 25, len(lines))):
+                if re.fullmatch(r'\d+(?:[.,]\d+)?', lines[j]):
+                    spans.append(' '.join(lines[i:j + 1]))
+                    break
+        for span in spans:
+            if not 20 <= len(span) <= 1400 or span[-1] not in '.!?0123456789':
+                continue
+            matched = terms & _selection_terms(span)
+            coverage = len(matched) / len(terms)
+            table = bool(re.search(r'\b\d+$', span) and re.search(r'[•\uf0b7]', span))
+            both_types = (re.search(r'\boptional\b', question, re.I) and
+                          re.search(r'\bmandatory\b', question, re.I) and
+                          all(re.search(r'\b' + word + r'\b', span, re.I)
+                              for word in ('optional', 'mandatory')))
+            if len(matched) < 2 or coverage < (0.45 if table or both_types else 0.55):
+                continue
+            # For a requested score, a percentage in a financial formula is
+            # not evidence of a technical threshold.
+            if re.search(r'\b(?:score|points|threshold)\b', question, re.I) and not re.search(
+                    r'\b(?:score|scoring|points|threshold|maximum)\b', span, re.I):
+                continue
+            if re.search(r'\b(?:how many|how long|what (?:maximum|minimum) score)\b', question, re.I) and not re.search(
+                    r'\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b', span, re.I):
+                continue
+            # Prefer an actual instruction or direct statement to incidental
+            # mentions, and penalize lengthy windows containing other topics.
+            directive = bool(re.search(r'\b(?:must|shall|required|only|should|will|is|are|has|have)\b', span, re.I))
+            numeric_answer = bool(re.search(r'\b\d+\s+points?\b', span, re.I) and
+                                  re.search(r'\b(?:score|points|threshold)\b', question, re.I))
+            score = (0.80 + 0.25 * coverage + (0.04 if directive else 0) +
+                     (0.12 if table else 0) + (0.12 if numeric_answer else 0) +
+                     (0.10 if both_types else 0) - max(0, len(span) - 220) / 9000 - rank * 0.01)
+            found.append((score, hit, span))
+    return found
+
+
 def selection_passages(question, hits, names, limit=3):
     """Rank verbatim candidate sentences for a short source-selection response."""
     # Institutional names in the subject of "does X require" identify the
     # source, not the requested criterion. Procedure scope is checked by
     # retrieval. Keep role names in questions about people.
     criterion_question = re.sub(r'\b(?:lots?|lot)\s+\d+(?:\s*(?:,|and)\s*\d+)*', ' ', question, flags=re.I)
-    if re.search(r'\b(?:length|how long)\b', criterion_question, re.I):
+    if re.search(r'\b(?:length|how long)\b', criterion_question, re.I) and not re.match(
+            r'\s*for\b', criterion_question, re.I):
         criterion_question = re.split(r'\bfor\b', criterion_question, maxsplit=1, flags=re.I)[0]
     criterion_question = re.sub(
         r'\b(?:does|do)\s+[^?]+?\s+(?:require|mandate|stipulate)\b',
@@ -453,6 +588,20 @@ def selection_passages(question, hits, names, limit=3):
     candidates.extend(_additional_passages(question, hits, names))
     candidates.extend(_structured_passages(question, hits))
     candidates = [item for item in candidates if _answer_shape(question, item[2])]
+    # Preserve established candidates when available. The contextual scan
+    # supplies missing passages and explicitly labelled headings.
+    contextual = [item for item in _contextual_passages(question, hits)
+                  if _answer_shape(question, item[2])]
+    labelled = [item for item in contextual if item[0] >= 1.25]
+    if labelled:
+        candidates = labelled
+    elif not candidates:
+        candidates = contextual
+    elif re.search(r'\b(?:score|points|threshold)\b', question, re.I):
+        concise = [item for item in contextual if len(item[2]) <= 500 and
+                   re.search(r'\b\d+\s+points?\b', item[2], re.I)]
+        if concise and all(len(item[2]) > 700 for item in candidates):
+            candidates = concise
     candidates.sort(key=lambda item: item[0], reverse=True)
     result, seen, pages = [], set(), set()
     for score, hit, sentence in candidates:
