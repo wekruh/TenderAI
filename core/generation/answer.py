@@ -170,6 +170,8 @@ def _answer_shape(question, text):
     if re.match(r'\s*(?:how many|how long|within what|what (?:is the )?length)\b', question, re.I):
         return number
     if re.match(r'\s*when\b', question, re.I):
+        if re.search(r'\b(?:if|where|when|provided that|according to|subject to)\b', text, re.I):
+            return bool(re.search(r'\b(?:must|shall|required|only|unless|may)\b', text, re.I))
         return bool(re.search(r'\d{1,2}[/.-]\d{1,2}|\b(?:before|after|within|until|during)\s+'
                               r'(?:\d+|one|two|three|four|five|six|seven|the start|the end)\b', text, re.I))
     if re.search(r'\b(?:date|time)\b', question, re.I) and re.search(r'\b(?:closing|deadline|date and time)\b', question, re.I):
@@ -437,6 +439,17 @@ def expand_selected_passage(question, selected, hits, names):
         tail = text[start + original_length:].strip()
         if not tail:
             return selected
+        # A source often introduces a broad requirement then immediately
+        # specifies its scope. Keep explicit elaborations in the quotation.
+        # Stop at a new criterion or evidence-submission instruction.
+        elaboration = re.match(
+            r'^(?:More specifically|Specifically|In particular|Such (?:experience|services|projects|activities)|'
+            r'This (?:experience|requirement|criterion)|For (?:this|the same) (?:criterion|purpose))\b'
+            r'[^.!?]{10,450}[.!?](?=\s|$)', tail, re.I)
+        if elaboration and len(quote) + len(elaboration.group()) < 2400:
+            selected['text'] += ' ' + elaboration.group()
+            quote = selected['text']
+            tail = tail[elaboration.end():].strip()
         # An explicit list introduction makes the following items part of the
         # same requirement. Include a directly following exception or condition.
         intro = re.match(r'^([^•\uf0b7]{0,250}\b(?:following|these)\b[^:]{0,100}:)\s*([•\uf0b7].*)', tail, re.I)
