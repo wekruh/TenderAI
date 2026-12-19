@@ -51,3 +51,19 @@ independent semantic and permission review before any versioned assembly.
 They are excluded from the pilot and have not been authorized for training.
 The 500–1,000-example target remains unmet. No generated variants were counted
 as verified examples.
+
+Two further public BEREC specifications were inspected for candidate expansion.
+The [BEREC legal notice](https://www.berec.europa.eu/en/legal-notice) permits
+reuse with attribution unless a document states otherwise. Exclude logos and
+third-party material. The
+[parking specification](https://www.berec.europa.eu/sites/default/files/files/document_register_store/2020/7/Annex%20I%20-%20Tender%20Specifications%20BEREC%20Parking.pdf)
+(BEREC/2020/09/OT, SHA-256
+`09a2f844bbab41b9707d465a53d6b57ff5d0a0566f7415618a96e81773e3a16f`)
+and [event management specification](https://www.berec.europa.eu/sites/default/files/files/document_register_store/2019/10/newnode/Annex%20I_Tender%20Specifications_professional%20event%20management.pdf)
+(BEREC/2019/05/OT, SHA-256
+`80fe7e4102261b33b55d2f85c2b8413af19c37b99667eb5f40d7c6943863009b`)
+had no explicit copyright restriction found in extracted text. The external
+draft set contains 17 source-located candidates after removing generic or
+overlapping questions. Exact-span and lexical checks passed. Semantic and
+permission review remain pending, and these documents are not in the pinned
+assembler catalog. No additional rows were admitted to the pilot.
