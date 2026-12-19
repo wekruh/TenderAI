@@ -37,3 +37,17 @@ not establish semantic correctness. Pilot questions were drafted from public
 pages and independently inspected for problematic spans. Several table-heavy
 or ambiguous rows and cross-split quotation collisions were removed during
 review. This is a bounded pilot, not a 500–1,000-example approved corpus.
+
+## Expansion status
+
+An additional 80 draft candidates were source-located outside Git. OP/06/23
+accounts for 28, OP/01/23 for 30, and OP/19/26 for 22. Exact normalized
+document/quotation pairs are distinct from the pilot and each other. This does
+not establish semantic novelty or correctness. The OP/19/26 drafts cover
+administrative requirements only and use the public specification with SHA-256
+`2fbf7102bc37f52dd7da8cfc7ab339efbc39a8e077831739f609ebc57caec15e`.
+Its source has not been added to the pinned catalog. These drafts require
+independent semantic and permission review before any versioned assembly.
+They are excluded from the pilot and have not been authorized for training.
+The 500–1,000-example target remains unmet. No generated variants were counted
+as verified examples.
