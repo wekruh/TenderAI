@@ -37,3 +37,36 @@ the model ran on CPU. Raw results and monitor log remain under
 Earlier attempts failed before scoring due to missing dependency path,
 existing log, and unsupported predict argument. These were corrected before
 the successful run. No model download, training or application default change.
+
+## Application chunk comparison
+
+An additional monitored CPU run called the real `Search.search` twice per
+question, with identical focused hybrid settings and procedure scope. Chroma
+was copied into a temporary directory, and SQLite was opened read-only.
+Both the embedding and cross-encoder snapshots were local. The original
+index was untouched. Quote coverage requires the entire normalized reference
+quote to occur in the returned chunk text on the correct page. It can miss
+semantically sufficient chunks with different boundaries.
+
+| Metric | Without reranking | With reranking |
+|---|---:|---:|
+| Page Hit@1 | 27/30 | 25/30 |
+| Page Hit@3 | 29/30 | 26/30 |
+| Page Hit@5 | 29/30 | 27/30 |
+| Page MRR | 0.9278 | 0.8511 |
+| Quote Hit@1 | 22/30 | 21/30 |
+| Quote Hit@3 | 24/30 | 21/30 |
+| Quote Hit@5 | 24/30 | 22/30 |
+| Quote MRR | 0.7611 | 0.7067 |
+
+Mean end-to-end search time was 0.081 s without and 1.654 s with
+reranking, measured in this order on CPU. Peak monitored RAM was 56.2%.
+The reranker remains disabled by default. These reused development questions
+do not establish generalization.
+
+Run `python scripts/stage3_chunk_rank.py --embed <local-embedding-snapshot>
+--rank <local-cross-encoder-snapshot> --output <private-output.json>` with
+the local submission-check Python environment, offline model access and
+the monitored launcher used above. The private results and monitoring log
+are `chunk-rank-results.json` and `chunk-rank-monitor.jsonl` under
+`%LOCALAPPDATA%/TenderAI-stage1`. The run exited successfully.
