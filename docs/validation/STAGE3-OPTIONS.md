@@ -13,3 +13,18 @@ Figures approximate parameter count times 0.5 bytes. Quantization metadata, unqu
 ## Suggested controlled test
 
 Start with Qwen3 only after authorization for downloading weights. Compare against the current model on the same development questions and evidence, with matched prompts adapted to each tokenizer, fixed decoding and explicit abstention. Measure full, partial, wrong and abstained answers, citation support, latency and peak resources. Use the Stage 1 monitor and one GPU job, stopping at 85 C, 90% RAM or below 30 GB free disk. Keep a separate procedure-level blind set for final evaluation. Do not change defaults until evidence supports the change.
+
+## 2026 model refresh
+
+The following sizes are actual summed safetensors file sizes from the official Hugging Face model API (metadata only, checked 2026-12-20). They exclude ancillary files. Repository creation dates are not necessarily release dates.
+
+| Official model | Repository created | License | Weight download, decimal GB | Decision |
+|---|---|---|---:|---|
+| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | 2026-02-27 | Apache 2.0 | 9.32 | Prefer for a new controlled comparison over Qwen3-4B. Hybrid attention and vision components require a compatible Transformers version and quantization test. |
+| [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it) | 2026-03-02 | Apache 2.0 | 10.25 | Independent family candidate. E2B denotes effective size, with about 5.1B including embeddings. Multimodal loader and memory overhead require testing. |
+| [Gemma 4 E4B IT](https://huggingface.co/google/gemma-4-E4B-it) | 2026-03-02 | Apache 2.0 | 15.99 | Defer. About 8B including embeddings makes the 8 GB device and 16 GB host a tighter fit. |
+| [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) | 2026-04-15 | Apache 2.0 | 71.90 | Exclude from local comparison. Active parameters are not total weights; even ideal 4-bit weights exceed GPU and host capacity. |
+
+Qwen3.5-4B has a theoretical 2 GB at 4 bits for 4B parameters before overhead. Actual quantized storage and VRAM require a measured loader test. Gemma E2B similarly needs accounting for embeddings and encoders. The current Qwen2.5-3B remains the measured baseline. No new model was downloaded or evaluated. The newer cards do not demonstrate improved TenderAI accuracy.
+
+Metadata endpoints [Qwen3.5](https://huggingface.co/api/models/Qwen/Qwen3.5-4B?blobs=true), [Gemma E2B](https://huggingface.co/api/models/google/gemma-4-E2B-it?blobs=true), [Gemma E4B](https://huggingface.co/api/models/google/gemma-4-E4B-it?blobs=true), [Qwen3.6](https://huggingface.co/api/models/Qwen/Qwen3.6-35B-A3B?blobs=true).
