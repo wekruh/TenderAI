@@ -26,11 +26,21 @@ the original set mostly reflect unsupported question types, not correct
 unanswerability decisions. These are provisional manual assessments without
 human approval.
 
-Stage 8 had 7 fully correct in the original 18 and zero in the extra five.
+Stage 8 had 5 fully correct in the original 18 and zero in the extra five.
+Stage 7 had 7 fully correct in the original 18.
 Those scores cover its full model pipeline; the Stage 8 price replay reports
 12 accepted outputs across 23, which is not a fully correct count. The new
 six have no Stage 8 paired generation. The solver is therefore not established
 as an overall replacement or improvement.
+
+## Paired examples
+
+The solver answers S8-03 with quantity and frequency. Stage 8 omitted the
+quantity and cited a different page. The solver answers S8-05 with monthly
+frequency and the minimum interval; Stage 8 price replay rejected it.
+S7-14 supplies frequency but omits the seven cuts in the reference, so full
+credit is uncertain. S8-02 is the one blank-price question among the five
+and abstention is appropriate. No net gain across all 23 is established.
 
 ## Limits and checks
 
