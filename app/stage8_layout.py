@@ -89,6 +89,10 @@ _MONEY = re.compile(
     re.I,
 )
 _PRICE = re.compile(r"\b(price|cost|fee|charge|rate|payment|amount|payable)\b", re.I)
+_BARE_PRICE = re.compile(
+    r"\b(?:price|cost|fee|charge|rate|payment|amount)\s*"
+    r"(?:is|was|of|equals|:|=)\s*(\d+(?:\.\d+)?)\b"
+    r"(?![\d/-]|\s*(?:days?|months?|years?|times|cuts?|visits?)\b)", re.I)
 
 
 def _money_values(text):
@@ -109,7 +113,8 @@ def check_price_support(answer, evidence):
     """
     claimed = _money_values(answer)
     if not claimed:
-        if _PRICE.search(answer or "") and re.search(r"\d", answer or ""):
+        bare = _BARE_PRICE.search(answer or "")
+        if bare and not (len(bare.group(1)) == 4 and 1900 <= int(bare.group(1)) <= 2100):
             return False, "price_without_explicit_currency"
         return True, "no_explicit_money"
     supported = set()

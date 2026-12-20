@@ -26,3 +26,13 @@ unsupported price interpretations in S7-18, S8-02 and S8-04. It also rejected
 S7-04 and S7-10 on a price-without-currency rule, which may falsely treat dates
 or years as prices. The check is experimental and requires refinement.
 It has not been evaluated on independent documents.
+
+The corrected price diagnostic supersedes the initial replay above. It keeps
+dates and years from triggering the price rule in S7-04 and S7-10. Acceptance
+is 12/15 previously accepted outputs. It rejects S7-18, S8-02 and S8-04 for
+missing price/currency support. This is a retrospective diagnostic on observed
+errors, and does not demonstrate generalization or detect all incorrect rows.
+
+Checks passed with the local virtual environment using unittest discovery for
+test_stage8*.py (8 tests) and test_stage7*.py (6 tests) before the final price
+revision. Task manifest validation reported zero errors.

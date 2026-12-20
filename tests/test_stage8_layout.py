@@ -40,6 +40,13 @@ class LayoutTests(unittest.TestCase):
         self.assertTrue(check_price_support("The fee is £25.", evidence)[0])
         self.assertFalse(check_price_support("The fee is £7.", evidence)[0])
 
+    def test_dates_and_durations_are_not_prices(self):
+        for answer in ("The contract starts in 2027 and the cost is reviewed annually.",
+                       "The fee review date is 1 April 2027.",
+                       "The contract period is 14 days.",
+                       "The rate is 2025."):
+            self.assertTrue(check_price_support(answer, [])[0], answer)
+
 
 if __name__ == "__main__":
     unittest.main()
