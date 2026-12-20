@@ -31,3 +31,4 @@ Relevant tests: python -m unittest discover -s tests -p "test_stage10*.py". Reco
 The Stage 10 test command passed 9 tests. python scripts/validate_tasks.py reported 38 tasks, 14 requirements and 0 errors. Fresh novelty checks covered document names against Stage 7, with incomplete archive coverage. No GPU was used for the test suite.
 
 The fresh baseline was corrected after checking the cited Shropshire page 24 for S10-14. S10-13 reference interpretation remains uncertain.
+S10-13 has conflicting wording between the notice and ITT variant-bid clause. Treat its binary reference as uncertain. Hybrid table route answered 3 and abstained on 3 of the previous 23; no fresh question used the table route. Fresh hybrid outcomes used text routing only.
