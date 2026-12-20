@@ -46,3 +46,7 @@ python -m unittest discover -s tests -p test_stage3_capacity.py
 
 Two prompt tests passed. Existing output is opened exclusively to avoid
 overwriting prior evidence.
+
+## Grading recheck
+
+See the [independent provisional grading recheck](STAGE3-OPTIONS.md#independent-provisional-grading-recheck) for ambiguities and possible changes to the reported tally.

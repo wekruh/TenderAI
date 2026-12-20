@@ -28,3 +28,32 @@ The following sizes are actual summed safetensors file sizes from the official H
 Qwen3.5-4B has a theoretical 2 GB at 4 bits for 4B parameters before overhead. Actual quantized storage and VRAM require a measured loader test. Gemma E2B similarly needs accounting for embeddings and encoders. The current Qwen2.5-3B remains the measured baseline. No new model was downloaded or evaluated. The newer cards do not demonstrate improved TenderAI accuracy.
 
 Metadata endpoints [Qwen3.5](https://huggingface.co/api/models/Qwen/Qwen3.5-4B?blobs=true), [Gemma E2B](https://huggingface.co/api/models/google/gemma-4-E2B-it?blobs=true), [Gemma E4B](https://huggingface.co/api/models/google/gemma-4-E4B-it?blobs=true), [Qwen3.6](https://huggingface.co/api/models/Qwen/Qwen3.6-35B-A3B?blobs=true).
+
+## Independent provisional grading recheck
+
+The official Hugging Face revision endpoint confirms
+[Qwen/Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
+at revision aa8e72537993ba99e69dfaafa59ed015b17504d1. The local cache has
+the same repository name. The resharded local copy is derived from that
+revision according to the project reshard record. This metadata check does
+not independently verify every tensor.
+
+A second reading of three generated answers against their supplied evidence
+found uncertainties in the provisional grades. Question 10 repeats the
+source's QES followed by 24, apparently a footnote marker. Treat as partial
+pending inspection of the PDF typography. Question 11 first incorrectly
+states that four takeover months are included without takeover, then gives
+the correct 48/52 month distinction. Treat as partial because of the
+contradiction. Question 19 correctly limits invoicing to work carried out
+at unit prices, but shifts the litigation restriction from the case study
+to work from the case study. Treat as partial pending human review.
+
+These judgments would reduce full accuracy if previously graded full.
+The reported 23/30 remains the original provisional tally until the complete
+grading ledger is reconciled. Questions 12 and 17 also warrant review for
+omitted conditions, including the three-year limit and criterion pass marks.
+No human review is claimed.
+
+If 10, 11 and 19 are moved from full to partial, the conservative
+sensitivity tally is 20 full, 5 partial, 0 wrong and 5 abstained.
+This is a sensitivity calculation pending reconciliation and human review.
