@@ -34,9 +34,9 @@ destek açısından bağımsız insan incelemesinden geçmedi.
 
 | Sonuç | Aşama 12 | Aşama 14 aday |
 |---|---:|---:|
-| Tam | 59 | 73 |
+| Tam | 59 | 74 |
 | Kısmi | 6 | 4 |
-| Yanlış | 14 | 9 |
+| Yanlış | 14 | 8 |
 | Cevapsız | 21 | 14 |
 
 Yeni 30 soruda ihtiyatlı incelemede iki sürüm de yaklaşık 18 tam, 1 kısmi,
