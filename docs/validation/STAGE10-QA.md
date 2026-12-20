@@ -11,7 +11,7 @@ Provisional manual content grades, in full / partial / wrong / abstained order:
 | Set | C+ | Hybrid |
 |---|---|---|
 | Previous 23 | 13 / 2 / 1 / 7 | 9 / 1 / 1 / 12 |
-| Fresh 15 | 5 / 1 / 2 / 7 | 4 / 0 / 2 / 9 |
+| Fresh 15 | 6 / 1 / 1 / 7 | 4 / 0 / 2 / 9 |
 
 These are content grades, pending human review and separate source-support checks. The hybrid missed answers and still produced unsupported numeric claims on the fresh set. Do not promote it to the default. The previous set was used in development. Fresh procedures were selected before the run with separate references, but exhaustive historical overlap checks were not performed.
 
@@ -29,3 +29,5 @@ Separate monitored runs completed for the previous and fresh sets. Peak RAM was 
 
 Relevant tests: python -m unittest discover -s tests -p "test_stage10*.py". Record actual test results with the final audit.
 The Stage 10 test command passed 9 tests. python scripts/validate_tasks.py reported 38 tasks, 14 requirements and 0 errors. Fresh novelty checks covered document names against Stage 7, with incomplete archive coverage. No GPU was used for the test suite.
+
+The fresh baseline was corrected after checking the cited Shropshire page 24 for S10-14. S10-13 reference interpretation remains uncertain.
