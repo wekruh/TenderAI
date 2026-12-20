@@ -14,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def startup_ready(available_bytes):
+    return available_bytes >= 5 * 1024**3
+
+
 def prepare(work, base):
     if os.environ.get('TENDERAI_STAGE12_MONITORED') != '1':
         raise RuntimeError('Monitored launch required')
@@ -106,7 +110,7 @@ def worker(work, base):
         if mode == 'infer':
             import psutil
             deadline = time.monotonic() + 600
-            while psutil.virtual_memory().available < 6 * 1024**3:
+            while not startup_ready(psutil.virtual_memory().available):
                 if time.monotonic() >= deadline:
                     raise RuntimeError('Insufficient RAM headroom for model load')
                 time.sleep(5)
@@ -132,7 +136,7 @@ def main():
     original_telemetry, original_stop = monitor.telemetry, monitor.stop_reason
     monitor.time = SimpleNamespace(sleep=lambda seconds: time.sleep(1))
     monitor.telemetry = lambda disk: resource_sample(original_telemetry, disk)
-    monitor.stop_reason = lambda s, now: resource_stop(s) or original_stop(s, now)
+    monitor.stop_reason = lambda s, now: ('physical RAM reserve' if s['available_bytes'] <= 3 * 1024**3 else None) or resource_stop(s) or original_stop(s, now)
     sample = monitor.telemetry(a.work)
     reason = monitor.stop_reason(sample, datetime.now(timezone.utc))
     print(json.dumps({'sample': sample, 'stop': reason}), flush=True)
@@ -140,6 +144,8 @@ def main():
         raise RuntimeError(reason)
     if a.mode == 'preflight':
         return
+    if a.mode == 'launch-infer' and not startup_ready(sample['available_bytes']):
+        raise RuntimeError('At least 5 GiB available RAM required')
     os.environ['TENDERAI_STAGE12_MONITORED'] = '1'
     if a.mode == 'launch-prepare':
         os.environ['TENDERAI_STAGE12_PREPARE_ONLY'] = '1'
