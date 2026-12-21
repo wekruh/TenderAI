@@ -10,6 +10,12 @@ def record(text, page=1, **overrides):
 
 
 class Stage17AnswerTests(unittest.TestCase):
+    def test_unrelated_bank_account_never_uses_organisation_identifier(self):
+        item = record("Public Procurement Organisation Number\nPBCG-9824-CBNP")
+        q = "What bank account number should the supplier use?"
+        for mode in ("rules", "semantic", "retry"):
+            self.assertEqual(answer(q, [item], {"hits": [item]}, mode)["status"], "abstain")
+
     @patch("app.stage17_answer.rule_route")
     def test_money_qualifiers_and_conflict(self, router):
         router.return_value = {"intent": "value", "label": r"Total value \(estimated\)"}
