@@ -20,11 +20,12 @@ def run_case(question, evidence, prepared, original, select, answer):
     selected = select(question, evidence, prepared)
     # Preserve the Stage 16 fallback on historical rows only.
     stage16 = selected if selected is not None else original
-    return {
-        "stage16": stage16,
-        **{mode: answer(question, evidence, prepared, mode=mode)
-           for mode in ("rules", "semantic", "retry")},
-    }
+    output = {"stage16": stage16}
+    for mode in ("rules", "semantic", "retry"):
+        output[mode] = answer(question, evidence, prepared, mode=mode)
+    from app.stage17_answer import hybrid
+    output["hybrid"] = hybrid(question, evidence, prepared, stage16, mode="retry")
+    return output
 
 
 def historical(results, prepared, baseline, select, answer):
@@ -86,9 +87,8 @@ def fresh_cases(directory, select, answer):
             safe = {"row": {k: q[k] for k in ("question", "document", "procedure")},
                     "hits": [], "evidence": evidence}
             prepared.append(dict(id=q["id"], **safe))
-            output.append(dict(id=q["id"], question=q["question"], stage16=select(q["question"], evidence, safe),
-                               **{mode: answer(q["question"], evidence, safe, mode=mode)
-                                  for mode in ("rules", "semantic", "retry")}))
+            output.append(dict(id=q["id"], question=q["question"],
+                               **run_case(q["question"], evidence, safe, None, select, answer)))
         return output, prepared
     finally:
         kb.close()
@@ -109,7 +109,11 @@ def main():
     if destination.is_relative_to(ROOT):
         raise ValueError("Private output must be outside repository")
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
-                      HF_DATASETS_OFFLINE="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+                      HF_DATASETS_OFFLINE="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+                      OPENBLAS_NUM_THREADS="1")
+    from app.stage17_intent import semantic_available
+    if not semantic_available():
+        raise RuntimeError("NumPy semantic routing unavailable")
     if args.fresh:
         if args.results or args.prepared or args.baseline:
             parser.error("Fresh and historical inputs are mutually exclusive")
