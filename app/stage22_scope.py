@@ -234,7 +234,7 @@ class ScopeIndex:
             match = _LOT.match(line["line"])
             if not match:
                 continue
-            suffix = _title(line["line"][match.end():])
+            suffix = _title(line["line"][match.end():].lstrip(" .:–—-"))
             title = suffix
             if not title and i + 2 < len(lines) and lines[i + 1]["line"].casefold().rstrip(":") == "title":
                 nxt = lines[i + 2]

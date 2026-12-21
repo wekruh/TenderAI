@@ -118,6 +118,16 @@ class ScopeTests(unittest.TestCase):
         dup = ScopeIndex([page(1, text.replace("Books", "Music Materials"))])
         self.assertEqual(dup.query(q, META)["reason"], "ambiguous_named_lot")
 
+    def test_named_lot_heading_separators_and_duplicate_titles(self):
+        text = ("Total value (estimated): £100\nLot 1. Stationery\n"
+                "Total value (estimated): £30\nLot 2: Works\n"
+                "Total value (estimated): £40")
+        q = "What is the estimated value for the Works lot?"
+        index = ScopeIndex([page(1, text)])
+        self.assertEqual(index.query(q, META)["candidates"][0]["value"], "£40")
+        duplicate = ScopeIndex([page(1, text.replace("Stationery", "Works"))])
+        self.assertEqual(duplicate.query(q, META)["reason"], "ambiguous_named_lot")
+
 
 if __name__ == "__main__":
     unittest.main()
