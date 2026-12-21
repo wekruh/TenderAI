@@ -1,0 +1,77 @@
+import unittest
+
+from app.stage22_scope import ScopeIndex
+
+META = dict(document_id="doc", procedure_id="proc", lot_id=None, version="v1", sha256="sha")
+
+
+def page(n, text, **kw):
+    return dict(META, kind="page", page=n, text=text, **kw)
+
+
+class ScopeTests(unittest.TestCase):
+    def test_roles_cannot_swap(self):
+        index = ScopeIndex.from_records([page(1, "Buyer reference: B-123\nSupplier reference: S-456")])
+        buyer = index.query("What is the buyer reference?", META)["candidates"][0]
+        supplier = index.query("What is the supplier reference?", META)["candidates"][0]
+        self.assertEqual(buyer["value"], "B-123")
+        self.assertEqual(supplier["value"], "S-456")
+        self.assertFalse(index.accept(buyer, "What is the supplier reference?", META))
+
+    def test_buyer_and_successful_supplier_are_distinct(self):
+        index = ScopeIndex([page(1, "Buyer name: Council\nSuccessful supplier: Ltd Company")])
+        buyer = index.query("Who is the buyer name?", META)["candidates"][0]
+        supplier = index.query("Who is the successful supplier?", META)["candidates"][0]
+        self.assertEqual(buyer["value"], "Council")
+        self.assertEqual(supplier["value"], "Ltd Company")
+        self.assertFalse(index.accept(buyer, "Who is the successful supplier?", META))
+
+    def test_lot_transition_across_pages(self):
+        index = ScopeIndex([page(1, "Total value (estimated): £100\nLot 1: North\n"
+                                  "Total value (estimated): £40"),
+                            page(2, "Total value (estimated): £60\nLot 2: South\n"
+                                    "Total value (estimated): £70")])
+        q = "What is the estimated contract value?"
+        self.assertEqual(index.query(q, META)["candidates"][0]["value"], "£100")
+        lot = dict(META, lot_id="2")
+        candidate = index.query(q, lot)["candidates"][0]
+        self.assertEqual(candidate["value"], "£70")
+        self.assertEqual(candidate["sources"][0]["lot_source"]["quote"], "Lot 2: South")
+        self.assertEqual(index.query("What is the estimated value for lot 2?", META)
+                         ["candidates"][0]["value"], "£70")
+        self.assertFalse(index.query("What is the estimated value for lot 1?", lot)["candidates"])
+
+    def test_cross_page_and_exact_spans(self):
+        first, second = "Other text\nTotal value (estimated)", "£100 excluding VAT\n£120 including VAT"
+        index = ScopeIndex([page(1, first), page(2, second)])
+        q = "What is the estimated contract value including and excluding VAT?"
+        candidate = index.query(q, META)["candidates"][0]
+        self.assertEqual(len(candidate["sources"]), 2)
+        for src in candidate["sources"]:
+            text = {1: first, 2: second}[src["page"]]
+            self.assertEqual(src["quote"], text[src["start"]:src["end"]])
+        self.assertFalse(index.query(q, META, cross_page=False)["candidates"])
+        self.assertFalse(index.accept(candidate, q, META, cross_page=False))
+
+    def test_estimate_award_vat_and_version(self):
+        index = ScopeIndex([page(1, "Total value (estimated): £100 excluding VAT\n"
+                                  "Total value (awarded): £80 including VAT")])
+        self.assertFalse(index.query("What is the estimated value including VAT?", META)["candidates"])
+        award = index.query("What is the awarded value including VAT?", META)["candidates"][0]
+        self.assertEqual(award["value"], "£80 including VAT")
+        self.assertFalse(index.accept(award, "What is the awarded value including VAT?",
+                                      dict(META, version="v2")))
+        self.assertFalse(index.query("What is the actual value?", META)["candidates"])
+
+    def test_conflicting_pages_rejected(self):
+        with self.assertRaises(ValueError):
+            ScopeIndex([page(1, "A"), page(1, "B")])
+
+    def test_section_boundary_blocks_cross_page_join(self):
+        index = ScopeIndex([page(1, "Total value (estimated)"),
+                            page(2, "2.1.1 Scope\n£100")])
+        self.assertFalse(index.query("What is the estimated value?", META)["candidates"])
+
+
+if __name__ == "__main__":
+    unittest.main()
