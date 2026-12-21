@@ -1,4 +1,5 @@
 """CPU-only source-bound QA over the application's ingested page records."""
+import os
 import re
 
 from app.stage22_scope import ScopeIndex
@@ -83,7 +84,8 @@ def live_answer(conn, question, hits):
             results.append(result)
     if len(results) != 1:
         if not results and not named_lot:
-            return None
+            return (_fail('no_scoped_answer') if os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
+                    else None)
         return _fail('ambiguous_document' if results else 'no_scoped_field')
     return results[0]
 
