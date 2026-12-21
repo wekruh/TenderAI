@@ -28,6 +28,8 @@ _BOUNDARY = re.compile(
     r"main procurement|cpv |procedure type|deadline|enquiry deadline|"
     r"tender |notice |procurement |participation|particular suitability|"
     r"award criteria|languages? |submission |additional information|"
+    r"award decision date|suppliers? (?:to be|invited|being)|"
+    r".+ procedure description(?:\s|$)|"
     r"above the relevant threshold|possible extension|where |how |"
     r"further information|section \d)", re.I)
 
@@ -69,6 +71,12 @@ def _value(lines, index):
     values = []
     for line in lines[index + 1:index + 4]:
         if _BOUNDARY.match(line) or re.match(r"^https?://", line, re.I):
+            break
+        # Notice exports sometimes place a separate duration field immediately
+        # after the date range. Preserve dates and multiline language lists.
+        if values and re.fullmatch(
+                r"\d+\s+(?:years?|months?|weeks?|days?)(?:,\s*\d+\s+(?:years?|months?|weeks?|days?))*",
+                line, re.I):
             break
         if len(line) > 220 or re.search(r"\.pdf\b|https?://", line, re.I):
             break

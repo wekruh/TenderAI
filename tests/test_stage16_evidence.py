@@ -61,6 +61,27 @@ class EvidenceSelectorTests(unittest.TestCase):
         b = record("Award criteria\nQuality", page=2)
         self.assertIsNone(select("On which page are the award criteria?", [a, b], {}))
 
+    def test_following_fields_do_not_spill(self):
+        text = ("Languages that may be used for submission\nWelsh\nEnglish\n"
+                "Award decision date (estimated)\n12 May 2030")
+        result = select("Which languages may bidders use for their submission?", [record(text)], {})
+        self.assertEqual(result["answer"], "Welsh English")
+        self.assertIn(result["sources"][0]["quote"], text)
+        text = ("Procedure type\nCompetitive flexible procedure\n"
+                "Competitive flexible procedure description\nFurther detail")
+        self.assertEqual(select("What procedure type is used?", [record(text)], {})["answer"],
+                         "Competitive flexible procedure")
+        text = ("Contract dates (estimated)\n1 May 2030 to 30 April 2035\n"
+                "5 years, 10 days\nContract period")
+        self.assertEqual(select("What are the estimated contract dates?", [record(text)], {})["answer"],
+                         "1 May 2030 to 30 April 2035")
+
+    def test_supplier_heading_does_not_join_language(self):
+        text = ("Languages that may be used for submission\nEnglish\n"
+                "Suppliers to be invited to tender\n3 to 10 suppliers")
+        self.assertEqual(select("Which language may bidders use for their submission?",
+                                [record(text)], {})["answer"], "English")
+
 
 if __name__ == "__main__":
     unittest.main()
