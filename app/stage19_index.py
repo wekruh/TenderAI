@@ -10,9 +10,9 @@ import re
 
 _HEADING = re.compile(r"^(?:(\d+(?:\.\d+)*[.)]|\d+(?:\.\d+)+)\s+\S.{0,100}|[A-Z][A-Z /&-]{4,90})$")
 _LABEL = re.compile(
-    r"\b(?:date|deadline|value|location|category|procedure type|identifier|reference|"
-    r"language|submission|criteria|weight|duration|period|method|frequency|price|"
-    r"cost|quantity|amount|payment|electronic(?:ally)?|scope|description)\b", re.I)
+    r"\b(?:dates?|deadlines?|values?|locations?|category|procedure type|identifiers?|references?|"
+    r"languages?|submission|criteria|weights?|duration|period|methods?|frequency|prices?|"
+    r"costs?|quantity|amounts?|payment|electronic(?:ally)?|scope|description)\b", re.I)
 _ELIG = re.compile(r"\b(?:must|shall|required|eligible|eligibility|minimum|unless|"
                    r"qualification|exclusion|evidence of|criteria)\b", re.I)
 _WEIGHT = re.compile(r"\b\d+(?:\.\d+)?\s*%")

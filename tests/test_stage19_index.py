@@ -37,6 +37,15 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(records[-1]["bbox_kind"], "enclosing_text_run")
         self.assertEqual(records[-1]["bbox"], [1, 2, 3, 4])
 
+    def test_plural_field_labels(self):
+        text = ("Contract dates (estimated)\n1 May 2030 to 30 April 2031\n"
+                "Contract locations\nNorth\nSubmission languages\nEnglish")
+        fields = {r["label"]: r["value"] for r in page_records(text, 1, {})
+                  if r["kind"] == "field"}
+        self.assertEqual(fields["Contract dates (estimated)"], "1 May 2030 to 30 April 2031")
+        self.assertEqual(fields["Contract locations"], "North")
+        self.assertEqual(fields["Submission languages"], "English")
+
     @unittest.skipUnless(importlib.util.find_spec("pypdf"), "pypdf unavailable")
     def test_pdf_stream_and_scope(self):
         from pypdf import PdfWriter
