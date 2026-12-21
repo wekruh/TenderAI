@@ -13,7 +13,7 @@ def _norm(text):
     return " ".join(str(text or "").casefold().split())
 
 
-def answer(question, index_path, scope, cached=None, intent=_DEFAULT):
+def answer(question, index_path, scope, cached=None, intent=_DEFAULT, *, records=None):
     """Read only the specified source scope. Cached answers are explicitly inherited.
 
     An explicit null intent abstains. Omit intent to use the deterministic router.
@@ -59,9 +59,10 @@ def answer(question, index_path, scope, cached=None, intent=_DEFAULT):
         name, label = None, None
 
     candidates, pages, found, invalid = [], {}, False, False
-    for item in iter_index(index_path, document_id=scope["document_id"],
-                           procedure_id=scope["procedure_id"],
-                           lot_id=scope["lot_id"], version=scope["version"]):
+    items = records if records is not None else iter_index(
+        index_path, document_id=scope["document_id"], procedure_id=scope["procedure_id"],
+        lot_id=scope["lot_id"], version=scope["version"])
+    for item in items:
         if any(item.get(k) != scope[k] for k in _KEYS):
             continue
         page = item.get("page")

@@ -13,7 +13,7 @@ import sentence_transformers
 
 state = Path(os.environ["TENDERAI_DEMO_STATE"])
 connect, initialize = store.connect, store.initialize
-store.connect = lambda: connect(state / "data/processed/tenderai.sqlite")
+store.connect = lambda path=state / "data/processed/tenderai.sqlite": connect(path)
 store.initialize = lambda: initialize(state / "data/processed/tenderai.sqlite")
 store.seed = lambda connection: None
 search.ROOT = state

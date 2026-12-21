@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 import monitor_gpu_job as monitor
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.stage10_run import resource_sample, resource_stop
 
 REVISION = "aa8e72537993ba99e69dfaafa59ed015b17504d1"
 
@@ -63,10 +65,10 @@ def main():
         parser.error("The verified sharded model index is missing")
     # The monitor checks resources before launch and throughout the owned job.
     monitor.DEADLINE = datetime.now(timezone.utc) + timedelta(hours=4)
-    sample = monitor.telemetry(state)
-    reason = monitor.stop_reason(sample, datetime.now(timezone.utc))
-    if reason or sample["ram_percent"] >= 85:
-        parser.error("Insufficient resource headroom for demo: " + str(reason or "RAM >= 85%"))
+    sample = resource_sample(monitor.telemetry, state)
+    reason = resource_stop(sample)
+    if reason or sample["available_bytes"] < 5 * 1024**3:
+        parser.error("Insufficient resource headroom for demo: " + str(reason or "RAM below 5 GiB"))
     env = dict(os.environ, TENDERAI_DEMO_STATE=str(state),
                TENDERAI_BASE_MODEL=str(base), TENDERAI_ADAPTER=str(adapter),
                TENDERAI_EMBED_PATH=str(embedding), HF_HUB_OFFLINE="1",
@@ -79,7 +81,12 @@ def main():
         command = [sys.executable, "-c",
                    "import sys; sys.path.insert(0, sys.argv[1]); "
                    "import monitor_gpu_job as m; from datetime import datetime,timedelta,timezone; "
+                   "from types import SimpleNamespace; import time; "
+                   "from scripts.stage10_run import resource_sample,resource_stop; "
+                   "original=m.telemetry; m.telemetry=lambda disk:resource_sample(original,disk); "
+                   "m.time=SimpleNamespace(sleep=lambda _:time.sleep(1)); "
                    "m.DEADLINE=datetime.now(timezone.utc)+timedelta(hours=4); "
+                   "m.stop_reason=lambda sample,now:('deadline' if now>=m.DEADLINE else resource_stop(sample)); "
                    "sys.exit(m.main())", str(root / "scripts"),
                    "--log", str(Path(tmp) / "telemetry.jsonl"), "--disk", str(state), "--",
                    sys.executable, "-m", "streamlit", "run",

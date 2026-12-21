@@ -1,5 +1,6 @@
 import sqlite3
 import unittest
+from unittest.mock import patch
 
 from app.live_scoped_qa import live_answer, display_result
 
@@ -42,6 +43,16 @@ class LiveScopedTests(unittest.TestCase):
 
     def test_unrelated_question_keeps_existing_path(self):
         self.assertIsNone(live_answer(self.db, 'Describe the purpose of this project', self.hits))
+
+    def test_live_baseline_runs_before_targeted_verification(self):
+        import app.live_scoped_qa as live
+        with patch.object(live, 'select', wraps=live.select) as stage16, \
+             patch.object(live, 'hybrid', wraps=live.hybrid) as stage17, \
+             patch.object(live, 'indexed_answer', wraps=live.indexed_answer) as stage19, \
+             patch.object(live, 'incremental', wraps=live.incremental) as incremental:
+            live_answer(self.db, 'What is the estimated value for the Beta lot?', self.hits)
+        for step in (stage16, stage17, stage19, incremental):
+            step.assert_called_once()
 
     def test_multiple_documents_not_silently_selected(self):
         self.db.execute("insert into documents values (?, 'P', null, 'v2')", (self.other,))
