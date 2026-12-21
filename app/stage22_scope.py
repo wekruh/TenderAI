@@ -36,6 +36,38 @@ _STOP = re.compile(r"^(?:page\s+\d|possible extension|above the relevant thresho
                    r".+ procedure description)\b", re.I)
 _BAD = re.compile(r"\b(?:compare|versus|vs|hypothetical|example|not specified|"
                   r"actual|actually|final|confirmed|maximum|minimum price|budget)\b", re.I)
+_ABSENT = re.compile(r"\b(?:unknown|unspecified|not (?:specified|provided|available|stated|applicable)|"
+                     r"n/a|none|tbc|to be confirmed)\b|https?://|\.pdf\b|^page\s+\d|"
+                     r"^this is a published notice|^find a tender|^copyright", re.I)
+_MONEY = re.compile(r"(?:[£€$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:GBP|EUR|USD)\b)", re.I)
+_DATE = re.compile(r"\b(?:\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
+                   r"September|October|November|December)\s+\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\b", re.I)
+_VAT_PAIR = re.compile(r"\b(excluding|including)\s+and\s+(excluding|including)\s+vat\b", re.I)
+
+
+def _valid_value(field, value):
+    """Reject orphan headings, footers and absent values before indexing."""
+    if not value or len(value) > 600 or _ABSENT.search(value):
+        return False
+    if field in ("contract_value", "award_value"):
+        return bool(_MONEY.match(value.strip()))
+    if field in ("contract_dates", "enquiry_deadline", "submission_deadline", "award_date"):
+        return bool(_DATE.match(value.strip()))
+    if field == "electronic_submission":
+        return bool(re.fullmatch(r"yes|no|allowed|not allowed|permitted|not permitted", value, re.I))
+    if field == "category":
+        return bool(re.fullmatch(r"goods|services|works", value, re.I))
+    if field == "procedure":
+        return bool(re.search(r"\b(?:open|restricted|competitive|negotiated|direct|selective)\b.*\bprocedure\b", value, re.I))
+    if field == "enterprise_suitability":
+        return bool(re.search(r"\b(?:SMEs?|VCSEs?|enterprises?|organisations?|organizations?)\b", value, re.I))
+    if field == "language":
+        return bool(re.search(r"\b(?:English|Welsh|Irish|French|German|Spanish|Italian|Dutch|Portuguese)\b", value, re.I))
+    if field == "award_criteria":
+        return bool(re.search(r"\d+(?:\.\d+)?\s*%", value))
+    if field.endswith("_reference") or field == "notice_identifier":
+        return bool(re.search(r"\d|[A-Z]{2,}[-/]", value))
+    return bool(re.search(r"[a-zA-Z]{3}", value)) and not bool(_label(value))
 
 
 def _lot(value):
@@ -64,6 +96,15 @@ def _intent(question):
     q = re.sub(r'"[^"]*"|“[^”]*”', " ", question).casefold()
     if _BAD.search(q):
         return None, None, None
+    if (re.search(r"\b(?:buyer|authority)\b.*\b(?:and|or)\b.*\b(?:supplier|bidder|contractor)\b", q)
+            or re.search(r"\b(?:supplier|bidder|contractor)\b.*\b(?:and|or)\b.*\b(?:buyer|authority)\b", q)
+            or re.search(r"\b(?:enquir\w*|clarification\w*)\b.*\b(?:and|or)\b.*\b(?:tender\w*|bid\w*)\b", q)
+            or re.search(r"\b(?:value|values|amount)\b.*\b(?:and|or)\b.*\b(?:date|deadline|location|reference)\b", q)):
+        return None, None, None
+    if re.search(r"\b(?:and|or)\b", q) and re.search(
+            r"\b(?:procedure type|main procurement category|contract locations?|notice identifier)\b"
+            r".*\b(?:and|or)\b.*\b(?:reference|deadline|dates?|value|location|category|procedure)\b", q):
+        return None, None, None
     lots = {_lot(m.group(1)) for m in re.finditer(r"\blot\s+(\d+|[a-z]\d*)\b", q)}
     if len(lots) > 1:
         return None, None, None
@@ -91,7 +132,7 @@ def _intent(question):
         field = "award_date"
     elif re.search(r"\baward\b.*\b(?:criteria|weight\w*)\b", q):
         field = "award_criteria"
-    elif re.search(r"\b(?:value|amount|worth)\b", q):
+    elif re.search(r"\b(?:values?|amount|worth)\b", q):
         if re.search(r"\b(?:awarded|award)\b", q):
             field = "award_value"
         elif re.search(r"\b(?:estimated|estimate|anticipated|estimated value)\b", q):
@@ -137,6 +178,7 @@ class ScopeIndex:
                 raise ValueError("Conflicting page text")
             prior[page] = item["text"]
         self.candidates = []
+        self.pages = pages
         for key, group in pages.items():
             self._index(dict(zip(_KEYS, key)), group)
 
@@ -186,26 +228,35 @@ class ScopeIndex:
             if parsed:
                 field, role, value = parsed
                 parts = [line]
-                if not value:
-                    values = []
-                    for following in lines[i + 1:i + 5]:
-                        if (following["page"] > parts[-1]["page"] + 1
-                                or following["section_lot"] != line["section_lot"]
-                                or following["section"] != line["section"]
-                                or _label(following["line"]) or _STOP.match(following["line"])):
+                values = [value] if value else []
+                for following in lines[i + 1:i + 7]:
+                    text = following["line"]
+                    if (following["page"] > parts[-1]["page"] + 1
+                            or following["section_lot"] != line["section_lot"]
+                            or following["section"] != line["section"]
+                            or _label(text) or _STOP.match(text) or _ABSENT.search(text)
+                            or len(text) > 300):
+                        break
+                    if not values:
+                        if field == "award_criteria" and re.search(r"\b(?:weight|weighting|description)\b", text, re.I):
+                            parts.append(following)
+                            continue
+                        if not _valid_value(field, text):
                             break
-                        if values and not re.match(r"^(?:[£€$]\s*\d|(?:including|excluding) VAT\b|"
-                                                   r"English$|Welsh$|French$|Irish$)", following["line"], re.I) and not (
-                                field == "enterprise_suitability" and re.search(
-                                    r"\b(?:SMEs?|VCSEs?|enterprises|organisations|organizations)\b",
-                                    following["line"], re.I)):
+                    else:
+                        continuation = (
+                            field in ("contract_value", "award_value") and bool(_MONEY.search(text))
+                            and bool(re.search(r"\b(?:including|excluding) VAT\b", text, re.I))
+                            or field == "enterprise_suitability" and bool(re.search(
+                                r"\b(?:SMEs?|VCSEs?|enterprises|organisations|organizations)\b", text, re.I))
+                            or field == "language" and _valid_value(field, text)
+                            or field == "award_criteria" and _valid_value(field, text))
+                        if not continuation:
                             break
-                        if following["line"] == line["line"] or len(following["line"]) > 300:
-                            break
-                        values.append(following["line"])
-                        parts.append(following)
-                    value = "\n".join(values)
-                if value:
+                    values.append(text)
+                    parts.append(following)
+                value = "\n".join(values)
+                if _valid_value(field, value):
                     self.candidates.append(dict(field=field, role=role, value=value,
                                                 scope=dict(meta), sources=source(parts),
                                                 section_lot=line["section_lot"]))
@@ -239,7 +290,23 @@ class ScopeIndex:
             q = question.casefold()
             if field in ("contract_value", "award_value") and "vat" in q:
                 required = [v for v in ("including vat", "excluding vat") if v in q]
+                if _VAT_PAIR.search(q):
+                    required = ["including vat", "excluding vat"]
                 if not required or not all(v in candidate["value"].casefold() for v in required):
+                    continue
+            if field == "eligibility":
+                stop = {"what", "which", "must", "shall", "supplier", "suppliers", "tenderer",
+                        "bidder", "minimum", "eligibility", "eligible", "qualification", "required",
+                        "requirements", "requirement", "contract", "tender", "provide", "have", "that"}
+                words = {w for w in re.findall(r"[a-z]{4,}", q) if w not in stop}
+                if not words.intersection(re.findall(r"[a-z]{4,}", candidate["value"].casefold())):
+                    continue
+            if field == "enterprise_suitability" and re.search(
+                    r"\b(?:two|2|both|categories|enterprises)\b", q):
+                v = candidate["value"].casefold()
+                sme = bool(re.search(r"\bsmes?\b|small and medium.sized", v))
+                vcse = bool(re.search(r"\bvcses?\b|voluntary|community|social enterprise", v))
+                if not (sme and vcse):
                     continue
             result.append(candidate)
         return {"candidates": result, "reason": "matched" if result else "no_scoped_field"}
@@ -247,3 +314,17 @@ class ScopeIndex:
     def accept(self, candidate, question, scope, *, cross_page=True):
         """Require exact indexed membership and all query constraints."""
         return candidate in self.query(question, scope, cross_page=cross_page)["candidates"]
+
+    def bind_source(self, source, scope):
+        """Verify a source is an exact slice of the specified indexed scope."""
+        if not isinstance(source, dict) or not isinstance(scope, dict):
+            return False
+        if not all(k in scope and source.get(k) == scope[k] for k in _KEYS):
+            return False
+        key = tuple(scope[k] for k in _KEYS)
+        page, start, end = (source.get(k) for k in ("page", "start", "end"))
+        if any(type(v) is not int for v in (page, start, end)):
+            return False
+        text = self.pages.get(key, {}).get(page)
+        return (isinstance(text, str) and 0 <= start < end <= len(text)
+                and source.get("quote") == text[start:end])

@@ -52,6 +52,29 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(src["quote"], text[src["start"]:src["end"]])
         self.assertFalse(index.query(q, META, cross_page=False)["candidates"])
         self.assertFalse(index.accept(candidate, q, META, cross_page=False))
+        q2 = "What estimated contract values are given excluding and including VAT?"
+        self.assertEqual(index.query(q2, META)["candidates"][0]["value"],
+                         "£100 excluding VAT\n£120 including VAT")
+        self.assertTrue(index.bind_source(candidate["sources"][1], META))
+        self.assertFalse(index.bind_source(dict(candidate["sources"][1], quote="£999"), META))
+
+    def test_reject_mixed_roles_and_untyped_continuation(self):
+        index = ScopeIndex([page(1, "Buyer name: Council\nSupplier reference: S-123\n"
+                                  "Total value (estimated)\nThis is a published notice on Find a Tender\n"
+                                  "£200 including VAT\nTender submission deadline\nUnknown")])
+        self.assertFalse(index.query("What are the buyer name and supplier reference?", META)["candidates"])
+        self.assertFalse(index.query("What is the estimated contract value?", META)["candidates"])
+        self.assertFalse(index.query("When is the tender submission deadline?", META)["candidates"])
+
+    def test_incomplete_suitability_and_criteria(self):
+        index = ScopeIndex([page(1, "Particular suitability\nSME\nAward criteria\nName Description Weighting")])
+        self.assertFalse(index.query("Which enterprise categories are suitable?", META)["candidates"])
+        self.assertFalse(index.query("What are the award criteria and weightings?", META)["candidates"])
+        both = ScopeIndex([page(1, "Particular suitability\nSME"),
+                           page(2, "VCSE")])
+        q = "Which enterprise categories are suitable?"
+        self.assertEqual(len(both.query(q, META)["candidates"][0]["sources"]), 2)
+        self.assertFalse(both.query(q, META, cross_page=False)["candidates"])
 
     def test_estimate_award_vat_and_version(self):
         index = ScopeIndex([page(1, "Total value (estimated): £100 excluding VAT\n"
