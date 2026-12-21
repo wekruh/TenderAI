@@ -2,7 +2,7 @@ import importlib.util
 import unittest
 from unittest.mock import patch
 
-from app.stage17_intent import route, rule_route
+from app.stage17_intent import _compatible, route, rule_route
 
 
 class IntentTests(unittest.TestCase):
@@ -55,6 +55,15 @@ class IntentTests(unittest.TestCase):
     def test_unknown_method(self):
         with self.assertRaises(ValueError):
             route("question", method="unknown")
+
+    def test_answer_type_compatibility(self):
+        self.assertFalse(_compatible("language", "can tenders be submitted electronically"))
+        self.assertTrue(_compatible("electronic_submission", "can tenders be submitted electronically"))
+        self.assertFalse(_compatible("notice_identifier", "when was the notice published"))
+        self.assertFalse(_compatible("reference", "what date was the notice published"))
+        self.assertFalse(_compatible("language", "when must the tender be submitted"))
+        self.assertTrue(_compatible("language", "which language may bidders use for submission"))
+        self.assertTrue(_compatible("submission_deadline", "when are tenders due"))
 
 
 if __name__ == "__main__":

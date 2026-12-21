@@ -104,6 +104,33 @@ def _safe(q):
                          r"winning|probability|eligibility|compare|versus|vs)\b", q)
 
 
+def _compatible(intent, q):
+    """Require the requested answer type and modality to fit the field."""
+    electronic = bool(re.search(r"\b(?:electronic(?:ally)?|online|digital(?:ly)?|portal)\b", q))
+    language = bool(re.search(r"\b(?:languages?|written|written in)\b", q))
+    identifier = bool(re.search(r"\b(?:identifier|identifiers|number|reference|identify|identifies)\b", q))
+    date = bool(re.search(r"\b(?:when|date|dates|deadline|due|closing)\b", q))
+    permission = bool(re.search(r"\b(?:can|may|allowed|permitted|possible)\b", q))
+    if electronic:
+        return intent == "electronic_submission" and not language and not identifier and not date
+    if intent == "electronic_submission":
+        return False
+    if language:
+        return intent == "language" and not identifier and not date
+    if intent == "language":
+        return False
+    if identifier:
+        return intent in ("notice_identifier", "reference") and not date
+    if intent in ("notice_identifier", "reference"):
+        return False
+    if date:
+        return intent in ("contract_dates", "enquiry_deadline", "submission_deadline",
+                          "award_decision")
+    if permission:
+        return False
+    return True
+
+
 def rule_route(question):
     q = _clean(question)
     if not _safe(q):
@@ -180,6 +207,8 @@ def route(question, method="semantic"):
     if literal and literal["intent"] != ranked[0]:
         return None
     intent = ranked[0]
+    if not _compatible(intent, q):
+        return None
     if intent == "reference" and re.search(r"\b(?:supplier|bidder|contractor)\b", q):
         return None
     if re.search(r"\bvat\b", q) and intent != "contract_value":
