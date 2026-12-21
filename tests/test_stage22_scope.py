@@ -95,6 +95,29 @@ class ScopeTests(unittest.TestCase):
                             page(2, "2.1.1 Scope\n£100")])
         self.assertFalse(index.query("What is the estimated value?", META)["candidates"])
 
+    def test_only_verified_next_page_header_allows_vat_join(self):
+        first = "Total value (estimated)\n£100 excluding VAT"
+        q = "What is the estimated value excluding and including VAT?"
+        good = ScopeIndex([page(1, first), page(2, "Page 2 to 9\n£120 including VAT")])
+        candidate = good.query(q, META)["candidates"][0]
+        self.assertEqual([s["page"] for s in candidate["sources"]], [1, 2])
+        for second in ("Page 3 to 9\n£120 including VAT",
+                       "Page 2 to 9\nContract dates (estimated)\n£120 including VAT",
+                       "Page 2 to 9\nLot 1: North\n£120 including VAT",
+                       "Page 2 to 9\n£120 excluding VAT"):
+            self.assertFalse(ScopeIndex([page(1, first), page(2, second)]).query(q, META)["candidates"])
+
+    def test_named_lots_never_fall_back_to_global(self):
+        text = ("Total value (estimated): £100\nLot 1: Music Materials\n"
+                "Total value (estimated): £40\nLot 2: Books\nTotal value (estimated): £60")
+        index = ScopeIndex([page(1, text)])
+        q = "What is the estimated value for the Music Materials lot?"
+        self.assertEqual(index.query(q, META)["candidates"][0]["value"], "£40")
+        self.assertEqual(index.query("What is the estimated value for the Unknown lot?", META)["reason"],
+                         "unresolved_named_lot")
+        dup = ScopeIndex([page(1, text.replace("Books", "Music Materials"))])
+        self.assertEqual(dup.query(q, META)["reason"], "ambiguous_named_lot")
+
 
 if __name__ == "__main__":
     unittest.main()

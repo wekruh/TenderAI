@@ -78,6 +78,23 @@ def _lot(value):
     return str(int(value)) if value.isdigit() else value
 
 
+def _title(value):
+    return " ".join(str(value).strip(" \"'“”‘’:-").casefold().split())
+
+
+def _named_lot(question):
+    """Return None for no named lot, empty for an unresolvable lot reference."""
+    if not re.search(r"\blot\b", question, re.I):
+        return None
+    if re.search(r"\blot\s+(?:\d+|[A-Z]\d*)\b", question, re.I):
+        return None
+    match = re.search(r"\b(?:for|of|in|under)\s+(?:the\s+)?([^?.,;:]+?)\s+lot\b",
+                      question, re.I)
+    if not match:
+        match = re.search(r"[“\"]([^”\"]+)[”\"]\s+lot\b", question, re.I)
+    return _title(match.group(1)) if match else ""
+
+
 def _lines(text):
     return [(m.group().strip(), m.start() + len(m.group()) - len(m.group().lstrip()),
              m.start() + len(m.group().rstrip()))
@@ -179,6 +196,7 @@ class ScopeIndex:
             prior[page] = item["text"]
         self.candidates = []
         self.pages = pages
+        self.lot_titles = {}
         for key, group in pages.items():
             self._index(dict(zip(_KEYS, key)), group)
 
@@ -211,6 +229,19 @@ class ScopeIndex:
                 lines.append(dict(line=line, page=page, start=start, end=end,
                                   section=section, section_lot=section_lot,
                                   section_source=section_source, lot_source=lot_source))
+        titles = self.lot_titles.setdefault(tuple(meta[k] for k in _KEYS), {})
+        for i, line in enumerate(lines):
+            match = _LOT.match(line["line"])
+            if not match:
+                continue
+            suffix = _title(line["line"][match.end():])
+            title = suffix
+            if not title and i + 2 < len(lines) and lines[i + 1]["line"].casefold().rstrip(":") == "title":
+                nxt = lines[i + 2]
+                if nxt["section_lot"] == line["section_lot"] and not _LOT.match(nxt["line"]):
+                    title = _title(nxt["line"])
+            if title and len(title) <= 120:
+                titles.setdefault(title, set()).add(line["section_lot"])
         def source(parts):
             out = []
             for part in parts:
@@ -231,6 +262,26 @@ class ScopeIndex:
                 values = [value] if value else []
                 for following in lines[i + 1:i + 7]:
                     text = following["line"]
+                    header = re.fullmatch(r"Page\s+(\d+)\s+to\s+(\d+)", text, re.I)
+                    if (header and field in ("contract_value", "award_value") and values
+                            and following["page"] == parts[-1]["page"] + 1
+                            and int(header.group(1)) == following["page"]
+                            and int(header.group(2)) >= following["page"]):
+                        # A printed page header is not evidence. Join only a
+                        # complementary VAT amount immediately after it.
+                        pos = lines.index(following)
+                        if pos + 1 >= len(lines):
+                            break
+                        nxt = lines[pos + 1]
+                        old = " ".join(values).casefold()
+                        new = nxt["line"].casefold()
+                        pair = (("excluding vat" in old and "including vat" in new)
+                                or ("including vat" in old and "excluding vat" in new))
+                        if (nxt["page"] == following["page"] and nxt["section"] == line["section"]
+                                and nxt["section_lot"] == line["section_lot"]
+                                and _MONEY.match(nxt["line"]) and pair):
+                            continue
+                        break
                     if (following["page"] > parts[-1]["page"] + 1
                             or following["section_lot"] != line["section_lot"]
                             or following["section"] != line["section"]
@@ -272,6 +323,21 @@ class ScopeIndex:
         if not field:
             return {"candidates": [], "reason": "unsupported_or_ambiguous_intent"}
         target = _lot(scope["lot_id"])
+        named = _named_lot(question)
+        if named is not None:
+            matching = set()
+            for key, titles in self.lot_titles.items():
+                meta = dict(zip(_KEYS, key))
+                if all(meta[k] == scope[k] for k in _KEYS if k != "lot_id"):
+                    matching.update(titles.get(named, set()))
+            if not matching:
+                return {"candidates": [], "reason": "unresolved_named_lot"}
+            if len(matching) != 1:
+                return {"candidates": [], "reason": "ambiguous_named_lot"}
+            named_id = next(iter(matching))
+            if target is not None and target != named_id:
+                return {"candidates": [], "reason": "lot_conflict"}
+            target = named_id
         if explicit_lot is not None:
             if target is not None and target != explicit_lot:
                 return {"candidates": [], "reason": "lot_conflict"}
