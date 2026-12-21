@@ -49,7 +49,7 @@ The sources were ingested from physical PDF pages with scoped KB retrieval of up
 
 ## Reproduction
 
-Private Stage 15 inputs and frozen fresh PDFs are required. Use new output filenames outside the repository. The fresh runner requires NumPy for offline semantic routing and pypdf for ingestion.
+The initial comparison and fresh tables describe archived outputs from before the final guard. Replaying the current revision uses the updated guard and may differ. The incremental command reproduces the final development-only variant. Private Stage 15 inputs and frozen fresh PDFs are required. Use new output filenames outside the repository. The fresh runner requires NumPy for offline semantic routing and pypdf for ingestion.
 
 ```powershell
 $b = "$env:LOCALAPPDATA\TenderAI-stage15\v2"
@@ -64,3 +64,4 @@ The targeted regression passed 66 tests, including 21 Stage 17 tests. The broad 
 ## Decision
 
 Keep application defaults unchanged. The incremental result is a development-only gain. A new procedure-disjoint evaluation and independent human review are needed before deployment. Preserve citations, uncertainty and original review status.
+
