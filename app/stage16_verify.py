@@ -41,6 +41,9 @@ def verify(question: str, answer: dict, evidence: list, prepared: dict) -> dict:
     text = answer.get("answer") or ""
     if not isinstance(text, str) or not _norm(text) or answer.get("status") == "abstain" or answer.get("insufficient"):
         return _abstain(answer, "insufficient")
+    if re.search(r"\b(?:actual(?:ly)?|final|ultimately|confirmed)\b", question, re.I) and re.search(
+            r"\b(?:estimated|estimate|planned|proposed)\b", text, re.I):
+        return _abstain(answer, "estimate_for_actual")
     items = scoped_evidence(question, evidence, prepared)
     if not items:
         return _abstain(answer, "unknown_scope")

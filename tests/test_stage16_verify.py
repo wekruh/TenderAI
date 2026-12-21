@@ -5,6 +5,11 @@ from app.stage16_verify import verify
 
 
 class VerifyTests(unittest.TestCase):
+    def test_estimate_cannot_answer_actual_question(self):
+        result = verify("What was the actual value?", {"answer": "Estimated value £120"}, [], {})
+        self.assertEqual(result["status"], "abstain")
+        self.assertEqual(result["guard_reason"], "estimate_for_actual")
+
     def setUp(self):
         self.item = dict(document_id="doc", procedure_id="proc", lot_id=None,
                          version="source", page=2,

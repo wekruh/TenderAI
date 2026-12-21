@@ -90,6 +90,10 @@ def select(question, evidence, prepared):
     if len(matches) != 1:
         return None
     _, label = matches[0]
+    # An estimated field cannot establish an actual or final value.
+    if re.search(r"\b(?:actual(?:ly)?|final|ultimately|confirmed)\b", question, re.I) and re.search(
+            r"estimated", label, re.I):
+        return None
     candidates = []
     for record in scoped_evidence(question, evidence, prepared):
         spans = [m for m in re.finditer(r"[^\r\n]+", record["text"]) if m.group().strip()]

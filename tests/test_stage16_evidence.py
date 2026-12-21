@@ -9,6 +9,10 @@ def record(text, page=1, **kw):
 
 
 class EvidenceSelectorTests(unittest.TestCase):
+    def test_actual_value_cannot_use_estimated_field(self):
+        a = record("Total value (estimated)\n£120")
+        self.assertIsNone(select("What is the actual estimated contract value?", [a], {}))
+
     def test_complete_values_and_quote(self):
         text = ("Total value (estimated)\n£120 excluding VAT\n£144 including VAT\n"
                 "Above the relevant threshold\nContract dates (estimated)\n1 July 2027 to 30 June 2030")
