@@ -407,7 +407,11 @@ def render(st, conn):
                     if st.button('Yanıt üret', key='flow_generate'):
                         try:
                             with st.spinner('Model yükleniyor ve yanıt üretiliyor. İlk çalıştırmada CPU üzerinde 1–3 dakika sürebilir…'):
-                                if combined:
+                                from app.live_scoped_qa import live_answer, display_result
+                                scoped = live_answer(conn, st.session_state.get('flow_hits_query', question), hits)
+                                if scoped is not None:
+                                    result = display_result(scoped, hits)
+                                elif combined:
                                     from app.grounded_qa import combined_base, generate_combined_answer
                                     model = get_model(combined_base(DEFAULT_BASE), None, 'cuda', True)
                                     result = generate_combined_answer(model, st.session_state.get('flow_hits_query', question), hits[:5])

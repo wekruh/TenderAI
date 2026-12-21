@@ -5,7 +5,7 @@ from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
 PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı belirt)', 'advanced_v3': 'Koşul odaklı (deneysel)', 'baseline': 'Baseline (soru + kanıt)'}
 
 
-def render_answer(st, question, hits):
+def render_answer(st, question, hits, conn=None):
     if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
         return
     use_nf4 = st.checkbox('Yerel CUDA NF4 ile yanıt üret', value=False,
@@ -23,6 +23,20 @@ def render_answer(st, question, hits):
            if maximum > minimum else maximum)
     if not st.button('Yanıt üret'):
         return
+    from app.live_scoped_qa import live_answer, display_result
+    scoped = live_answer(conn, question, hits) if conn is not None else None
+    if scoped is not None:
+        result = display_result(scoped, hits)
+    else:
+        result = None
+    if result is None:
+        result = _generate(st, question, hits, combined, use_nf4, prompt, top)
+    if result is None:
+        return
+    _render_result(st, result, combined, prompt)
+
+
+def _generate(st, question, hits, combined, use_nf4, prompt, top):
     try:
         from app.model_cache import get_model
         if combined:
@@ -32,16 +46,20 @@ def render_answer(st, question, hits):
                  if use_nf4 else get_model(DEFAULT_BASE, None))
     except ImportError:
         st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
-        return
+        return None
     except (OSError, ValueError, RuntimeError) as e:
         st.error(f'Model yüklenemedi: {e}')
-        return
+        return None
     with st.spinner('Yanıt üretiliyor…'):
         if combined:
             from app.grounded_qa import generate_combined_answer
             result = generate_combined_answer(model, question, hits[:top])
         else:
             result = generate_answer(model, question, hits[:top], prompt)
+    return result
+
+
+def _render_result(st, result, combined, prompt):
     if result.get('unsupported'):
         st.error('Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor.')
     if result.get('insufficient'):

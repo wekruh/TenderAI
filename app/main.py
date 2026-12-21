@@ -165,4 +165,4 @@ else:
   st.caption('Arama sonuçları uygunluk kararı değildir.')
   if hits:
    from app.answer_panel import render_answer
-   render_answer(st,q,hits)
+   render_answer(st,q,hits,conn=c)
