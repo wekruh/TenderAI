@@ -15,6 +15,9 @@ def candidate(field, value, quote, role="procurement"):
 
 
 class Index:
+    def query(self, question, scope, *, cross_page):
+        return {"reason": "no_scoped_field"}
+
     def accept(self, c, q, scope, *, cross_page):
         return c.get("scope") == scope
 
@@ -87,6 +90,23 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(self.run_verify("Which two enterprise categories are suitable?", [c])["status"], "abstain")
         c = candidate("contract_value", "£100", "Estimated value £100")
         self.assertEqual(self.run_verify("What is the value and when does it start?", [c])["status"], "abstain")
+
+    def test_required_examples_and_unrelated_eligibility(self):
+        c = candidate("eligibility", "Suppliers must provide insurance.",
+                      "Suppliers must provide insurance.", "supplier")
+        self.assertEqual(self.run_verify("What examples must suppliers provide?", [c])["status"], "abstain")
+        b = {"answer": "Two examples are required.", "sources": []}
+        r = verify("What examples must suppliers provide?", b, [c], SCOPE, Index(), mode="targeted")
+        self.assertEqual(r["answer"], b["answer"])
+        self.assertTrue(r["inherited_unverified"])
+
+    def test_named_lot_failure_never_inherits(self):
+        class MissingLot(Index):
+            def query(self, question, scope, *, cross_page):
+                return {"reason": "unresolved_named_lot"}
+        r = verify("What is the value for the named lot?", {"answer": "£100"}, [],
+                   SCOPE, MissingLot(), mode="targeted")
+        self.assertEqual(r["status"], "abstain")
 
     def test_strict_inheritance_requires_bound_nonempty_spans(self):
         text = "The service runs weekly."

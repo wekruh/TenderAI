@@ -4,8 +4,8 @@ import re
 from app.stage17_answer import _fail
 
 _SCOPE = ("document_id", "procedure_id", "lot_id", "version", "sha256")
-_EXAMPLE = re.compile(r"\b(?:for example|for instance|e\.g\.|illustrat\w*|hypothetical|"
-                      r"example|bidder\s+[A-Z])\b", re.I)
+_EXAMPLE = re.compile(r"\b(?:for example|for instance|illustrat\w*|hypothetical|"
+                      r"worked example|bidder\s+[A-Z])\b|\be\.g\.", re.I)
 _ACTUAL = re.compile(r"\b(?:actual(?:ly)?|ultimately|won|winner|awarded|paid|final)\b", re.I)
 _CONDITION = re.compile(r"\b(?:subject to|provided|if|unless|where|notify|notifying|"
                         r"confirmation|conditional|condition|upon)\b", re.I)
@@ -58,6 +58,16 @@ def _complete(question, candidate):
         if not (re.search(r"\b(?:sme\w*|small and medium)\b", value, re.I)
                 and re.search(r"\b(?:vcse\w*|voluntary|social enterprises)\b", value, re.I)):
             return False
+    if field == "eligibility":
+        stop = {"what", "which", "must", "shall", "should", "required", "requirement",
+                "requirements", "applicant", "applicants", "supplier", "suppliers",
+                "bidder", "bidders", "tenderer", "tenderers", "minimum", "eligibility",
+                "qualifications", "have", "does", "their", "with", "that", "this", "from",
+                "contract", "provide", "about", "under", "must", "shall"}
+        terms = set(re.findall(r"[a-z]{4,}", q)) - stop
+        evidence_terms = set(re.findall(r"[a-z]{4,}", value.casefold())) - stop
+        if not terms.intersection(evidence_terms):
+            return False
     if re.search(r"\b(?:unknown|not specified|not provided|as detailed|see (?:the )?tender documents)\b",
                  value, re.I):
         return False
@@ -96,6 +106,10 @@ def verify(question, baseline, candidates, scope, index, *, mode="verify"):
         raise ValueError("Unknown verification mode")
     if not isinstance(scope, dict) or any(k not in scope for k in _SCOPE):
         return _fail("incomplete_scope")
+    if mode == "targeted":
+        reason = index.query(question, scope, cross_page=True).get("reason")
+        if reason in {"unresolved_named_lot", "ambiguous_named_lot", "lot_conflict", "incomplete_scope"}:
+            return _fail(reason)
     accepted = []
     rejected = []
     for candidate in candidates or []:
@@ -110,7 +124,13 @@ def verify(question, baseline, candidates, scope, index, *, mode="verify"):
     if mode in {"verify", "targeted"} and accepted:
         # Conflicting values for the same requested field cannot be resolved by rank.
         groups = {(c.get("field"), c.get("role")) for c in accepted}
-        if len(groups) != 1 or len({_norm(c.get("value")) for c in accepted}) != 1:
+        if (mode == "targeted" and len(groups) == 1 and next(iter(groups))[0] == "eligibility"
+                and len({_norm(c.get("value")) for c in accepted}) > 1):
+            accepted = []
+            groups = set()
+        if not accepted:
+            pass
+        elif len(groups) != 1 or len({_norm(c.get("value")) for c in accepted}) != 1:
             return _fail("conflicting_candidates")
     if accepted:
         c = accepted[0]
@@ -120,8 +140,6 @@ def verify(question, baseline, candidates, scope, index, *, mode="verify"):
                 "uncertainty": "Unreviewed experimental extraction."}
     if mode != "verify" and isinstance(baseline, dict):
         if mode == "targeted":
-            if rejected:
-                return _fail("unsupported_scoped_candidate")
             # A baseline remains unverified. Only explicit contradictions in its
             # own source justify suppressing an otherwise unrelated answer.
             answer = baseline.get("answer")
