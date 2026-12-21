@@ -70,12 +70,35 @@ class VerificationTests(unittest.TestCase):
     def test_outside_domain_retains_only_unverified_provenance(self):
         baseline = {"answer": "The service runs weekly.", "status": "answered",
                     "sources": [dict(SCOPE, page=1, quote="The service runs weekly.")]}
-        r = verify("How often does the service run?", baseline, [], SCOPE, Index())
+        r = verify("How often does the service run?", baseline, [], SCOPE, Index(), mode="targeted")
         self.assertTrue(r["inherited_unverified"])
         self.assertEqual(r["sources"], baseline["sources"])
+        self.assertEqual(verify("How often does the service run?", baseline, [], SCOPE, Index())["status"], "abstain")
         baseline["sources"][0]["version"] = "other"
         self.assertEqual(verify("How often does the service run?", baseline, [], SCOPE, Index())["status"], "abstain")
-        self.assertEqual(verify("What is the contract value?", baseline, [], SCOPE, Index())["status"], "abstain")
+        self.assertEqual(verify("What is the contract value?", baseline, [], SCOPE, Index(),
+                                mode="targeted")["status"], "abstain")
+
+    def test_targeted_positive_conflict_and_partial_claims(self):
+        baseline = {"answer": "£53", "sources": [dict(SCOPE, quote="For example, £53")]}
+        self.assertEqual(verify("What is the maximum rate?", baseline, [], SCOPE, Index(),
+                                mode="targeted")["status"], "abstain")
+        c = candidate("enterprise_suitability", "SME", "Particular suitability SME")
+        self.assertEqual(self.run_verify("Which two enterprise categories are suitable?", [c])["status"], "abstain")
+        c = candidate("contract_value", "£100", "Estimated value £100")
+        self.assertEqual(self.run_verify("What is the value and when does it start?", [c])["status"], "abstain")
+
+    def test_strict_inheritance_requires_bound_nonempty_spans(self):
+        text = "The service runs weekly."
+        index = ScopeIndex.from_records([dict(SCOPE, kind="page", page=1, text=text)])
+        source = dict(SCOPE, page=1, start=0, end=len(text), quote=text)
+        baseline = {"answer": text, "status": "answered", "sources": [source]}
+        self.assertTrue(verify("How often does the service run?", baseline, [], SCOPE, index)
+                        ["inherited_unverified"])
+        for sources in ([], [{}], [dict(source, version="v2")], [dict(source, quote="wrong")]):
+            baseline["sources"] = sources
+            self.assertEqual(verify("How often does the service run?", baseline, [], SCOPE, index)
+                             ["status"], "abstain")
 
     def test_real_index_roles_lots_and_cross_page(self):
         def page(n, text):
@@ -91,7 +114,7 @@ class VerificationTests(unittest.TestCase):
         self.assertFalse(single)
         self.assertTrue(cross)
         self.assertEqual(verify(q, {}, cross, SCOPE, index)["status"], "answered")
-        q = "Which enterprises are particularly suitable?"
+        q = "What SME suitability is stated?"
         cs = index.query(q, SCOPE)["candidates"]
         self.assertEqual(verify(q, {}, cs, SCOPE, index)["status"], "answered")
         q = "What main procurement category is specified?"
