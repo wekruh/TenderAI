@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from app.stage17_answer import answer
+from app.stage17_answer import answer, hybrid
 
 
 def record(text, page=1, **overrides):
@@ -10,6 +10,26 @@ def record(text, page=1, **overrides):
 
 
 class Stage17AnswerTests(unittest.TestCase):
+    def test_inherited_out_of_domain_requires_scoped_quote(self):
+        item = record("The school seeks a managed catering service.")
+        source = {k: item[k] for k in ("document_id", "procedure_id", "lot_id", "version", "page")}
+        source["quote"] = item["text"]
+        baseline = dict(answer=item["text"], sources=[source], status="answered")
+        result = hybrid("What service does the school seek?", [item], {}, baseline)
+        self.assertTrue(result["inherited_unverified"])
+        self.assertEqual(result["answer"], baseline["answer"])
+        source["document_id"] = "other"
+        self.assertEqual(hybrid("What service does the school seek?", [item], {}, baseline)["status"], "abstain")
+
+    def test_typed_rejections_cannot_inherit(self):
+        item = record("Total value (estimated)\n£100 excluding VAT")
+        source = {k: item[k] for k in ("document_id", "procedure_id", "lot_id", "version", "page")}
+        source["quote"] = item["text"]
+        baseline = dict(answer="£100 excluding VAT", sources=[source], status="answered")
+        q = "What estimated contract values are given including and excluding VAT?"
+        self.assertEqual(hybrid(q, [item], {}, baseline, "rules")["status"], "abstain")
+        self.assertEqual(hybrid("What bank account should be used?", [item], {}, baseline)["status"], "abstain")
+
     def test_unrelated_bank_account_never_uses_organisation_identifier(self):
         item = record("Public Procurement Organisation Number\nPBCG-9824-CBNP")
         q = "What bank account number should the supplier use?"

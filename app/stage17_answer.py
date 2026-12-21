@@ -159,3 +159,53 @@ def answer(question, evidence, prepared, mode="retry"):
     return {"answer": value, "sources": [source], "status": "answered", "route": mode,
             "insufficient": False, "guard_reason": "typed_field",
             "uncertainty": "Unreviewed experimental extraction."}
+
+
+_TYPED_DOMAIN = re.compile(
+    r"\b(?:dates?|deadlines?|due|submitted|submission|submit|electronic\w*|"
+    r"VAT|values?|cost|price|money|amount|category|procedure|locations?|"
+    r"languages?|identifier|reference|award|enquir\w*|clarification\w*)\b", re.I)
+_UNSAFE = re.compile(
+    r"\b(?:bank|banking|account|iban|swift|payment|accounting|"
+    r"organisation number|organization number|actual|final|confirmed|"
+    r"not|never|unless|except|without|unknown|insufficient)\b", re.I)
+_POLAR = re.compile(r"^\s*(?:is|are|was|were|do|does|did|can|could|will|would|should|has|have)\b", re.I)
+
+
+def hybrid(question, evidence, prepared, baseline, mode="retry"):
+    """Prefer typed evidence. Inherit only out-of-domain, source-bound text.
+
+    Inherited text remains unverified. This policy deliberately excludes typed
+    domains even when the router abstains or a typed field conflicts.
+    """
+    result = answer(question, evidence, prepared, mode)
+    if result.get("status") == "answered":
+        return result
+    if (_TYPED_DOMAIN.search(question) or _UNSAFE.search(question)
+            or _POLAR.search(question) or re.search(
+                r"\b(?:and|or|all|both|list|documents|requirements|criteria|options|conditions)\b",
+                question, re.I)):
+        return result
+    if not isinstance(baseline, dict) or baseline.get("status") == "abstain" or baseline.get("insufficient"):
+        return result
+    text = baseline.get("answer")
+    sources = baseline.get("sources") or []
+    if not isinstance(text, str) or not text.strip() or not sources or _UNSAFE.search(text):
+        return result
+    if re.match(r"\s*(?:yes|no)\b", text, re.I):
+        return result
+    items = scoped_evidence(question, evidence, prepared)
+    keys = ("document_id", "procedure_id", "lot_id", "version", "page")
+    norm = lambda s: " ".join(str(s or "").casefold().split())
+    for source in sources:
+        if not isinstance(source, dict) or not source.get("quote"):
+            return result
+        quote = norm(source["quote"])
+        if not any(all(source.get(k) == item.get(k) for k in keys)
+                   and quote in norm(item.get("text")) for item in items):
+            return result
+    # Require the inherited answer itself to occur within a cited quote.
+    if not any(norm(text).rstrip(".") in norm(s["quote"]) for s in sources):
+        return result
+    return dict(baseline, inherited_unverified=True,
+                uncertainty="Inherited unverified answer. Independent review required.")
