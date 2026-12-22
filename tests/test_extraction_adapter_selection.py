@@ -55,7 +55,7 @@ class AdapterSelectionTests(unittest.TestCase):
         self.assertEqual(local_model.adapter_base_path('base', None), 'base')
         model = local_model.LocalModel(adapter=None)
         model.model = object()
-        with self.assertRaisesRegex(RuntimeError, 'Adaptör istendi'):
+        with self.assertRaisesRegex(RuntimeError, 'adapter was requested'):
             model.chat([], adapter=True)
         self.config.write_text(json.dumps({'base_model_name_or_path': local_model.V3_BASE, 'revision': None}))
         with patch.object(local_model, 'V3_ADAPTER', str(self.root / 'other')):
@@ -63,7 +63,7 @@ class AdapterSelectionTests(unittest.TestCase):
 
     def test_local_snapshot_missing_is_reported(self):
         with patch('huggingface_hub.snapshot_download', side_effect=FileNotFoundError('missing')):
-            with self.assertRaisesRegex(FileNotFoundError, 'yerel önbellekte'):
+            with self.assertRaisesRegex(FileNotFoundError, 'local cache'):
                 local_model.adapter_base_path(local_model.V3_BASE, self.adapter)
 
 
@@ -81,7 +81,7 @@ class ExtractionPresetTests(unittest.TestCase):
             return nullcontext()
 
         def selectbox(self, label, options):
-            return self.preset if label == 'Çıkarma modeli' else options[0]
+            return self.preset if label == 'Extraction model' else options[0]
 
         def text_input(self, label, value, **kwargs):
             if label == 'Base model':
@@ -111,7 +111,7 @@ class ExtractionPresetTests(unittest.TestCase):
             extraction_page.render(ui)
             self.assertTrue(ui.disabled)
             self.assertEqual(ui.base, local_model.V3_BASE)
-            ui = self.UI('Yalnızca temel model')
+            ui = self.UI('Base model only')
             extraction_page.render(ui)
             self.assertFalse(ui.disabled)
 

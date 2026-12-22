@@ -1,16 +1,22 @@
 """Grounded answer from retrieved pages, on any platform (replaces the macOS-only MLX call)."""
+import os
+
 from core.generation.answer import generate_answer
 from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
 
-PROMPT_LABELS = {'advanced': 'Gelişmiş (JSON, atıf zorunlu, yetersiz kanıtı belirt)', 'advanced_v3': 'Koşul odaklı (deneysel)', 'baseline': 'Baseline (soru + kanıt)'}
+PROMPT_LABELS = {'advanced': 'Advanced (JSON, citations required, flag insufficient evidence)', 'advanced_v3': 'Condition-focused (experimental)', 'baseline': 'Baseline (question + evidence)'}
 
 
 def render_answer(st, question, hits, conn=None):
-    if not st.checkbox('Bu kaynaklardan üretici yanıt oluştur'):
+    if not st.checkbox('Generate an answer from these sources'):
         return
-    use_nf4 = st.checkbox('Yerel CUDA NF4 ile yanıt üret', value=False,
-                          help='CUDA ve bitsandbytes gerekir. C+ temel modeli adaptörsüz kullanır.')
-    combined = use_nf4 and st.checkbox('Deneysel birleşik kaynak yanıtı (C+)', value=False)
+    from app.model_cache import demo_nf4
+    use_nf4 = st.checkbox('Generate an answer with local CUDA NF4', value=demo_nf4(),
+                          help='Requires CUDA and bitsandbytes. C+ uses the base model without an adapter.')
+    scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
+    direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4())
+    short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4())
+    combined = use_nf4 and st.checkbox('Experimental combined source answer (C+)', value=False)
     prompt = ('advanced' if combined else
               st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True))
     from core.generation.scoped_qa import named_comparison_procedures
@@ -18,74 +24,122 @@ def render_answer(st, question, hits, conn=None):
     comparison = named_comparison_procedures(question, procedures)
     maximum = min(5, len(hits))
     minimum = min(len(comparison), maximum) if comparison else 1
-    top = (maximum if combined else st.slider('Modele verilecek kaynak sayısı', minimum, maximum,
+    top = (maximum if combined else st.slider('Number of sources to provide to the model', minimum, maximum,
                      maximum if comparison else min(3, maximum))
            if maximum > minimum else maximum)
-    if not st.button('Yanıt üret'):
+    if not st.button('Generate answer'):
         return
     from app.live_scoped_qa import live_answer, display_result
-    scoped = live_answer(conn, question, hits) if conn is not None else None
+    scoped = None if direct else (live_answer(conn, question, hits) if conn is not None else None)
     if scoped is not None:
         result = display_result(scoped, hits)
     else:
         result = None
+    generator_used = direct or scoped is None
     if result is None:
-        result = _generate(st, question, hits, combined, use_nf4, prompt, top)
+        generator_used = True
+        result = _generate(st, question, hits, combined, use_nf4, prompt, top, short)
     if result is None:
         return
+    if not combined:
+        st.caption(_answer_source_label(generator=generator_used))
     _render_result(st, result, combined, prompt)
 
 
-def _generate(st, question, hits, combined, use_nf4, prompt, top):
+def _answer_source_label(generator):
+    if not generator:
+        return 'Answer source: rule-based inference (generative model not used)'
+    from pathlib import Path
+    import json
+    base = DEFAULT_BASE
+    path = Path(base).expanduser()
+    label = base
+    if path.is_dir() and len(path.name) == 40 and all(ch in '0123456789abcdefABCDEF' for ch in path.name):
+        try:
+            config = json.loads((path / 'config.json').read_text(encoding='utf-8'))
+            tokenizer = json.loads((path / 'tokenizer_config.json').read_text(encoding='utf-8'))
+            if (config.get('model_type') == 'qwen2' and config.get('hidden_size') == 2048
+                    and config.get('num_hidden_layers') == 36 and tokenizer.get('chat_template')):
+                label = 'Qwen2.5-3B-Instruct'
+            else:
+                label = path.name
+        except (OSError, ValueError, TypeError):
+            label = path.name
+    return f'Answer source: generative model ({label}, adapter disabled)'
+
+
+def _generate(st, question, hits, combined, use_nf4, prompt, top, short=False):
     try:
-        from app.model_cache import get_model
+        from app.model_cache import demo_nf4, get_answer_model, get_model
         if combined:
             from app.grounded_qa import combined_base
         base = combined_base(DEFAULT_BASE) if combined else DEFAULT_BASE
-        model = (get_model(base, None if combined else DEFAULT_ADAPTER or None, 'cuda', True)
-                 if use_nf4 else get_model(DEFAULT_BASE, None))
+        if combined:
+            model = (get_model(base, None, 'cuda', True) if use_nf4
+                     else get_model(DEFAULT_BASE, None))
+        elif use_nf4 and not demo_nf4():
+            model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER or None, 'cuda', True)
+        elif not use_nf4 and demo_nf4():
+            model = get_model(DEFAULT_BASE, None)
+        else:
+            model = get_answer_model()
     except ImportError:
-        st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
+        st.error('Model dependencies are missing: pip install -r requirements-model.txt')
         return None
     except (OSError, ValueError, RuntimeError) as e:
-        st.error(f'Model yüklenemedi: {e}')
+        st.error(f'Model loading failed: {e}')
         return None
-    with st.spinner('Yanıt üretiliyor…'):
+    with st.spinner('Generating answer…'):
         if combined:
             from app.grounded_qa import generate_combined_answer
             result = generate_combined_answer(model, question, hits[:top])
         else:
             result = generate_answer(model, question, hits[:top], prompt)
+        if short:
+            from core.generation.short_answer import generate_short_answer
+            result = dict(result, short_answer=generate_short_answer(model, question, result))
     return result
+
+
+def render_supported_answer(st, result, combined):
+    st.subheader('Answer')
+    if combined:
+        st.caption('Experimental C+ · ' + result.get('answer_mode', 'advanced'))
+    short = result.get('short_answer')
+    if short:
+        st.subheader('Short answer (generative model)')
+        st.text(short)
+    elif short == '':
+        st.caption('The short answer could not be verified against the source and was not shown.')
+    if result.get('answer_mode') == 'source_selection':
+        st.subheader('Source quotation')
+    st.write(result['answer'] or '(empty)')
+    for excerpt in result.get('source_excerpts', []):
+        st.caption(f"Source context · {excerpt['document']} p.{excerpt['page']}")
+        st.text(excerpt['text'])
 
 
 def _render_result(st, result, combined, prompt):
     if result.get('unsupported'):
-        st.error('Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor.')
+        st.error('Could not verify this in the sources. The model output is not shown as an answer.')
     if result.get('insufficient'):
-        st.info('Yetersiz kanıt')
+        st.info('Insufficient evidence')
     if not result.get('unsupported') and not result.get('insufficient'):
-        st.subheader('Yanıt')
-        if combined:
-            st.caption('Deneysel C+ · ' + result.get('answer_mode', 'advanced'))
-        st.write(result['answer'] or '(boş)')
-        for excerpt in result.get('source_excerpts', []):
-            st.caption(f"Kaynak bağlamı · {excerpt['document']} s.{excerpt['page']}")
-            st.text(excerpt['text'])
+        render_supported_answer(st, result, combined)
     if result['uncertainty']:
-        st.caption('Belirsizlik: ' + result['uncertainty'])
+        st.caption('Uncertainty: ' + result['uncertainty'])
     if (prompt in ('advanced', 'advanced_v3') and not result.get('json_valid', False)
             and result.get('answer_mode') not in ('source_selection', 'experimental_quoted_generation', 'experimental_window_selection')):
-        st.warning('Model istenen JSON biçiminde yanıt vermedi; yanıt gösterilmiyor.')
-    ok = ', '.join(f'{d or "?"} s.{p}' for d, p in result['valid_citations'])
-    bad = ', '.join(f'{d or "?"} s.{p}' for d, p in result['invalid_citations'])
+        st.warning('The model did not respond in the requested JSON format; the answer is not shown.')
+    ok = ', '.join(f'{d or "?"} p.{p}' for d, p in result['valid_citations'])
+    bad = ', '.join(f'{d or "?"} p.{p}' for d, p in result['invalid_citations'])
     if ok:
-        st.success('Getirilen sayfalarla eşleşen atıflar: ' + ok)
+        st.success('Citations matching retrieved pages: ' + ok)
     if bad:
-        st.error('Getirilen sayfalarda olmayan atıflar (uydurma olabilir): ' + bad)
+        st.error('Citations not found on retrieved pages (may be fabricated): ' + bad)
     if not result['citations'] and not result['insufficient']:
-        st.warning('Yanıtta atıf yok.')
+        st.warning('The answer contains no citations.')
     if not result.get('unsupported'):
-        with st.expander('Ham model çıktısı'):
+        with st.expander('Raw model output'):
             st.code(result['raw'])
-    st.warning('Model çıktısı otomatik olarak doğrulanmış değildir; kaynak sayfalarını kontrol edin. Uygunluk kararı değildir.')
+    st.warning('The model output is not automatically verified. Check the source pages. This is not an eligibility decision.')

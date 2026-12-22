@@ -29,18 +29,18 @@ def search_pages(database, question, limit=5):
 
 
 def main():
-    st.title("TenderAI · Offline kaynak araması")
-    st.info("Yedek mod kaynak parçalarını gösterir. Üretici yanıt veya uygunluk kararı vermez.")
-    question = st.text_input("İngilizce arama sorusu")
-    if st.button("Kaynakları ara") and question.strip():
+    st.title("TenderAI · Offline source search")
+    st.info("Backup mode shows source chunks. It does not generate answers or make eligibility decisions.")
+    question = st.text_input("Search question in English")
+    if st.button("Search sources") and question.strip():
         results = search_pages(Path(os.environ["TENDERAI_DEMO_STATE"]) /
                                "data/processed/tenderai.sqlite", question)
         if not results:
-            st.warning("Eşleşen kaynak bulunamadı.")
+            st.warning("No matching sources found.")
         for (document, page, text, procedure, url), _ in results:
-            st.subheader(f"{procedure or document[:12]} · Sayfa {page}")
+            st.subheader(f"{procedure or document[:12]} · Page {page}")
             st.text(text)
-            st.caption(f"Belge: {document} · Kaynak: {url or 'bilinmiyor'}")
+            st.caption(f"Document: {document} · Source: {url or 'Unknown'}")
 
 
 if __name__ == "__main__":

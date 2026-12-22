@@ -17,13 +17,13 @@ def combined_base(base):
     folder = Path(base).expanduser()
     manifest = folder / 'reshard_manifest.json'
     if not folder.is_dir() or not manifest.is_file():
-        raise ValueError('C+ için doğrulanmış yerel sharded temel model yolu gerekli.')
+        raise ValueError('A verified local sharded base model path is required for C+.')
     data = manifest.read_bytes()
     if hashlib.sha256(data).hexdigest() != MANIFEST_SHA256:
-        raise ValueError('C+ temel model manifest özeti eşleşmiyor.')
+        raise ValueError('The C+ base model manifest digest does not match.')
     info = json.loads(data)
     if info.get('source_revision') != BASE_REVISION or not info.get('exact_tensor_comparison'):
-        raise ValueError('C+ temel model revizyonu doğrulanamadı.')
+        raise ValueError('The C+ base model revision could not be verified.')
     return str(folder)
 
 

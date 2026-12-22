@@ -36,7 +36,8 @@ class AppFlowTests(unittest.TestCase):
             patch('database.store.seed', return_value=None),
             patch('app.search_cache.get_search', return_value=FakeSearch()),
             patch.dict(sys.modules, {'core.models.local_model': __import__('types').SimpleNamespace(DEFAULT_ADAPTER='adapter', DEFAULT_BASE='base')}),
-            patch.dict(sys.modules, {'app.model_cache': __import__('types').SimpleNamespace(get_model=lambda *args: object())}),
+            patch.dict(sys.modules, {'app.model_cache': __import__('types').SimpleNamespace(
+                get_model=lambda *args: object(), get_answer_model=lambda: object(), demo_nf4=lambda: False)}),
             patch('core.generation.answer.generate_answer', return_value={
                 'answer': 'Verified test answer', 'citations': [('doc-1', 3)],
                 'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
@@ -77,73 +78,73 @@ class AppFlowTests(unittest.TestCase):
         button.click().run()
 
     def test_integrated_flow_profile_notice_requirements_scenario_question(self):
-        self.assertIn('Akış', [r.value for r in self.app.radio])
+        self.assertIn('Flow', [r.value for r in self.app.radio])
         # Create a company.
         self.app.text_input[0].set_value('FlowCo')
         self.app.text_area[0].set_value('{"iso27001": {"value": true}}')
-        self._click('Profil kaydet')
+        self._click('Save profile')
         self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
         self.assertEqual(self.conn.execute("select count(*) from companies where id='FlowCo'").fetchone()[0], 1)
         self.assertEqual(self.conn.execute("select count(*) from companies where id='FlowCo'").fetchone()[0], 1)
         # Edit the prefilled existing profile.
         self.app.text_area[0].set_value('{"iso27001": {"value": false}}')
-        self._click('Profil kaydet')
+        self._click('Save profile')
         self.assertIn('false', self.conn.execute("select profile_json from companies where id='FlowCo'").fetchone()[0])
         # The notice flow reports the full result set rather than hiding entries after 100.
-        self.assertTrue(any('167 TED ilanı' in x.value and '167 / 167 prosedür gösteriliyor' in x.value for x in self.app.caption))
+        self.assertTrue(any('167 TED notices' in x.value and '167 / 167 procedures shown' in x.value for x in self.app.caption))
         # A procedure with a document and requirement but no notice remains selectable.
-        choice = next(x for x in self.app.selectbox if x.label == 'Prosedür seçin')
-        choice.select('Belgeli ve şartlı ihaleler · EUROHPC/2026/OP/0004 · HPC infrastructure call · 1 belge · 1 şart').run()
+        choice = next(x for x in self.app.selectbox if x.label == 'Select a procedure')
+        choice.select('Notices with documents and criteria · EUROHPC/2026/OP/0004 · HPC infrastructure call · 1 document · 1 criterion').run()
         self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
         self.assertTrue(any('High performance computing capacity required' in str(x.value) for x in self.app.dataframe))
         self.assertTrue(any('https://example.test/eurohpc.pdf' in str(x.value) for x in self.app.dataframe))
         # Search matches the procedure identifier even though no notice has it.
-        next(x for x in self.app.text_input if x.label == 'İlanlarda ara').set_value('EUROHPC').run()
-        choice = next(x for x in self.app.selectbox if x.label == 'Prosedür seçin')
+        next(x for x in self.app.text_input if x.label == 'Search notices').set_value('EUROHPC').run()
+        choice = next(x for x in self.app.selectbox if x.label == 'Select a procedure')
         self.assertEqual(len(choice.options), 1)
         self.assertIn('EUROHPC/2026/OP/0004', choice.options[0])
         # Unknown result must be visible and remain unknown for an empty company profile.
-        company_selector = next(x for x in self.app.selectbox if x.label == 'Profil seçin veya oluşturun')
-        company_selector.select('FlowCo (temsili)').run()
-        next(x for x in self.app.text_area if x.label == 'Şirket bilgileri JSON').set_value('{}')
-        self._click('Profil kaydet')
+        company_selector = next(x for x in self.app.selectbox if x.label == 'Select or create a profile')
+        company_selector.select('FlowCo (synthetic)').run()
+        next(x for x in self.app.text_area if x.label == 'Company facts JSON').set_value('{}')
+        self._click('Save profile')
         self.assertTrue(any('High performance computing capacity required' in str(x.value) for x in self.app.dataframe))
         # Scenario changes are saved and the comparison action calls the core engine.
-        next(x for x in self.app.text_area if x.label == 'Varsayımsal değişiklik JSON').set_value('{"iso27001": {"value": true}}')
-        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
+        next(x for x in self.app.text_area if x.label == 'Hypothetical changes JSON').set_value('{"iso27001": {"value": true}}')
+        next(x for x in self.app.button if x.label == 'Save scenario').click().run()
         self.assertEqual(self.conn.execute('select count(*) from scenarios').fetchone()[0], 1)
-        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Senaryo 1').run()
-        next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
+        next(x for x in self.app.multiselect if x.label == 'Scenarios to compare').select('Scenario 1').run()
+        next(x for x in self.app.button if x.label == 'Compare scenarios').click().run()
         self.assertTrue(any('Baseline' in str(x.value) for x in self.app.markdown))
         # With one scenario the combined result equals that scenario, so it is not shown twice.
         self.assertFalse(any('Combined scenario' in str(x.value) for x in self.app.markdown))
-        self.assertTrue(any('Yeni karşılanan şartlar:' in str(x.value) for x in self.app.markdown))
-        self.assertTrue(any('Seçilen prosedür' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Newly satisfied criteria:' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Selected procedure' in str(x.value) for x in self.app.markdown))
         # Scoped question uses a mocked retriever and unavailable model path.
-        self.app.text_input[-1].set_value('Kaynak nedir?')
-        next(x for x in self.app.button if x.label == 'Kaynakları ara').click().run()
+        self.app.text_input[-1].set_value('What is the source?')
+        next(x for x in self.app.button if x.label == 'Search sources').click().run()
         self.assertTrue(any('Tender text excerpt' in x.value for x in self.app.text))
         self.assertTrue(any(x.key == 'flow_generate_answer' for x in self.app.checkbox))
         next(x for x in self.app.checkbox if x.key == 'flow_generate_answer').check().run()
         self.assertTrue(any(x.key == 'flow_generate' for x in self.app.button))
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
         self.assertTrue(any(x.value == 'Verified test answer' for x in self.app.markdown))
-        self.assertTrue(any('doc-1 s.3' in x.value for x in self.app.success))
+        self.assertTrue(any('doc-1 p.3' in x.value for x in self.app.success))
         self.patch_mocks[5].return_value = {
             'answer': 'Invented award winner', 'citations': [('doc-1', 3)],
             'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
             'uncertainty': '', 'json_valid': True, 'insufficient': False,
             'unsupported': True, 'raw': '{}'}
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
-        self.assertTrue(any('Kaynaklarda doğrulanamadı' in x.value for x in self.app.warning))
+        self.assertTrue(any('Could not verify this in the sources' in x.value for x in self.app.warning))
         self.assertFalse(any(x.value == 'Invented award winner' for x in self.app.markdown))
         # Editing a question invalidates the old evidence before another search.
-        next(x for x in self.app.text_input if x.label == 'Sorunuz').set_value('Yeni soru?').run()
+        next(x for x in self.app.text_input if x.label == 'Your question').set_value('New question?').run()
         self.assertNotIn('flow_hits', self.app.session_state)
         self.assertFalse(any(x.key == 'flow_generate' for x in self.app.button))
         self.assertEqual(self.patch_mocks[1].call_count, 1, 'schema seed runs once across Streamlit reruns')
 
-    def test_form_inputs_turkish_labels_and_scenario_table(self):
+    def test_form_inputs_english_labels_and_scenario_table(self):
         """Demo path from docs/DEMO.md with form fields instead of JSON."""
         c = self.conn
         expr = {'op': 'or', 'args': [
@@ -153,40 +154,40 @@ class AppFlowTests(unittest.TestCase):
         c.commit()
         self.app.run()
         self.app.text_input[0].set_value('Demo SME')
-        next(x for x in self.app.number_input if x.label == 'Ortalama yıllık ciro (son 2 yıl)').set_value(500000.0)
-        next(x for x in self.app.number_input if x.label == 'Son yıl cirosu').set_value(600000.0)
-        self._click('Profil kaydet')
+        next(x for x in self.app.number_input if x.label == 'Average annual turnover (last 2 years)').set_value(500000.0)
+        next(x for x in self.app.number_input if x.label == 'Latest-year turnover').set_value(600000.0)
+        self._click('Save profile')
         self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
         saved = json.loads(c.execute("select profile_json from companies where id='Demo SME'").fetchone()[0])
         self.assertEqual(saved['turnover_latest_year'], {'value': 600000.0, 'currency': 'EUR'})
-        next(x for x in self.app.text_input if x.label == 'İlanlarda ara').set_value('EUROHPC').run()
+        next(x for x in self.app.text_input if x.label == 'Search notices').set_value('EUROHPC').run()
         self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
         frames = self._frames()
-        self.assertIn('⚪ Bilinmiyor', frames)
+        self.assertIn('⚪ Unknown', frames)
         self.assertNotIn('not_satisfied', frames)
-        self.assertTrue(any('insan onayından geçmedi' in str(x.value) for x in self.app.warning))
-        self.assertTrue(any('ortalama yıllık ciro > 650.000 EUR (2 yıl) VEYA son yıl cirosu > 650.000 EUR' in str(x.value) for x in self.app.markdown))
+        self.assertTrue(any('Draft (not human reviewed)' in str(x.value) for x in self.app.warning))
+        self.assertTrue(any('average annual turnover > 650,000 EUR (2 years) OR latest-year turnover > 650,000 EUR' in str(x.value) for x in self.app.markdown))
         # Scenario through the form: latest-year turnover 700,000 EUR.
-        next(x for x in self.app.text_input if x.label == 'Senaryo adı').set_value('Ciro artışı')
+        next(x for x in self.app.text_input if x.label == 'Scenario name').set_value('Turnover increase')
         next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(700000.0)
-        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
+        next(x for x in self.app.button if x.label == 'Save scenario').click().run()
         self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
-        changes = json.loads(c.execute("select changes_json from scenarios where name='Ciro artışı'").fetchone()[0])
+        changes = json.loads(c.execute("select changes_json from scenarios where name='Turnover increase'").fetchone()[0])
         self.assertEqual(changes, {'turnover_latest_year': {'value': 700000.0, 'currency': 'EUR'}})
-        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').select('Ciro artışı').run()
-        next(x for x in self.app.button if x.label == 'Karşılaştır senaryoları').click().run()
+        next(x for x in self.app.multiselect if x.label == 'Scenarios to compare').select('Turnover increase').run()
+        next(x for x in self.app.button if x.label == 'Compare scenarios').click().run()
         frames = self._frames()
-        self.assertTrue(any('Ciro artışı · taslak hesap' in x.value.columns for x in self.app.dataframe))
-        self.assertIn('İfade hesabı olumlu (doğrulanmadı)', frames)
+        self.assertTrue(any('Turnover increase · draft preview' in x.value.columns for x in self.app.dataframe))
+        self.assertIn('Satisfied (not verified)', frames)
         self.assertNotIn('🟢 Karşılanıyor ⬆', frames)
         # Changing the selection clears the previous comparison.
-        next(x for x in self.app.multiselect if x.label == 'Karşılaştırılacak senaryolar').set_value([]).run()
+        next(x for x in self.app.multiselect if x.label == 'Scenarios to compare').set_value([]).run()
         self.assertNotIn('flow_growth_outputs', self.app.session_state)
         # An empty scenario is refused instead of saved.
-        next(x for x in self.app.text_input if x.label == 'Senaryo adı').set_value('Boş')
+        next(x for x in self.app.text_input if x.label == 'Scenario name').set_value('Boş')
         next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(None)
-        next(x for x in self.app.button if x.label == 'Senaryoyu kaydet').click().run()
-        self.assertTrue(any('En az bir değişiklik' in x.value for x in self.app.error))
+        next(x for x in self.app.button if x.label == 'Save scenario').click().run()
+        self.assertTrue(any('Enter at least one change' in x.value for x in self.app.error))
 
 
 if __name__ == '__main__':

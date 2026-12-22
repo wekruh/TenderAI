@@ -2,7 +2,7 @@
 import streamlit as st
 
 
-@st.cache_resource(show_spinner='Arama modeli yükleniyor…')
+@st.cache_resource(show_spinner='Loading search model…')
 def get_search():
     from core.retrieval.search import Search
     return Search()

@@ -86,15 +86,22 @@ def main():
     parser.add_argument('--data', type=Path, default=DEFAULT_DATA)
     parser.add_argument('--train', type=Path, default=ROOT / 'data/finetune/v4/train.jsonl')
     parser.add_argument('--synthetic', action='store_true', help='Evaluate a synthetic split supplied with --data')
+    parser.add_argument('--verified-reshard', action='store_true', help='Use the verified lossless V8 local re-shard')
     args = parser.parse_args()
     if args.model_path.resolve().name != REVISION:
         parser.error('Pinned model snapshot required')
+    if args.verified_reshard:
+        from finetune.reshard_v8 import verify_derived
+        if digest(args.model_path / 'reshard_manifest.json') != 'da50cc92b33bb74eb5164b2674215e04c28fa0a0ca8df728190d54aa430c30fc':
+            parser.error('Re-shard manifest mismatch')
+        verify_derived(args.model_path)
     config = args.adapter / 'adapter_config.json'
     weights = args.adapter / 'adapter_model.safetensors'
     if not config.is_file() or not weights.is_file():
         parser.error('Adapter files required')
     base = json.loads(config.read_text(encoding='utf-8')).get('base_model_name_or_path')
-    if base != BASE_ID and (not base or Path(base).resolve() != args.model_path.resolve()):
+    pinned_parent = bool(args.verified_reshard and base and Path(base).resolve().name == REVISION)
+    if base != BASE_ID and not pinned_parent and (not base or Path(base).resolve() != args.model_path.resolve()):
         parser.error('Adapter base mismatch')
     if args.synthetic:
         if args.method not in ('F', 'I'):
@@ -128,6 +135,7 @@ def main():
         'grounding_prompt': GROUNDING, 'identify_prompt': IDENTIFY, 'precision_prompt': PRECISION,
         'synthetic': args.synthetic, 'demonstrations': demos,
         'quantization': 'NF4 double quantization, fp16 compute', 'torch': str(torch.__version__), 'seed': 42,
+        'verified_reshard': args.verified_reshard,
     }
     (args.out / 'settings.json').write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding='utf-8')
     tok = AutoTokenizer.from_pretrained(str(args.model_path), local_files_only=True)

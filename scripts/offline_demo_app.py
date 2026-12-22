@@ -22,4 +22,7 @@ search.MODEL = os.environ["TENDERAI_EMBED_PATH"]
 sentence_transformers.SentenceTransformer = functools.partial(
     sentence_transformers.SentenceTransformer, device="cpu"
 )
+sentence_transformers.CrossEncoder = functools.partial(
+    sentence_transformers.CrossEncoder, device="cpu"
+)
 runpy.run_path(str(root / "app/main.py"), run_name="__main__")

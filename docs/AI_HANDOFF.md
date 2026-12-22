@@ -107,3 +107,46 @@ Yerel ağırlıklar ve ham sonuçlar Git dışında tutulur. Güncel test sayıs
 durum yeni oturumda doğrulanmalıdır. İlgili komutlar
 `python -m unittest discover -s tests -v` ve
 `python scripts/validate_tasks.py` şeklindedir.
+
+
+### Stage 1 QA diagnosis (2026-12-20)
+
+See [Stage 1 report](validation/STAGE1-QA-DIAGNOSIS-2026-12-20.md). The 30-question development diagnostic is provisional and has no human approval. No model was trained or integrated.
+
+Stage 2 QA experiment: no variant met the development gate. See docs/validation/STAGE2-QA-2026-12-20.md. No default integration was made.
+
+### Stage 3 model and reranker diagnostics
+
+See [direct capacity](validation/STAGE3-CAPACITY.md),
+[reranker](validation/STAGE3-RANK.md) and
+[model options and grading recheck](validation/STAGE3-OPTIONS.md).
+The oracle-evidence probe showed promising provisional results, with
+grading ambiguities. Page-level CPU reranking reduced early-rank metrics.
+No new model was downloaded or integrated. Human review remains pending.
+
+Stage 4 deneyinde yeni yollar kabul kapısını geçmedi. [Rapor](validation/STAGE4-QA.md) geçici puanları ve kaynak doğrulama sınırlamalarını içerir. Varsayılan C+ korundu.
+
+Stage 5 compared short answers, evidence IDs and JSON. See [report](validation/STAGE5-FORMAT.md). Human review remains pending.
+
+Stage 6 CPU replay and limitations: [report](validation/STAGE6-QA.md). No default integration or GPU inference.
+
+Stage 7 compared context binding on 18 questions across three procedures. See [STAGE7-QA](validation/STAGE7-QA.md). Novelty and grades remain provisional; defaults are unchanged.
+
+Stage 8 table pilot remains experimental. See [report](validation/STAGE8-QA.md).
+
+Stage 9 structured table pilot and limitations are recorded in [STAGE9-QA](validation/STAGE9-QA.md). No production integration or independent validation claimed.
+
+
+Stage 10 hybrid pilot results and safety logs are summarized in [STAGE10-QA.md](validation/STAGE10-QA.md). Pilot did not improve content grades; default unchanged.
+
+Stage 11 visual parser comparison: [report](validation/STAGE11-PARSERS.md). Selected tables passed Docling cell checks; broader validation remains open.
+
+Stage 12 document-first prototype and incomplete generation evaluation are recorded in [STAGE12-QA](validation/STAGE12-QA.md).
+
+## Stage 12 resumed pilot
+Monitored inference completed for 15 historical and 18 prepared fresh records. Provisional scoring excludes ambiguous S10-13 and repeated Cambridge questions. See docs/validation/STAGE12-QA.md for results and limits. No application defaults changed.
+
+
+Stage 13 pilot results and limitations are in [STAGE13-QA.md](validation/STAGE13-QA.md). The final run used the Stage 12 runner and frozen private inputs. Review the 14 wrong answers per system and 3 hybrid false answers on unanswerable questions before changing defaults.
+
+Aşama 14 sonuçları ve izleme kayıtları için [rapora](validation/STAGE14-QA.md) bakın. Varsayılan uygulama değişmedi.

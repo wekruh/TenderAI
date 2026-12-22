@@ -67,22 +67,22 @@ def main():
                         page.set_default_timeout(180000)
                         start = time.monotonic()
                         page.goto(url)
-                        page.get_by_text('Kaynaklı arama', exact=True).click()
-                        page.get_by_label('Prosedür', exact=True).click()
+                        page.get_by_text('Source search', exact=True).click()
+                        page.get_by_label('Procedure', exact=True).click()
                         page.get_by_text(q['procedure'], exact=True).last.click()
-                        field = page.get_by_label('Soru', exact=True)
+                        field = page.get_by_label('Question', exact=True)
                         field.fill(q['question'])
                         field.press('Tab')
-                        page.get_by_role('button', name='Ara', exact=True).click()
-                        page.get_by_text('Arama sonuçları uygunluk kararı değildir.', exact=True).wait_for()
-                        for label in ('Bu kaynaklardan üretici yanıt oluştur',
-                                      'Yerel CUDA NF4 ile yanıt üret',
-                                      'Deneysel birleşik kaynak yanıtı (C+)', 'Yanıt üret'):
+                        page.get_by_role('button', name='Search sources', exact=True).click()
+                        page.get_by_text('Search results are not an eligibility decision.', exact=True).wait_for()
+                        for label in ('Generate an answer from these sources',
+                                      'Generate an answer with local CUDA NF4',
+                                      'Experimental combined source answer (C+)', 'Generate answer'):
                             page.get_by_text(label, exact=True).click()
-                        page.get_by_text('Deneysel C+ · ' + expected, exact=True).wait_for()
-                        citation = page.get_by_text('Getirilen sayfalarla eşleşen atıflar:', exact=False).first
+                        page.get_by_text('Experimental C+ · ' + expected, exact=True).wait_for()
+                        citation = page.get_by_text('Citations matching retrieved pages:', exact=False).first
                         citation.wait_for()
-                        context = page.get_by_text('Kaynak bağlamı ·', exact=False).first
+                        context = page.get_by_text('Source context ·', exact=False).first
                         context.wait_for()
                         answer = page.locator('[data-testid=stMarkdownContainer] p').filter(has_text=phrase).first
                         answer.wait_for()
