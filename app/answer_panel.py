@@ -4,6 +4,8 @@ import os
 from core.generation.answer import generate_answer
 from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
 
+INSUFFICIENT_EVIDENCE = 'Insufficient evidence: no answer could be verified in the retrieved pages.'
+
 PROMPT_LABELS = {'advanced': 'Advanced (JSON, citations required, flag insufficient evidence)', 'advanced_v3': 'Condition-focused (experimental)', 'baseline': 'Baseline (question + evidence)'}
 
 
@@ -11,28 +13,31 @@ def render_answer(st, question, hits, conn=None):
     if not st.checkbox('Generate an answer from these sources'):
         return
     from app.model_cache import demo_nf4
-    use_nf4 = st.checkbox('Generate an answer with local CUDA NF4', value=demo_nf4(),
-                          help='Requires CUDA and bitsandbytes. C+ uses the base model without an adapter.')
-    scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
-    direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4())
-    short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4())
-    combined = use_nf4 and st.checkbox('Experimental combined source answer (C+)', value=False)
-    prompt = ('advanced' if combined else
-              st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True))
-    from core.generation.scoped_qa import named_comparison_procedures
-    procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
-    comparison = named_comparison_procedures(question, procedures)
-    maximum = min(5, len(hits))
-    minimum = min(len(comparison), maximum) if comparison else 1
-    top = (maximum if combined else st.slider('Number of sources to provide to the model', minimum, maximum,
-                     maximum if comparison else min(3, maximum))
-           if maximum > minimum else maximum)
-    if not st.button('Generate answer'):
+    with st.expander('Answer settings'):
+        use_nf4 = st.checkbox('Generate an answer with local CUDA NF4', value=demo_nf4(),
+                              help='Requires CUDA and bitsandbytes. C+ uses the base model without an adapter.')
+        scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
+        direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4())
+        short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4())
+        combined = use_nf4 and st.checkbox('Experimental combined source answer (C+)', value=False)
+        prompt = ('advanced' if combined else
+                  st.radio('Prompt', list(PROMPT_LABELS), format_func=PROMPT_LABELS.get, horizontal=True))
+        from core.generation.scoped_qa import named_comparison_procedures
+        procedures = list(dict.fromkeys(h.get('procedure_id') for h in hits if h.get('procedure_id')))
+        comparison = named_comparison_procedures(question, procedures)
+        maximum = min(5, len(hits))
+        minimum = min(len(comparison), maximum) if comparison else 1
+        top = (maximum if combined else st.slider('Number of sources to provide to the model', minimum, maximum,
+                         maximum if comparison else min(3, maximum))
+               if maximum > minimum else maximum)
+    if not st.button('Generate answer', type='primary'):
         return
     from app.live_scoped_qa import live_answer, display_result
     scoped = None if direct else (live_answer(conn, question, hits) if conn is not None else None)
     if scoped is not None:
-        result = display_result(scoped, hits)
+        from core.generation.answer import document_names
+        names = document_names()
+        result = display_result(scoped, [dict(h, document_name=h.get('document_name') or names.get(h['document_id'])) for h in hits])
     else:
         result = None
     generator_used = direct or scoped is None
@@ -53,7 +58,7 @@ def _answer_source_label(generator):
     import json
     base = DEFAULT_BASE
     path = Path(base).expanduser()
-    label = base
+    label = path.name if path.is_absolute() else base
     if path.is_dir() and len(path.name) == 40 and all(ch in '0123456789abcdefABCDEF' for ch in path.name):
         try:
             config = json.loads((path / 'config.json').read_text(encoding='utf-8'))
@@ -101,29 +106,51 @@ def _generate(st, question, hits, combined, use_nf4, prompt, top, short=False):
     return result
 
 
+def render_excerpt(st, excerpt):
+    from html import escape
+    st.caption(f"{excerpt['document']}, p. {excerpt['page']}")
+    st.html('<blockquote style="border-left:3px solid #005A70;padding-left:1rem;margin:0;white-space:pre-wrap">'
+            + escape(excerpt['text']) + '</blockquote>')
+
+
+def review_passage(question, hits, names):
+    """Only display a candidate literally present on a retrieved page, never as a checked answer."""
+    from core.generation.answer import selection_passages
+    for excerpt in selection_passages(question, hits, names, limit=1):
+        for hit in hits:
+            if (names.get(hit['document_id']) == excerpt['document'] and hit['page'] == excerpt['page']
+                    and excerpt['text'] in ' '.join((hit.get('context') or hit.get('text') or '').split())):
+                return excerpt
+    return None
+
+
 def render_supported_answer(st, result, combined):
     st.subheader('Answer')
     if combined:
         st.caption('Experimental C+ · ' + result.get('answer_mode', 'advanced'))
     short = result.get('short_answer')
     if short:
-        st.subheader('Short answer (generative model)')
+        st.caption('Short answer (generative model)')
         st.text(short)
     elif short == '':
         st.caption('The short answer could not be verified against the source and was not shown.')
+    excerpts = result.get('source_excerpts', [])
     if result.get('answer_mode') == 'source_selection':
-        st.subheader('Source quotation')
-    st.write(result['answer'] or '(empty)')
-    for excerpt in result.get('source_excerpts', []):
-        st.caption(f"Source context · {excerpt['document']} p.{excerpt['page']}")
-        st.text(excerpt['text'])
+        st.caption('Source quotation')
+    if not any(e['text'] == result['answer'] for e in excerpts):
+        st.write(result['answer'] or '(empty)')
+    if not excerpts:
+        for document, page in result.get('valid_citations', []):
+            st.caption(f"{document}, p. {page}")
+    for excerpt in excerpts:
+        render_excerpt(st, excerpt)
 
 
 def _render_result(st, result, combined, prompt):
     if result.get('unsupported'):
         st.error('Could not verify this in the sources. The model output is not shown as an answer.')
     if result.get('insufficient'):
-        st.info('Insufficient evidence')
+        st.info(INSUFFICIENT_EVIDENCE)
     if not result.get('unsupported') and not result.get('insufficient'):
         render_supported_answer(st, result, combined)
     if result['uncertainty']:
@@ -134,12 +161,12 @@ def _render_result(st, result, combined, prompt):
     ok = ', '.join(f'{d or "?"} p.{p}' for d, p in result['valid_citations'])
     bad = ', '.join(f'{d or "?"} p.{p}' for d, p in result['invalid_citations'])
     if ok:
-        st.success('Citations matching retrieved pages: ' + ok)
+        st.caption('Citations matching retrieved pages: ' + ok)
     if bad:
         st.error('Citations not found on retrieved pages (may be fabricated): ' + bad)
     if not result['citations'] and not result['insufficient']:
         st.warning('The answer contains no citations.')
     if not result.get('unsupported'):
-        with st.expander('Raw model output'):
+        with st.expander('Details · raw model output'):
             st.code(result['raw'])
     st.warning('The model output is not automatically verified. Check the source pages. This is not an eligibility decision.')

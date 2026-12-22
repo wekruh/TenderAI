@@ -9,23 +9,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def render(st, db):
-    st.caption('PDF files are stored locally. Their content and scope are not considered human verified.')
     files = st.file_uploader('PDF documents', type=['pdf'], accept_multiple_files=True)
-    procedure = st.text_input('Procedure ID (optional)').strip() or None
-    lot = st.text_input('Lot (optional)').strip() or None
-    version = st.text_input('Version (optional)').strip() or None
-    if st.button('Process and index documents', disabled=not files):
+    scope, lots, versions = st.columns([2, 1, 1])
+    procedure = scope.text_input('Procedure ID (optional)').strip() or None
+    lot = lots.text_input('Lot (optional)').strip() or None
+    version = versions.text_input('Version (optional)').strip() or None
+    process, refresh = st.columns(2)
+    if process.button('Process and index documents', type='primary', disabled=not files):
         directory = Path(os.environ.get('TENDERAI_UPLOAD_DIR', ROOT / 'data/processed/uploads'))
         for file in files:
             try:
                 digest, pages, added = ingest_upload(db, file.getvalue(), file.name, directory,
                                                       procedure, lot, version)
-                st.success(f'{file.name}: {pages} pages · {digest[:12]} · ' +
+                st.success(f'{file.name}: {pages} pages · ' +
                            ('processed' if added else 'already exists'))
+                with st.expander('Details · document ID'):
+                    st.text(digest)
             except Exception as exc:
                 st.error(f'{file.name} processing failed: {exc}')
         _index(st)
-    if st.button('Refresh search index'):
+    if refresh.button('Refresh search index'):
         _index(st)
 
 

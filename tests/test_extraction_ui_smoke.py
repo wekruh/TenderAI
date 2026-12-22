@@ -52,6 +52,45 @@ class DeviceTests(unittest.TestCase):
 
 @unittest.skipIf(AppTest is None, 'Streamlit is unavailable')
 class ExtractionAppTest(unittest.TestCase):
+    def test_qualified_fact_labels_preserve_keys_and_currency(self):
+        from app.extraction_page import _fact_label
+        from core.extraction.model_extractor import required_facts
+        for condition, label in [
+            (dict(field='turnover_average', window_years=2, currency='EUR'), 'Average annual turnover, 2 years (EUR)'),
+            (dict(field='language_level', role='team_lead', language='English'), 'Language level, role: team lead, language: English'),
+            (dict(field='similar_projects', window_years=1), 'Number of similar projects, 1 year'),
+            (dict(field='gdpr_compliance'), 'GDPR compliance'),
+        ]:
+            fact, = required_facts(condition)
+            original = fact.copy()
+            self.assertEqual(_fact_label(fact), label)
+            self.assertEqual(fact, original)
+
+    def test_saved_extraction_layout_without_loading_weights(self):
+        app = AppTest.from_string("""
+import json
+from pathlib import Path
+import streamlit as st
+from app.extraction_page import render_runs
+from finetune.schema import validate_target
+data = Path('data/finetune/test_real.jsonl').read_text(encoding='utf-8').splitlines()
+row = next(json.loads(line) for line in data if json.loads(line)['metadata']['id'] == 'ec_f1')
+raw = row['messages'][-1]['content']
+parsed = json.loads(raw)
+runs = [dict(model=name, parsed=parsed, raw=raw, errors=validate_target(parsed), seconds=None)
+        for name in ('F · experimental', 'base')]
+render_runs(st, runs)
+""").run()
+        self.assertFalse(app.exception)
+        self.assertEqual([x.value for x in app.subheader], ['Base model', 'Fine-tuned (two-step)'])
+        self.assertEqual([x.label for x in app.expander], ['Details · raw JSON'] * 2)
+        self.assertEqual(len(app.get('html')), 2)
+        for x in app.get('html'):
+            self.assertIn('<th>Field</th><th>Value</th>', x.proto.body)
+            self.assertIn('average annual turnover', x.proto.body)
+        self.assertEqual(sum(x.value.startswith('Format valid:') for x in app.caption), 1)
+        self.assertEqual(len(app.json), 2)
+
     def test_v3_mps_selection_reaches_extractor_without_loading_weights(self):
         class FakeModel:
             has_adapter = True
@@ -80,8 +119,8 @@ class ExtractionAppTest(unittest.TestCase):
                 app = AppTest.from_string(
                     'import streamlit as st\nfrom app.extraction_page import render\nrender(st)',
                     default_timeout=20).run()
-                app.selectbox[0].select('Colab V3').run()
-                app.selectbox[1].select('MPS').run()
+                next(x for x in app.selectbox if x.label == 'Extraction model').select('Colab V3').run()
+                next(x for x in app.selectbox if x.label == 'Model device').select('MPS').run()
                 app.text_area[0].set_value('The tenderer must have ISO 27001 certification.').run()
                 app.button[0].click().run()
                 self.assertFalse(app.exception)

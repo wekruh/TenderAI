@@ -2,12 +2,41 @@
 import json
 import pathlib
 
-from app.flow_ui import preview_label
+from app.flow_ui import FIELD_LABELS, describe_expression, marked_status, preview_label
+from app.theme import table
 from core.extraction.model_extractor import DEFAULT_ADAPTER, DEFAULT_BASE, assess_extracted, required_facts, comparison_warnings
 from core.models.local_model import V3_ADAPTER, V3_BASE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STATUS_LABELS = {'satisfied': 'Satisfied', 'not_satisfied': 'Not satisfied', 'unknown': 'Unknown (insufficient evidence)', 'not_applicable': 'Not applicable'}
+
+def render_runs(st, runs):
+    titles = {'base': 'Base model', 'base (no adapter found)': 'Base model (no adapter found)',
+              'fine-tuned': 'Fine-tuned', 'F · experimental': 'Fine-tuned (two-step)'}
+    ordered = sorted(runs, key=lambda run: not run['model'].startswith('base'))
+    valid = []
+    for col, run in zip(st.columns(len(ordered)), ordered):
+        with col:
+            title = titles.get(run['model'], run['model'])
+            st.subheader(title)
+            parsed = run['parsed']
+            if isinstance(parsed, dict) and not run['errors']:
+                fields = [('Condition', describe_expression(parsed.get('expression')))]
+                for key, label in [('type', 'Type'), ('scope', 'Scope'), ('mandatory', 'Obligation')]:
+                    if key in parsed:
+                        fields.append((label, str(parsed[key]).replace('_', ' ')))
+                table(st, ('Field', 'Value'), fields, widths=(30, 70))
+            if run['errors']:
+                st.error('Schema error: ' + '; '.join(run['errors']))
+            else:
+                valid.append(title)
+            with st.expander('Details · raw JSON'):
+                if run.get('seconds') is not None:
+                    st.caption(f"{run['model']} · {run['seconds']} seconds")
+                st.code(run['raw'], language='json')
+                if parsed is not None:
+                    st.json(parsed)
+    if valid:
+        st.caption('Format valid: ' + ' · '.join(valid))
 
 
 def examples():
@@ -29,8 +58,23 @@ def _extractor(st, base, adapter, device=None, quantized=False):
     return RequirementExtractor(model=model)
 
 
+def _fact_label(fact):
+    """Display qualifiers in the fact key without changing the key used for assessment."""
+    field, _, qualifiers = fact['key'].partition('[')
+    label = FIELD_LABELS.get(field, field.replace('_', ' '))
+    parts = [label[:1].upper() + label[1:]]
+    if qualifiers:
+        for item in qualifiers.removesuffix(']').split(','):
+            name, _, value = item.partition('=')
+            if name == 'window_years':
+                parts.append(f"{value} {'year' if value == '1' else 'years'}")
+            else:
+                parts.append(f"{name.replace('_', ' ')}: {value.replace('_', ' ')}")
+    return ', '.join(parts) + (f" ({fact['currency']})" if fact.get('currency') else '')
+
+
 def _fact_input(st, fact, idx):
-    label = fact['key'] + (f" ({fact['currency']})" if fact.get('currency') else '')
+    label = _fact_label(fact)
     kind = fact['kind']
     if kind == 'bool':
         choice = st.selectbox(label, ['Unknown', 'Yes', 'No'], key=f'fact{idx}')
@@ -53,10 +97,35 @@ def _fact_input(st, fact, idx):
 def render(st):
     from app.model_cache import demo_nf4
     demo_mode = demo_nf4()
-    st.caption('The model only suggests structure. The output is checked against a schema; the deterministic decision engine evaluates it using the company facts you enter. Missing information remains "Unknown." The result is not human approved.')
+    ex = examples()
+    def example_name(name):
+        if name not in ex:
+            return name
+        excerpt, meta = ex[name]
+        preview = ' '.join(excerpt.split())
+        if len(preview) > 68:
+            preview = preview[:65] + '…'
+        return f"{meta['document']}, p. {meta['page']} · {preview}"
+
+    pick = st.selectbox('Example (real specification excerpts)', ['— enter my own text —'] + list(ex),
+                        format_func=example_name)
+    source = {'document_id': 'user_input', 'page': 0}
+    default = ''
+    if pick in ex:
+        default, meta = ex[pick]
+        source = {'document_id': meta['document'], 'page': meta['page'],
+                  'procedure_id': meta.get('procedure'), 'lot_id': meta.get('lot_id'),
+                  'version': meta.get('version')}
+    text = st.text_area('Specification excerpt', default, height=120)
+    if text != default:
+        source = {'document_id': 'user_input', 'page': 0}
+    if pick in ex and text == default:
+        with st.expander('Details · excerpt source'):
+            st.caption(pick)
     with st.expander('Model settings'):
         preset = st.selectbox('Extraction model', ['Default / environment', 'Colab V3', 'Custom adapter', 'Base model only'])
-        base = st.text_input('Base model', V3_BASE if preset == 'Colab V3' else DEFAULT_BASE,
+        with st.expander('Details · model and adapter paths'):
+            base = st.text_input('Base model', V3_BASE if preset == 'Colab V3' else DEFAULT_BASE,
                              key=f'extraction_base_{preset}')
         device_options = ['CUDA', 'Automatic', 'CPU', 'MPS'] if demo_mode else ['Automatic', 'CPU', 'MPS', 'CUDA']
         device_choice = st.selectbox('Model device', device_options)
@@ -66,13 +135,15 @@ def render(st):
         if preset == 'Colab V3':
             adapter = V3_ADAPTER
         elif preset == 'Custom adapter':
-            adapter = st.text_input('Adapter folder', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
+            with st.expander('Details · custom adapter path'):
+                adapter = st.text_input('Adapter folder', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
         elif preset == 'Base model only':
             adapter = None
         else:
             adapter = DEFAULT_ADAPTER or None
         if adapter:
-            st.caption(f'Adapter folder · {adapter}')
+            with st.expander('Details · selected adapter'):
+                st.caption(f'Adapter folder · {adapter}')
         elif preset == 'Base model only' or preset == 'Default / environment':
             st.caption('The base model only will be used.')
         compare = st.checkbox('Compare with base model', value=True)
@@ -87,19 +158,7 @@ def render(st):
                 (folder / name).is_file() for name in ('adapter_model.safetensors', 'adapter_model.bin')))
         if missing:
             st.error('Adapter configuration or weights were not found. Select an adapter folder.')
-    ex = examples()
-    pick = st.selectbox('Example (real specification excerpts)', ['— enter my own text —'] + list(ex))
-    source = {'document_id': 'user_input', 'page': 0}
-    default = ''
-    if pick in ex:
-        default, meta = ex[pick]
-        source = {'document_id': meta['document'], 'page': meta['page'],
-                  'procedure_id': meta.get('procedure'), 'lot_id': meta.get('lot_id'),
-                  'version': meta.get('version')}
-    text = st.text_area('Specification excerpt', default, height=120)
-    if text != default:
-        source = {'document_id': 'user_input', 'page': 0}
-    if st.button('Extract requirement', disabled=missing or (use_f and not adapter)) and text.strip():
+    if st.button('Extract requirement', type='primary', disabled=missing or (use_f and not adapter)) and text.strip():
         try:
             model = _extractor(st, base, adapter, device, nf4)
         except ImportError:
@@ -124,19 +183,7 @@ def render(st):
     state = st.session_state.get('extraction')
     if not state or state['text'] != text or state.get('model_settings') != (base, adapter, device, use_f, compare, nf4):
         return
-    cols = st.columns(len(state['runs']))
-    for col, run in zip(cols, state['runs']):
-        with col:
-            st.subheader(run['model'])
-            st.caption(f"{run['seconds']} seconds")
-            if run['parsed'] is not None:
-                st.json(run['parsed'])
-            else:
-                st.code(run['raw'])
-            if run['errors']:
-                st.error('Schema error: ' + '; '.join(run['errors']))
-            else:
-                st.success('Schema valid')
+    render_runs(st, state['runs'])
     best = state['runs'][0]
     if best['errors'] or not best['parsed']:
         return
@@ -153,7 +200,8 @@ def render(st):
         if value is not None:
             facts[fact['key']] = {'value': value, **({'currency': fact['currency']} if fact.get('currency') else {})}
     result = assess_extracted(best['parsed'], facts, state['source'])
-    st.metric('Preliminary assessment', STATUS_LABELS.get(result['status'], result['status']))
+    qualification = ' (insufficient evidence)' if result['status'] == 'unknown' else ''
+    st.html('<strong>Preliminary assessment</strong> · ' + marked_status(result['status']) + qualification)
     if result.get('preview_status'):
         st.caption('Draft preview of the model expression: ' + preview_label(result['preview_status']) +
                    ' · Not all source conditions have been verified.')

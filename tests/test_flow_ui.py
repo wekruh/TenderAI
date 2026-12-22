@@ -14,8 +14,8 @@ REQ = {'id': 'R1', 'document_id': 'doc', 'page': 17, 'original_text': 'Average y
 
 class FlowUiTests(unittest.TestCase):
     def test_labels(self):
-        self.assertEqual(status_label('not_satisfied'), '🔴 Not satisfied')
-        self.assertEqual(status_label('unknown'), '⚪ Unknown')
+        self.assertEqual(status_label('not_satisfied'), 'Not satisfied')
+        self.assertEqual(status_label('unknown'), 'Unknown')
         self.assertIn('not human reviewed', review_label('machine_extracted'))
         self.assertEqual(review_label('human_verified'), 'Human reviewed')
 
@@ -63,8 +63,8 @@ class FlowUiTests(unittest.TestCase):
         growth = {'results': {'Baseline': {'opportunities': [op('not_satisfied')]},
                               'Turnover increase': {'opportunities': [op('satisfied')]}}, 'deltas': {}}
         rows = scenario_rows(growth)
-        self.assertEqual(rows[0]['Current status'], '🔴 Not satisfied')
-        self.assertEqual(rows[0]['Turnover increase'], '\U0001f7e2 Satisfied \u2b06')
+        self.assertEqual(rows[0]['Current status'], 'Not satisfied')
+        self.assertEqual(rows[0]['Turnover increase'], 'Satisfied')
         self.assertEqual(rows[0]['Changed'], 'Yes')
         self.assertNotIn('Procedure', rows[0])  # single procedure: column dropped
 

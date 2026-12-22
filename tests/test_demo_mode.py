@@ -46,6 +46,10 @@ class FakeStreamlit:
         self.checkbox_defaults = {}
         self.captions = []
 
+    def expander(self, label):
+        from contextlib import nullcontext
+        return nullcontext()
+
     def checkbox(self, label, value=False, **kwargs):
         self.checkbox_defaults[label] = value
         return self.checkbox_values.get(label, value)
@@ -108,14 +112,17 @@ class DirectGeneratorTests(unittest.TestCase):
                 self.assertTrue(options.checkbox_defaults['Generate short answer'])
                 self.assertEqual(model.chat.call_count, 2 if enabled else 1)
                 headings = [call.args[0] for call in st.subheader.call_args_list]
-                self.assertIn('Source quotation', headings)
-                st.write.assert_called_once_with(quote)
+                self.assertEqual(headings, ['Answer'])
+                labels = [call.args[0] for call in st.caption.call_args_list]
+                self.assertIn('Source quotation', labels)
+                st.html.assert_called_once()
+                self.assertEqual(st.html.call_args.args[0].split('>', 1)[1], quote + '</blockquote>')
                 st.warning.assert_called()
                 if enabled and reply == summary:
-                    self.assertLess(headings.index('Short answer (generative model)'), headings.index('Source quotation'))
+                    self.assertLess(labels.index('Short answer (generative model)'), labels.index('Source quotation'))
                     st.text.assert_any_call(summary)
                 else:
-                    self.assertNotIn('Short answer (generative model)', headings)
+                    self.assertNotIn('Short answer (generative model)', labels)
                     self.assertNotIn(reply, str(st.mock_calls))
                     if enabled:
                         st.caption.assert_any_call('The short answer could not be verified against the source and was not shown.')

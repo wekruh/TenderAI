@@ -4,12 +4,15 @@ Pure functions, no Streamlit import, so they can be unit-tested offline. Wording
 results describe examined criteria; nothing here states eligibility or a chance of winning.
 """
 from copy import deepcopy
+from html import escape
+
+from app.theme import table
 
 STATUS = {
-    'satisfied': ('🟢', 'Satisfied'),
-    'not_satisfied': ('🔴', 'Not satisfied'),
-    'unknown': ('⚪', 'Unknown'),
-    'not_applicable': ('➖', 'Not applicable'),
+    'satisfied': 'Satisfied',
+    'not_satisfied': 'Not satisfied',
+    'unknown': 'Unknown',
+    'not_applicable': 'Not applicable',
 }
 
 REVIEW = {
@@ -18,6 +21,7 @@ REVIEW = {
     'candidate': 'Candidate (not human reviewed)',
     'draft': 'Draft (not human reviewed)',
     'rejected': 'Rejected',
+    'procedure_matched_lot_unverified': 'Procedure matched, lot unverified (not human reviewed)',
 }
 
 OPS = {'ge': '≥', 'gt': '>', 'le': '≤', 'lt': '<', 'eq': '=', 'contains': 'contains'}
@@ -43,8 +47,38 @@ CURRENCIES = ('EUR', 'TRY', 'USD')
 
 
 def status_label(status):
-    icon, text = STATUS.get(status, ('⚪', status or 'Unknown'))
-    return f'{icon} {text}'
+    return STATUS.get(status, 'Unknown')
+
+
+def marked_status(status):
+    color = {'satisfied': '#005A70', 'not_satisfied': '#943E32',
+             'unknown': '#627380', 'not_applicable': '#A0AFB7'}.get(status, '#627380')
+    return (f'<span style="white-space:nowrap"><span aria-hidden="true" style="color:{color}">'
+            f'●</span> {status_label(status)}</span>')
+
+
+def render_criteria(st, evaluated):
+    counts = {s: sum(r['status'] == s for _, r in evaluated) for s in STATUS}
+    st.html(' &nbsp;·&nbsp; '.join(f'{marked_status(s)} {n}' for s, n in counts.items()
+                                  if n or s != 'not_applicable'))
+    drafts = sum(is_draft(req.get('verification_status')) for req, _ in evaluated)
+    if drafts:
+        st.caption(f'{drafts} / {len(evaluated)} criteria are Draft (not human reviewed). Results for these criteria are provisional.')
+    st.caption('Draft check applies the unreviewed rule to the company facts. It is not a decision.')
+    rows = ''.join(
+        f'<tr><td>{escape(req["original_text"] or "")}</td><td>{marked_status(r["status"])}</td>'
+        f'<td>{escape(draft_check(r.get("preview_status")))}</td>'
+        f'<td>{escape(str(req.get("page") or "Unknown"))}</td>'
+        f'<td>{escape(review_label(req.get("verification_status")))}</td></tr>'
+        for req, r in evaluated)
+    st.html('<table class="tenderai-table"><colgroup><col style="width:42%"><col style="width:14%">'
+            '<col style="width:19%"><col style="width:7%"><col style="width:18%"></colgroup><thead><tr>'
+            '<th>Criterion</th><th>Status</th><th>Draft check</th><th>Page</th><th>Review status</th>'
+            f'</tr></thead><tbody>{rows}</tbody></table>')
+
+
+def draft_check(preview_status):
+    return f'{status_label(preview_status)} (not verified)' if preview_status else '—'
 
 
 def preview_label(status):
@@ -207,12 +241,12 @@ def scenario_rows(growth, procedure_id=None):
         if req_id in previews:
             for label, preview in previews[req_id].items():
                 title = 'Current' if label == 'Baseline' else ('Combined' if label == 'Combined scenario' else label)
-                row[f'{title} · draft preview'] = preview_label(preview) + ' (not verified)'
+                row[f'{title} · draft preview'] = 'Draft check: ' + draft_check(preview)
         changed = False
         for label in labels[1:]:
             status = item.get(label)
             column = 'Combined scenario' if label == 'Combined scenario' else label
-            row[column] = status_label(status) + (' ⬆' if status == 'satisfied' and base != 'satisfied' else '')
+            row[column] = status_label(status)
             changed = changed or status != base
         row['Changed'] = 'Yes' if changed else ''
         rows.append(row)
@@ -221,6 +255,48 @@ def scenario_rows(growth, procedure_id=None):
         for r in rows:
             del r['Procedure']
     return rows
+
+
+def render_scenarios(st, output):
+    """Show verified status and provisional expressions separately in the same row."""
+    rows = scenario_rows(output)
+    labels = [name for name in output['results'] if name != 'Baseline'
+              and (name != 'Combined scenario' or len(output['results']) > 3)]
+    changed, unchanged = [], []
+    for row in rows:
+        criterion = row['Criterion']
+        if 'Procedure' in row:
+            criterion = f"{row['Procedure']}\n{criterion}"
+        current = row['Current status']
+        preview = row.get('Current · draft preview')
+        before = current + ('\n' + preview if preview else '')
+        for name in labels or [None]:
+            title = 'Combined' if name == 'Combined scenario' else name
+            proposed = row.get(f'{title} · draft preview') if name else preview
+            after = row[name] + ('\n' + proposed if proposed else '') if name else '—'
+            dest = changed if name and before != after else unchanged
+            dest.append((criterion, before, (name + '\n' if len(labels) > 1 else '') + after, row['Page']))
+    headings = ('Criterion', 'Now', 'With scenario', 'Page')
+    if changed:
+        table(st, headings, changed, widths=(46, 23, 23, 8))
+    elif labels:
+        st.caption('No examined criteria changed.')
+    if unchanged:
+        with st.expander('Unchanged criteria' if labels else 'Current criteria'):
+            table(st, headings, unchanged, widths=(46, 23, 23, 8))
+    with st.expander('Details · status counts and draft previews'):
+        for name in ['Baseline', *labels]:
+            result = output['results'][name]
+            counts = {s: sum(op['counts'].get(s, 0) for op in result['opportunities']) for s in STATUS}
+            st.write(name, '·', result['opportunity_count'], 'procedures/lots')
+            st.caption(' · '.join(f'{status_label(s)} {n}' for s, n in counts.items()))
+            if name in output['deltas']:
+                delta = output['deltas'][name]
+                st.markdown(f"**Newly satisfied criteria:** {len(delta['criteria_newly_met'])} · **Still not satisfied:** {len(delta['criteria_still_unmet'])} · **Unknown:** {len(delta['criteria_still_unknown'])}")
+        if rows:
+            st.dataframe(rows, width='stretch', hide_index=True)
+    for conflict in output['results'].get('Combined scenario', {}).get('conflicts', []):
+        st.warning(f"Conflicting values for {conflict['field']} in the combined scenario: {', '.join(conflict['scenario_names'])}. Conflicting values were treated as Unknown.")
 
 
 def rerank_comparison_rows(before, after, names):
@@ -260,5 +336,24 @@ def rerank_comparison_rows(before, after, names):
 def render_rerank_comparison(st, before, after, names):
     if before is None:
         return
-    st.caption('Before and after reranking')
-    st.dataframe(rerank_comparison_rows(before, after, names), use_container_width=True, hide_index=True)
+    with st.expander('Before and after reranking'):
+        # A page can occur more than once in chunk search. Pair occurrences in rank order.
+        remaining = list(enumerate(after, 1))
+        rows = []
+        for rank, old in enumerate(before, 1):
+            match = next(((n, h) for n, h in remaining
+                          if (h['document_id'], h['page']) ==
+                             (old['document_id'], old['page'])), None)
+            if match:
+                remaining.remove(match)
+            new = match[0] if match else None
+            change = 'Left the list' if not new else ('Same' if new == rank else f'{rank - new:+d}')
+            rows.append((rank, names.get(old['document_id']) or old.get('document_name') or 'Document',
+                         old['page'], new or '—', change))
+        for rank, hit in remaining:
+            rows.append(('—', names.get(hit['document_id']) or hit.get('document_name') or 'Document',
+                         hit['page'], rank, 'New'))
+        table(st, ('Rank before', 'Document', 'Page', 'Rank after', 'Change'), rows,
+              widths=(15, 43, 9, 14, 19))
+        with st.expander('Details · search scores'):
+            st.dataframe(rerank_comparison_rows(before, after, names), width='stretch', hide_index=True)
