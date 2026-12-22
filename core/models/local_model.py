@@ -25,14 +25,14 @@ def resolve_device(requested, torch):
         return requested
     if requested == 'cuda':
         if not torch.cuda.is_available():
-            raise ValueError('CUDA bu ortamda kullanılabilir değil.')
+            raise ValueError('CUDA is not available in this environment.')
         return requested
     if requested == 'mps':
         backend = getattr(getattr(torch, 'backends', None), 'mps', None)
         if backend is None or not backend.is_available():
-            raise ValueError('MPS bu ortamda kullanılabilir değil.')
+            raise ValueError('MPS is not available in this environment.')
         return requested
-    raise ValueError(f'Bilinmeyen model aygıtı: {requested}')
+    raise ValueError(f'Unknown model device: {requested}')
 
 
 def adapter_base_path(base_model, adapter):
@@ -42,31 +42,31 @@ def adapter_base_path(base_model, adapter):
     folder = pathlib.Path(adapter).expanduser()
     config_path = folder / 'adapter_config.json'
     if not config_path.is_file():
-        raise FileNotFoundError(f'Adaptör yapılandırması bulunamadı: {config_path}')
+        raise FileNotFoundError(f'Adapter configuration not found: {config_path}')
     if not any((folder / name).is_file() for name in ('adapter_model.safetensors', 'adapter_model.bin')):
-        raise FileNotFoundError(f'Adaptör ağırlıkları bulunamadı: {folder}')
+        raise FileNotFoundError(f'Adapter weights not found: {folder}')
     config = json.loads(config_path.read_text(encoding='utf-8'))
     is_v3 = folder.resolve() == pathlib.Path(V3_ADAPTER).resolve()
     revision = config.get('revision')
     if is_v3 and (revision != V3_REVISION or config.get('base_model_name_or_path') != V3_BASE):
-        raise ValueError('V3 adaptörünün temel model veya revizyon bilgisi beklenen değerle eşleşmiyor.')
+        raise ValueError('The V3 adapter base model or revision does not match the expected value.')
     if not revision:
         return base_model
     if not isinstance(revision, str) or not re.fullmatch(r'[0-9a-fA-F]{40}', revision):
-        raise ValueError('Adaptör revizyonu tam bir commit kimliği olmalıdır.')
+        raise ValueError('The adapter revision must be a full commit ID.')
     expected = config.get('base_model_name_or_path')
     local = pathlib.Path(base_model).expanduser()
     if local.is_dir():
         if local.resolve().name.lower() != revision.lower():
-            raise ValueError('Yerel temel model klasörü adaptörün sabit revizyonuyla eşleşmiyor.')
+            raise ValueError('The local base model directory does not match the adapter pinned revision.')
         return str(local)
     if not expected or base_model != expected:
-        raise ValueError('Temel model adaptörün kayıtlı modeliyle eşleşmiyor.')
+        raise ValueError('The base model does not match the model recorded by the adapter.')
     from huggingface_hub import snapshot_download
     try:
         return snapshot_download(repo_id=expected, revision=revision, local_files_only=True)
     except (OSError, ValueError) as exc:
-        raise FileNotFoundError(f'Sabit temel model revizyonu yerel önbellekte bulunamadı: {revision}') from exc
+        raise FileNotFoundError(f'The pinned base model revision was not found in the local cache: {revision}') from exc
 
 
 class LocalModel:
@@ -108,7 +108,7 @@ class LocalModel:
         """Greedy completion. ``adapter=True`` uses the fine-tuned adapter when one is loaded."""
         self.load()
         if adapter and not self.has_adapter:
-            raise RuntimeError('Adaptör istendi ancak yüklenmedi.')
+            raise RuntimeError('An adapter was requested but not loaded.')
         if self.has_adapter and not adapter:
             with self.model.disable_adapter():
                 return self._generate(messages, max_new_tokens)
@@ -128,13 +128,13 @@ class NF4LocalModel(LocalModel):
             return self
         import torch
         if not torch.cuda.is_available():
-            raise RuntimeError('NF4 için CUDA aygıtı gerekiyor.')
+            raise RuntimeError('CUDA is required for NF4.')
         base_path = adapter_base_path(self.base_model, self.adapter)
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
         try:
             import bitsandbytes  # noqa: F401
         except ImportError as exc:
-            raise RuntimeError('NF4 için bitsandbytes kurulmalı.') from exc
+            raise RuntimeError('bitsandbytes must be installed for NF4.') from exc
         self.tokenizer = AutoTokenizer.from_pretrained(base_path, local_files_only=True)
         quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
                                    bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)

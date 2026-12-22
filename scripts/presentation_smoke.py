@@ -105,27 +105,27 @@ runpy.run_path(str(root / 'app/main.py'), run_name='__main__')
                             settle()
 
                         def extract_model():
-                            page.get_by_text('Şart çıkarma (fine-tuned)', exact=True).click()
-                            excerpt = page.get_by_label('Şartname alıntısı')
+                            page.get_by_text('Requirement extraction (fine-tuned)', exact=True).click()
+                            excerpt = page.get_by_label('Specification excerpt')
                             excerpt.fill('Average yearly turnover of the last two financial years above EUR 650,000.')
                             excerpt.press('Tab')
                             settle()
-                            page.get_by_text('Model ayarları', exact=True).click()
+                            page.get_by_text('Model settings', exact=True).click()
                             settle()
-                            compare = page.get_by_label('Base model ile karşılaştır')
+                            compare = page.get_by_label('Compare with base model')
                             if compare.is_checked():
-                                page.get_by_text('Base model ile karşılaştır', exact=True).click()
+                                page.get_by_text('Compare with base model', exact=True).click()
                                 settle()
                             assert not compare.is_checked()
-                            page.get_by_role('button', name='Şartı çıkar').click()
+                            page.get_by_role('button', name='Extract requirement').click()
                             page.get_by_text('fine-tuned', exact=True).first.wait_for(timeout=420000)
                             settle()
                             column = page.locator('[data-testid="stColumn"]').filter(
                                 has=page.get_by_text('fine-tuned', exact=True)).first
                             detail = column.inner_text()
-                            results['adapter_comparison_warning'] = 'Kaynakta' in page.locator('body').inner_text()
-                            results['adapter_extraction'] = 'schema_error' if 'Şema hatası:' in detail else 'schema_passed'
-                            if 'Şema hatası:' in detail:
+                            results['adapter_comparison_warning'] = 'Not all source conditions have been verified.' in page.locator('body').inner_text()
+                            results['adapter_extraction'] = 'schema_error' if 'Schema error:' in detail else 'schema_passed'
+                            if 'Schema error:' in detail:
                                 results['adapter_schema_detail'] = detail[-1000:]
                             print('Adapter:', results['adapter_extraction'], flush=True)
                             assert results['adapter_extraction'] == 'schema_passed', results.get('adapter_schema_detail')
@@ -135,30 +135,30 @@ runpy.run_path(str(root / 'app/main.py'), run_name='__main__')
                             extract_model()
                         else:
                             page.goto(url, wait_until='networkidle')
-                            page.get_by_text('Şirket profili', exact=True).wait_for()
-                            fill('Şirket adı', 'Presentation synthetic company')
-                            fill('Ortalama yıllık ciro (son 2 yıl)', 500000)
-                            fill('Son yıl cirosu', 600000)
-                            page.get_by_role('button', name='Profil kaydet', exact=True).click()
+                            page.get_by_text('Company profile', exact=True).wait_for()
+                            fill('Company name', 'Presentation synthetic company')
+                            fill('Average annual turnover (last 2 years)', 500000)
+                            fill('Latest-year turnover', 600000)
+                            page.get_by_role('button', name='Save profile', exact=True).click()
                             settle()
-                            tab('2. İlan')
-                            fill('İlanlarda ara', 'no-such-procedure-xyz')
-                            assert page.get_by_text('Bu filtreyle prosedür bulunamadı.').is_visible()
-                            fill('İlanlarda ara', 'EUROHPC/2026/OP/0004')
-                            tab('3. Şartlar')
-                            assert page.get_by_text('⚪ Bilinmiyor', exact=False).first.is_visible()
+                            tab('2. Notice')
+                            fill('Search notices', 'no-such-procedure-xyz')
+                            assert page.get_by_text('No procedures match this filter.').is_visible()
+                            fill('Search notices', 'EUROHPC/2026/OP/0004')
+                            tab('3. Requirements')
+                            assert page.get_by_text('\u26aa Unknown', exact=False).first.is_visible()
                             page.locator('summary').filter(has_text='Average yearly turnover').first.click()
                             settle()
-                            assert page.get_by_text('Teknik düzeltme önerisi · insan incelemesi bekliyor',
+                            assert page.get_by_text('Technical correction proposal · awaiting human review',
                                                     exact=True).filter(visible=True).first.is_visible()
                             results['profile_notice_requirements'] = 'passed'
                             print('Profile, notice and requirements passed', flush=True)
-                            tab('4. Senaryo')
-                            fill('Senaryo adı', 'Turnover rehearsal')
-                            fill('Ortalama yıllık ciro (son 2 yıl)', 800000)
-                            page.get_by_role('button', name='Senaryoyu kaydet').click()
+                            tab('4. Scenario')
+                            fill('Scenario name', 'Turnover rehearsal')
+                            fill('Average annual turnover (last 2 years)', 800000)
+                            page.get_by_role('button', name='Save scenario').click()
                             settle()
-                            selector = page.get_by_role('combobox', name='Karşılaştırılacak senaryolar')
+                            selector = page.get_by_role('combobox', name='Scenarios to compare')
                             selector.focus()
                             selector.press('ArrowDown')
                             settle()
@@ -166,44 +166,44 @@ runpy.run_path(str(root / 'app/main.py'), run_name='__main__')
                             settle()
                             selector.press('Escape')
                             settle()
-                            page.get_by_role('button', name='Karşılaştır senaryoları').click()
+                            page.get_by_role('button', name='Compare scenarios').click()
                             settle()
-                            assert 'Yeni karşılanan şartlar: 0' in page.locator('body').inner_text()
+                            assert 'Newly satisfied criteria: 0' in page.locator('body').inner_text()
                             results['scenario_unknown_safe'] = 'passed'
                             print('Scenario passed', flush=True)
-                            tab('5. Soru')
-                            page.get_by_role('button', name='Kaynakları ara').click()
+                            tab('5. Question')
+                            page.get_by_role('button', name='Search sources').click()
                             settle()
-                            assert page.get_by_text('Bir soru yazın.').is_visible()
+                            assert page.get_by_text('Enter a question.').is_visible()
                             for label, question in [
                                 ('turnover', 'What is the minimum annual turnover required?'),
                                 ('unanswerable', 'Which company won the EUROHPC/2026/OP/0004 contract?')]:
-                                fill('Sorunuz', question)
-                                page.get_by_role('button', name='Kaynakları ara').click()
-                                page.get_by_text('kaynak bulundu', exact=False).first.wait_for(timeout=240000)
+                                fill('Your question', question)
+                                page.get_by_role('button', name='Search sources').click()
+                                page.get_by_text('sources found', exact=False).first.wait_for(timeout=240000)
                                 settle()
                                 results[label + '_retrieval'] = 'passed'
                                 print(label + ' retrieval passed', flush=True)
                                 if args.models:
-                                    check = page.get_by_label('Bu kaynaklardan yanıt üret')
+                                    check = page.get_by_label('Generate an answer from these sources')
                                     if not check.is_checked():
                                         check.focus()
                                         check.press('Space')
                                         settle()
-                                    page.get_by_role('button', name='Yanıt üret').click()
-                                    page.get_by_text('Kaynaklarda doğrulanamadı', exact=False).or_(
-                                        page.get_by_text('Yetersiz kanıt:', exact=False)).or_(
-                                        page.get_by_role('heading', name='Yanıt', exact=True)).first.wait_for(timeout=420000)
+                                    page.get_by_role('button', name='Generate answer').click()
+                                    page.get_by_text('Could not verify this in the sources', exact=False).or_(
+                                        page.get_by_text('Insufficient evidence:', exact=False)).or_(
+                                        page.get_by_role('heading', name='Answer', exact=True)).first.wait_for(timeout=420000)
                                     settle()
                                     body = page.locator('body').inner_text()
-                                    start = body.rfind('Yanıt\n')
+                                    start = body.rfind('Answer\n')
                                     results[label + '_answer'] = (body[start:start+500] if start >= 0 else
-                                        'unsupported' if 'Kaynaklarda doğrulanamadı' in body else 'insufficient')
+                                        'unsupported' if 'Could not verify this in the sources' in body else 'insufficient')
                                     if label == 'unanswerable':
                                         assert results[label + '_answer'] in ('unsupported', 'insufficient'), 'Review the displayed answer'
-                            fill('Sorunuz', 'Different question after search')
-                            assert not page.get_by_role('button', name='Yanıt üret').is_visible()
-                            assert not page.get_by_text('kaynak bulundu', exact=False).first.is_visible()
+                            fill('Your question', 'Different question after search')
+                            assert not page.get_by_role('button', name='Generate answer').is_visible()
+                            assert not page.get_by_text('sources found', exact=False).first.is_visible()
                             results['stale_search_cleared'] = 'passed'
                             if args.models:
                                 extract_model()

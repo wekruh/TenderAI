@@ -24,11 +24,42 @@ class SearchResults(list):
     """List-compatible hits with scope diagnostics, including for empty searches."""
 
     def __init__(self, *args, scope_unknown_documents_skipped=0, scope=None,
-                 rerank_warning=None):
+                 rerank_warning=None, pre_rerank=None):
         super().__init__(*args)
         self.scope_unknown_documents_skipped = scope_unknown_documents_skipped
         self.scope = scope or {}
         self.rerank_warning = rerank_warning
+        self.pre_rerank = pre_rerank
+
+
+def _select_candidates(candidates, k, parent, procedure_ids):
+    """Apply the shared procedure balance and parent de-duplication rules."""
+    ordered = list(candidates)
+    if procedure_ids and len(procedure_ids) > 1 and k > 0:
+        reserve = math.ceil(k / len(procedure_ids))
+        selected_ids = set()
+        balanced = []
+        for pid in procedure_ids:
+            parent_ids, count = set(), 0
+            for row in ordered:
+                parent_key = (row['document_id'], row['parent_id'])
+                if row['procedure_id'] == pid and row['id'] not in selected_ids and parent_key not in parent_ids:
+                    balanced.append(row)
+                    selected_ids.add(row['id'])
+                    parent_ids.add(parent_key)
+                    count += 1
+                    if count >= reserve:
+                        break
+        ordered = balanced + [row for row in ordered if row['id'] not in selected_ids]
+    selected, seen = [], set()
+    for row in ordered:
+        if parent and row['parent_id'] in seen:
+            continue
+        seen.add(row['parent_id'])
+        selected.append(row)
+        if len(selected) >= k:
+            break
+    return selected
 
 
 class Search:
@@ -204,6 +235,13 @@ class Search:
         for row in candidates:
             row['retrieval_score'] = scores.get(row['id'], 0.0)
         rerank_warning = None
+        pre_rerank = None
+        if rerank:
+            pre_rerank = [
+                {'document_id': row['document_id'], 'page': row['page'],
+                 'retrieval_score': row['retrieval_score']}
+                for row in _select_candidates(candidates, k, parent, procedure_ids)
+            ]
         if rerank and candidates:
             if getattr(self, '_cross', None) is None:
                 from sentence_transformers import CrossEncoder
@@ -240,34 +278,17 @@ class Search:
                     invalid.append(row)
             if len(invalid):
                 rerank_warning = (
-                    f"Yeniden sıralayıcı {len(invalid)} parça için geçersiz puan üretti; "
-                    "bu parçalar geçerli puanlı sonuçlardan sonra kendi arama sırasını korur."
+                    f"The reranker returned invalid scores for {len(invalid)} chunks; "
+                    "these chunks retain their search order after results with valid scores."
                 )
                 logger.warning(rerank_warning)
             scored.sort(key=lambda row: row['rerank_score'], reverse=True)
             # Python's sort is stable, so invalid-score candidates retain their pre-rerank order.
             candidates = scored + invalid
-        # A global top-k may otherwise entirely hide one selected procedure.
-        # Reserve a balanced minimum first, then fill remaining slots by rank.
-        if procedure_ids and len(procedure_ids) > 1 and k > 0:
-            reserve = math.ceil(k / len(procedure_ids))
-            selected_ids = set()
-            balanced = []
-            for pid in procedure_ids:
-                parent_ids, count = set(), 0
-                for row in candidates:
-                    parent_key = (row['document_id'], row['parent_id'])
-                    if row['procedure_id'] == pid and row['id'] not in selected_ids and parent_key not in parent_ids:
-                        balanced.append(row); selected_ids.add(row['id']); parent_ids.add(parent_key); count += 1
-                        if count >= reserve:
-                            break
-            candidates = balanced + [row for row in candidates if row['id'] not in selected_ids]
-        result, seen = SearchResults(scope_unknown_documents_skipped=unknown, scope=scope,
-                                     rerank_warning=rerank_warning), set()
-        for row in candidates:
-            if parent and row['parent_id'] in seen:
-                continue
-            seen.add(row['parent_id'])
+        result = SearchResults(scope_unknown_documents_skipped=unknown, scope=scope,
+                               rerank_warning=rerank_warning, pre_rerank=pre_rerank)
+        selected = _select_candidates(candidates, k, parent, procedure_ids)
+        for row in selected:
             if parent:
                 page = self.db.execute('select text from pages where document_id=? and page=?',
                                        (row['document_id'], row['page'])).fetchone()
@@ -278,8 +299,6 @@ class Search:
             else:
                 row['context'] = row['text']
             result.append(row)
-            if len(result) >= k:
-                break
         return result
 
 

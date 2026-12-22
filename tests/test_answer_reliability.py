@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from core.generation.answer import (expand_selected_passage, generate_answer, relevant_passages, selection_passages,
                                     select_source_answer, validate_evidence)
@@ -71,6 +71,24 @@ class AnswerReliabilityTests(unittest.TestCase):
 
     def test_no_selection_for_unrelated_question(self):
         self.assertEqual(selection_passages('Which company won the contract?', self.hits, self.names), [])
+
+    def test_annual_and_yearly_match_in_both_directions(self):
+        for query, source in [('annual', 'yearly'), ('yearly', 'annual')]:
+            with self.subTest(query=query):
+                text = f'The tenderer must have a minimum {source} turnover of EUR 750,000.'
+                hits = [{'document_id': 'one', 'page': 8, 'context': text}]
+                passages = selection_passages(f'What is the minimum {query} turnover required?', hits, self.names)
+                self.assertEqual(passages[0]['text'], text)
+
+    def test_yearly_turnover_does_not_establish_annual_profit(self):
+        hits = [{'document_id': 'one', 'page': 8,
+                 'context': 'The tenderer must have a minimum yearly turnover of EUR 750,000.'}]
+        question = 'What is the minimum annual profit required?'
+        self.assertEqual(selection_passages(question, hits, self.names), [])
+        with patch('core.generation.answer.document_names', return_value=self.names):
+            result = generate_answer(Mock(model=object()), question, hits)
+        self.assertTrue(result['insufficient'])
+        self.assertEqual(result['answer_mode'], 'abstained')
 
     def test_no_override_of_abstention_or_invalid_label(self):
         class Selector:

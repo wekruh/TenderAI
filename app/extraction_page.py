@@ -7,7 +7,7 @@ from core.extraction.model_extractor import DEFAULT_ADAPTER, DEFAULT_BASE, asses
 from core.models.local_model import V3_ADAPTER, V3_BASE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STATUS_TR = {'satisfied': 'Karşılıyor', 'not_satisfied': 'Karşılamıyor', 'unknown': 'Bilinmiyor (kanıt eksik)', 'not_applicable': 'Uygulanmaz'}
+STATUS_LABELS = {'satisfied': 'Satisfied', 'not_satisfied': 'Not satisfied', 'unknown': 'Unknown (insufficient evidence)', 'not_applicable': 'Not applicable'}
 
 
 def examples():
@@ -18,7 +18,7 @@ def examples():
             row = json.loads(line)
             meta = row['metadata']
             text = row['messages'][1]['content'].split('\n', 1)[-1]
-            out[f"{meta['id']} — {meta['document']} s.{meta['page']}"] = (text, meta)
+            out[f"{meta['id']} — {meta['document']} p.{meta['page']}"] = (text, meta)
     return out
 
 
@@ -33,10 +33,10 @@ def _fact_input(st, fact, idx):
     label = fact['key'] + (f" ({fact['currency']})" if fact.get('currency') else '')
     kind = fact['kind']
     if kind == 'bool':
-        choice = st.selectbox(label, ['bilinmiyor', 'evet', 'hayır'], key=f'fact{idx}')
-        return None if choice == 'bilinmiyor' else choice == 'evet'
-    raw = st.text_input(label + (' — virgülle ayırın' if kind == 'list' else ''), key=f'fact{idx}',
-                        placeholder='boş bırakılırsa bilinmiyor')
+        choice = st.selectbox(label, ['Unknown', 'Yes', 'No'], key=f'fact{idx}')
+        return None if choice == 'Unknown' else choice == 'Yes'
+    raw = st.text_input(label + (' — separate with commas' if kind == 'list' else ''), key=f'fact{idx}',
+                        placeholder='Leave blank for Unknown')
     if not raw.strip():
         return None
     if kind == 'list':
@@ -45,48 +45,50 @@ def _fact_input(st, fact, idx):
         try:
             return float(raw.replace(',', '.')) if '.' in raw or ',' in raw else int(raw)
         except ValueError:
-            st.error(f'{label}: sayı girin')
+            st.error(f'{label}: enter a number')
             return None
     return raw.strip()
 
 
 def render(st):
-    st.caption('Model yalnızca yapı önerir. Çıktı şema kontrolünden geçer; uygunluk sonucunu deterministik karar motoru, '
-               'sizin girdiğiniz şirket bilgileriyle verir. Eksik bilgi "bilinmiyor" kalır. Sonuç insan onaylı değildir.')
-    with st.expander('Model ayarları'):
-        preset = st.selectbox('Çıkarma modeli', ['Varsayılan / ortam', 'Colab V3', 'Özel adaptör', 'Yalnızca temel model'])
+    from app.model_cache import demo_nf4
+    demo_mode = demo_nf4()
+    st.caption('The model only suggests structure. The output is checked against a schema; the deterministic decision engine evaluates it using the company facts you enter. Missing information remains "Unknown." The result is not human approved.')
+    with st.expander('Model settings'):
+        preset = st.selectbox('Extraction model', ['Default / environment', 'Colab V3', 'Custom adapter', 'Base model only'])
         base = st.text_input('Base model', V3_BASE if preset == 'Colab V3' else DEFAULT_BASE,
                              key=f'extraction_base_{preset}')
-        device_choice = st.selectbox('Model aygıtı', ['Otomatik', 'CPU', 'MPS', 'CUDA'])
-        device = {'Otomatik': None, 'CPU': 'cpu', 'MPS': 'mps', 'CUDA': 'cuda'}[device_choice]
+        device_options = ['CUDA', 'Automatic', 'CPU', 'MPS'] if demo_mode else ['Automatic', 'CPU', 'MPS', 'CUDA']
+        device_choice = st.selectbox('Model device', device_options)
+        device = {'Automatic': None, 'CPU': 'cpu', 'MPS': 'mps', 'CUDA': 'cuda'}[device_choice]
         if device == 'mps':
-            st.caption('MPS için Apple GPU desteği gerekir. Aygıt kullanılamazsa yükleme durur.')
+            st.caption('MPS requires Apple GPU support. Loading stops if the device is unavailable.')
         if preset == 'Colab V3':
             adapter = V3_ADAPTER
-        elif preset == 'Özel adaptör':
-            adapter = st.text_input('Adaptör klasörü', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
-        elif preset == 'Yalnızca temel model':
+        elif preset == 'Custom adapter':
+            adapter = st.text_input('Adapter folder', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
+        elif preset == 'Base model only':
             adapter = None
         else:
             adapter = DEFAULT_ADAPTER or None
         if adapter:
-            st.caption(f'Adaptör klasörü · {adapter}')
-        elif preset == 'Yalnızca temel model' or preset == 'Varsayılan / ortam':
-            st.caption('Yalnızca temel model kullanılacak.')
-        compare = st.checkbox('Base model ile karşılaştır', value=True)
-        use_f = st.checkbox('İki aşamalı + şema (F, deneysel)', value=False, disabled=not adapter,
-                            help='V5 adaptörü ve xgrammar gerektirir. Çıktı insan onayı gerektirir.') and bool(adapter)
-        nf4 = st.checkbox('CUDA NF4 (yerel 4-bit)', value=False, disabled=device != 'cuda',
-                          help='CUDA, bitsandbytes ve yerel model dosyaları gerekir.') and device == 'cuda'
-        missing = preset == 'Özel adaptör' and not adapter
+            st.caption(f'Adapter folder · {adapter}')
+        elif preset == 'Base model only' or preset == 'Default / environment':
+            st.caption('The base model only will be used.')
+        compare = st.checkbox('Compare with base model', value=True)
+        use_f = st.checkbox('Two-stage + schema (F, experimental)', value=demo_mode, disabled=not adapter,
+                            help='Requires the V5 adapter and xgrammar. The output requires human approval.') and bool(adapter)
+        nf4 = st.checkbox('CUDA NF4 (local 4-bit)', value=demo_mode, disabled=device != 'cuda',
+                          help='Requires CUDA, bitsandbytes, and local model files.') and device == 'cuda'
+        missing = preset == 'Custom adapter' and not adapter
         if adapter:
             folder = pathlib.Path(adapter).expanduser()
             missing = not ((folder / 'adapter_config.json').is_file() and any(
                 (folder / name).is_file() for name in ('adapter_model.safetensors', 'adapter_model.bin')))
         if missing:
-            st.error('Adaptör yapılandırması veya ağırlıkları bulunamadı. Bir adaptör klasörü seçin.')
+            st.error('Adapter configuration or weights were not found. Select an adapter folder.')
     ex = examples()
-    pick = st.selectbox('Örnek (gerçek şartname alıntıları)', ['— kendi metnim —'] + list(ex))
+    pick = st.selectbox('Example (real specification excerpts)', ['— enter my own text —'] + list(ex))
     source = {'document_id': 'user_input', 'page': 0}
     default = ''
     if pick in ex:
@@ -94,17 +96,17 @@ def render(st):
         source = {'document_id': meta['document'], 'page': meta['page'],
                   'procedure_id': meta.get('procedure'), 'lot_id': meta.get('lot_id'),
                   'version': meta.get('version')}
-    text = st.text_area('Şartname alıntısı', default, height=120)
+    text = st.text_area('Specification excerpt', default, height=120)
     if text != default:
         source = {'document_id': 'user_input', 'page': 0}
-    if st.button('Şartı çıkar', disabled=missing or (use_f and not adapter)) and text.strip():
+    if st.button('Extract requirement', disabled=missing or (use_f and not adapter)) and text.strip():
         try:
             model = _extractor(st, base, adapter, device, nf4)
         except ImportError:
-            st.error('Model bağımlılıkları yok: pip install -r requirements-model.txt')
+            st.error('Model dependencies are missing: pip install -r requirements-model.txt')
             return
         except (OSError, ValueError, RuntimeError) as e:
-            st.error(f'Model yüklenemedi: {e}')
+            st.error(f'Model loading failed: {e}')
             return
         try:
             if use_f:
@@ -115,7 +117,7 @@ def render(st):
             if compare and adapter and model.has_adapter:
                 runs.append(model.extract(text, use_adapter=False))
         except (RuntimeError, ValueError, ImportError, OSError) as e:
-            st.error(f'Model çıkarımı tamamlanamadı: {e}')
+            st.error(f'Model extraction failed: {e}')
             return
         st.session_state['extraction'] = {'text': text, 'runs': runs, 'model_settings': (base, adapter, device, use_f, compare, nf4),
                                           'source': {**source, 'original_text': text}}
@@ -126,15 +128,15 @@ def render(st):
     for col, run in zip(cols, state['runs']):
         with col:
             st.subheader(run['model'])
-            st.caption(f"{run['seconds']} sn")
+            st.caption(f"{run['seconds']} seconds")
             if run['parsed'] is not None:
                 st.json(run['parsed'])
             else:
                 st.code(run['raw'])
             if run['errors']:
-                st.error('Şema hatası: ' + '; '.join(run['errors']))
+                st.error('Schema error: ' + '; '.join(run['errors']))
             else:
-                st.success('Şemaya uygun')
+                st.success('Schema valid')
     best = state['runs'][0]
     if best['errors'] or not best['parsed']:
         return
@@ -142,17 +144,17 @@ def render(st):
         st.warning(warning)
     needed = required_facts(best['parsed'].get('expression'))
     if not needed:
-        st.info('Bu alıntıda kontrol edilebilir bir koşul yok (expression: null).')
+        st.info('This excerpt contains no checkable condition (expression: null).')
         return
-    st.subheader('Şirket bilgileri (bu şart için gerekenler)')
+    st.subheader('Company facts (required for this criterion)')
     facts = {}
     for i, fact in enumerate(needed):
         value = _fact_input(st, fact, i)
         if value is not None:
             facts[fact['key']] = {'value': value, **({'currency': fact['currency']} if fact.get('currency') else {})}
     result = assess_extracted(best['parsed'], facts, state['source'])
-    st.metric('Ön değerlendirme', STATUS_TR.get(result['status'], result['status']))
+    st.metric('Preliminary assessment', STATUS_LABELS.get(result['status'], result['status']))
     if result.get('preview_status'):
-        st.caption('Model ifadesinin taslak hesabı: ' + preview_label(result['preview_status']) +
-                   ' · Kaynak koşullarının tamamı doğrulanmadı.')
-    st.caption(f"Geçici sonuç: {result['reason']}. Kaynak sayfası ve şartın anlamı insan tarafından doğrulanmalıdır.")
+        st.caption('Draft preview of the model expression: ' + preview_label(result['preview_status']) +
+                   ' · Not all source conditions have been verified.')
+    st.caption(f"Provisional result: {result['reason']}. The source page and meaning of the criterion must be verified by a human.")

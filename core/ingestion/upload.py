@@ -9,17 +9,17 @@ from core.ingestion.pipeline import ingest
 
 def ingest_upload(db, data, filename, directory, procedure=None, lot=None, version=None):
     if not data.startswith(b'%PDF-') or len(data) > 30 * 1024 * 1024:
-        raise ValueError('En fazla 30 MiB geçerli bir PDF gerekiyor.')
+        raise ValueError('A valid PDF of at most 30 MiB is required.')
     if lot and not procedure:
-        raise ValueError('Lot için prosedür kimliği gerekiyor.')
+        raise ValueError('A procedure ID is required for a lot.')
     reader = PdfReader(io.BytesIO(data))
     if not len(reader.pages):
-        raise ValueError('PDF sayfa içermiyor.')
+        raise ValueError('The PDF contains no pages.')
     digest = hashlib.sha256(data).hexdigest()
     existing = db.execute('select procedure_id,lot_id,version from documents where id=?', (digest,)).fetchone()
     if existing:
         if tuple(existing) != (procedure, lot, version):
-            raise ValueError('Belge zaten var ve kapsam bilgisi farklı. Mevcut kayıt korundu.')
+            raise ValueError('The document already exists with different scope metadata. The existing record was preserved.')
         return digest, len(reader.pages), False
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -28,7 +28,7 @@ def ingest_upload(db, data, filename, directory, procedure=None, lot=None, versi
         with path.open('xb') as out:
             out.write(data)
     elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-        raise ValueError('Yerel dosya özeti eşleşmiyor.')
+        raise ValueError('The local file digest does not match.')
     if procedure:
         db.execute('insert or ignore into procedures(id) values(?)', (procedure,))
     if lot:

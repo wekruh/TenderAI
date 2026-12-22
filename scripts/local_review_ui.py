@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from finetune.schema import validate_target
+from scripts.uk_review_simple import render_page, summary_page
 DECISIONS = ('approved', 'rejected', 'edited', 'unsure')
 MAX_BODY = 1024 * 1024
 
@@ -134,6 +135,14 @@ class ReviewStore:
                                            'notes': '', 'revision': 0},
                 dict(decision) if decision else None)
 
+    def validate_candidate(self, candidate, status, fingerprint):
+        try:
+            errors = validate_target(json.loads(candidate))
+        except (ValueError, TypeError) as exc:
+            raise ValueError('Candidate must be valid JSON') from exc
+        if errors:
+            raise ValueError('Invalid candidate: ' + '; '.join(errors))
+
     def save(self, fingerprint, reviewer, candidate, notes, revision, status=None):
         if not all(isinstance(x, str) for x in (reviewer, candidate, notes)):
             raise ValueError('Reviewer, candidate and notes must be text')
@@ -141,12 +150,7 @@ class ReviewStore:
             if status not in DECISIONS or not reviewer.strip():
                 raise ValueError('A valid decision and reviewer name are required')
             if status in ('approved', 'edited'):
-                try:
-                    errors = validate_target(json.loads(candidate))
-                except (ValueError, TypeError) as exc:
-                    raise ValueError('Candidate must be valid JSON') from exc
-                if errors:
-                    raise ValueError('Invalid candidate: ' + '; '.join(errors))
+                self.validate_candidate(candidate, status, fingerprint)
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             current = db.execute('SELECT revision FROM drafts WHERE fingerprint=?', (fingerprint,)).fetchone()
@@ -173,8 +177,15 @@ class ReviewStore:
             return {r['fingerprint'] for r in db.execute('SELECT DISTINCT fingerprint FROM decisions')}
 
 
-def make_server(rows, store, port=0, check=resource_check):
+def make_server(rows, store, port=0, check=resource_check, translations=None):
     token = secrets.token_urlsafe(32)
+    uk_mode = bool(rows) and all(r.get('_kind') == 'uk' for r in rows.values())
+    translations = translations or {}
+
+    def uk_feedback():
+        by_fingerprint = store.feedback()
+        return {i: by_fingerprint[r['_fingerprint']] for i, r in rows.items()
+                if r['_fingerprint'] in by_fingerprint}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -191,7 +202,7 @@ def make_server(rows, store, port=0, check=resource_check):
             self.send_header('Content-Length', str(len(data)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Referrer-Policy', 'same-origin')
             self.send_header('Content-Security-Policy',
                              f"default-src 'self'; script-src 'nonce-{token}'; style-src 'unsafe-inline'; "
                              "frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'")
@@ -204,10 +215,14 @@ def make_server(rows, store, port=0, check=resource_check):
             url = urlsplit(self.path)
             query = parse_qs(url.query)
             ident = query.get('id', [None])[0]
+            if uk_mode and url.path == '/complete':
+                return self.response(200, summary_page(rows, uk_feedback()), 'text/html; charset=utf-8')
             if url.path == '/pdf':
                 if ident not in rows:
                     return self.response(404, 'Unknown candidate')
                 row = rows[ident]
+                if row.get('_kind') == 'uk':
+                    return self.response(404, 'No PDF for this source')
                 if file_hash(row['_path']) != row['sha256']:
                     return self.response(409, 'Source PDF changed')
                 path = row['_path']
@@ -232,6 +247,10 @@ def make_server(rows, store, port=0, check=resource_check):
             store.remember(ident)
             row = rows[ident]
             draft, decision = store.get(row['_fingerprint'], row['candidate'])
+            if uk_mode:
+                page = render_page(rows, ident, uk_feedback(), decision['status'] if decision else None,
+                                   token, translations)
+                return self.response(200, page, 'text/html; charset=utf-8')
             reviewed_set = store.reviewed_fingerprints()
             reviewed = sum(r['_fingerprint'] in reviewed_set for r in rows.values())
             escape = lambda value: html.escape(str(value if value is not None else ''), quote=True)
@@ -240,23 +259,27 @@ def make_server(rows, store, port=0, check=resource_check):
             next_id = ids[(ids.index(ident) + 1) % len(ids)]
             pdf = '/pdf?' + urlencode({'id': ident}) + f'#page={row["page"]}'
             meta = ' · '.join(escape(row.get(k) or 'unknown') for k in ('document', 'procedure', 'lot', 'version'))
+            source_panel = f'''<p>Page {row['page']} · Source: {escape(row['source_url'])}<br>
+            SHA-256: {escape(row['sha256'])}</p><h3>English excerpt</h3><pre>{escape(row['excerpt'])}</pre><h3>Source PDF</h3>
+            <a href="{escape(pdf)}" target="_blank" rel="noopener">Open source page</a>
+            <iframe src="{escape(pdf)}"></iframe>'''
+            candidate_editor = f'''<label>Candidate JSON<textarea name="candidate" rows="20">{escape(draft['candidate'])}</textarea></label>'''
+            editor_script = ''
             previous = escape(decision['status'] if decision else 'unreviewed')
             buttons = ''.join(f'<button name="status" value="{s}">{s.title()}</button> ' for s in DECISIONS)
             body = f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>Local candidate review</title>
             <style>body{{font:16px system-ui;margin:1.5em}} main{{display:grid;grid-template-columns:1fr 1fr;gap:1em}}
             textarea,input{{width:100%;box-sizing:border-box}} iframe{{width:100%;height:70vh;border:1px solid #aaa}}
-            a,button{{margin:.2em}} pre{{white-space:pre-wrap}} nav{{max-height:8em;overflow:auto}}</style>
+            a,button{{margin:.2em}} pre{{white-space:pre-wrap}} nav{{max-height:8em;overflow:auto}}
+            #uk-editor label{{display:block;margin:.4em 0}} #uk-editor fieldset{{margin:.7em 0;padding:.7em}}
+            #uk-editor select{{max-width:100%}}</style>
             <h1>Local candidate review</h1><p>Reviewed {reviewed}/{len(rows)} · Current decision: {previous}</p>
             <p>Review the source yourself. Decisions are local and do not authorize training.
             Reuse rights: {escape(row.get('rights') or 'unknown')}.</p>
             <a class="navigate" href="/?{urlencode({'id': next_id})}">Next candidate</a>
-            <nav>{nav}</nav><h2>{escape(ident)}</h2><p>{meta} · Page {row['page']}</p>
-            <p>Source: {escape(row['source_url'])}<br>SHA-256: {escape(row['sha256'])}</p>
+            <nav>{nav}</nav><h2>{escape(ident)}</h2><p>{meta}</p>
             <p>Draft note: {escape(row.get('draft_note') or 'none')}</p>
-            <main><section><h3>English excerpt</h3>
-            <pre>{escape(row['excerpt'])}</pre><h3>Source PDF</h3>
-            <a href="{escape(pdf)}" target="_blank" rel="noopener">Open source page</a>
-            <iframe src="{escape(pdf)}"></iframe></section>
+            <main><section>{source_panel}</section>
             <section><h3>Structured candidate</h3><p>Check the source and edit the JSON if needed.
             Edited decisions remain separate from approvals.</p>
             <form method="post" action="/decision" id="review">
@@ -264,7 +287,7 @@ def make_server(rows, store, port=0, check=resource_check):
             <input type="hidden" name="id" value="{escape(ident)}">
             <input type="hidden" name="revision" value="{draft['revision']}" id="revision">
             <label>Reviewer name<input name="reviewer" value="{escape(draft['reviewer'])}" required></label>
-            <label>Candidate JSON<textarea name="candidate" rows="20">{escape(draft['candidate'])}</textarea></label>
+            {candidate_editor}
             <label>Notes<textarea name="notes" rows="4">{escape(draft['notes'])}</textarea></label>
             <p id="save-status">Draft autosaves locally when JavaScript is enabled.</p>
             {buttons}</form></section></main>
@@ -289,14 +312,19 @@ def make_server(rows, store, port=0, check=resource_check):
             form.addEventListener('submit',async e=>{{
               e.preventDefault();clearTimeout(timer);queueSave();await chain;
               if(failed) return;
-              const btn=document.createElement('input');btn.type='hidden';btn.name='status';btn.value=e.submitter.value;
-              form.appendChild(btn);form.submit();
+              const data=new URLSearchParams(new FormData(form));data.set('status',e.submitter.value);
+              try {{
+                const res=await fetch('/decision',{{method:'POST',body:data}});
+                if(!res.ok) throw Error(await res.text());
+                location.href=res.url;
+              }} catch(err) {{statusLine.textContent=err.message;}}
             }});
-            </script></html>'''
+            </script>{editor_script}</html>'''
             self.response(200, body, 'text/html; charset=utf-8')
 
         def do_POST(self):
-            if not self.allowed() or self.path not in ('/draft', '/decision'):
+            allowed_paths = ('/feedback',) if uk_mode else ('/draft', '/decision')
+            if not self.allowed() or self.path not in allowed_paths:
                 return self.response(403, 'Forbidden')
             origin = self.headers.get('Origin')
             if origin and origin != 'http://' + self.headers.get('Host', ''):
@@ -314,6 +342,21 @@ def make_server(rows, store, port=0, check=resource_check):
                 ident = data['id']
                 if ident not in rows:
                     return self.response(404, 'Unknown candidate')
+                if self.path == '/feedback':
+                    check(store.path.parent)
+                    store.save_feedback(rows[ident]['_fingerprint'], data.get('answer'), data.get('note', ''),
+                                        int(data['revision']))
+                    done = uk_feedback()
+                    ids = list(rows)
+                    pos = ids.index(ident)
+                    following = ids[pos+1:] + ids[:pos+1]
+                    next_id = next((i for i in following if i not in done), None)
+                    location = '/?' + urlencode({'id': next_id}) if next_id else '/complete'
+                    self.send_response(303)
+                    self.send_header('Location', location)
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    return
                 if self.path == '/decision' and data.get('status') not in DECISIONS:
                     raise ValueError('Invalid decision')
                 check(store.path.parent)

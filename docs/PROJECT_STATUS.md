@@ -139,6 +139,27 @@ No training or human approval was performed. See
 The final Windows regression ran 277 tests, with 271 passed and six skipped.
 Task validation reported 38 tasks, 14 requirements and zero errors.
 
+## UK source review interface — 2026-12-18
+
+The local UK OCDS review interface loads 155 source-only, non-diagnostic
+records. Archive hashes and source pointers were independently checked for
+all 155. Decisions remain local and do not authorize training. See
+[UK source review](UK-REVIEW-UI.md) for the launcher and limitations.
+Independent proposals require human review of context, rights and scope.
+The two blind passes shared at least one proposed condition in 64/155 records.
+The local priority queue contains 24 records and 25 partial conditions.
+Agreement cannot establish complete or correct labels.
+
+The Turkish interface separates the English source, AI translation and model
+interpretation. One-click feedback and optional corrections are stored in a
+separate local table without training approval. All 24 translations matched
+their source hashes. A synthetic Chromium flow verified save and navigation.
+
+The Windows regression ran 351 tests with three skipped and zero errors
+using `PYTHONUTF8=1`. Task validation reported 38 tasks, 14 requirements
+and zero errors. Synthetic HTTP tests covered all four feedback states.
+The background loopback launcher and stop script were also checked locally.
+
 ## V6-A training and evaluation — 2026-12-18
 
 The V6-A synthetic training completed locally. On 22 inspected real
@@ -163,3 +184,53 @@ unknown. No human decisions or training export were created. See
 
 The Windows regression ran 287 tests, with 281 passed and six skipped.
 Task validation reported 38 tasks, 14 requirements and zero errors.
+
+## Final browser rehearsal — 2026-12-19
+
+The isolated Chrome flow passed PDF upload, indexing, cited English QA, V5/F extraction and synthetic company/Growth display. See [browser rehearsal](validation/FINAL-BROWSER-REHEARSAL-2026-12-19.md). The original model shards exceeded the RAM guard on the first attempt; the verified local resharded base passed. This check does not establish semantic accuracy or full eligibility.
+
+
+
+### Stage 1 QA diagnosis (2026-12-20)
+
+See [Stage 1 report](validation/STAGE1-QA-DIAGNOSIS-2026-12-20.md). The 30-question development diagnostic is provisional and has no human approval. No model was trained or integrated.
+
+Stage 2 QA development variants did not meet the acceptance gate. See [Stage 2 report](validation/STAGE2-QA-2026-12-20.md). Human review remains pending.
+
+### Stage 3 QA diagnostics
+
+[Direct capacity](validation/STAGE3-CAPACITY.md) used oracle evidence and
+has provisional grades with ambiguities documented in
+[the grading recheck](validation/STAGE3-OPTIONS.md). The
+[page-level reranker test](validation/STAGE3-RANK.md) reduced Hit@1 from
+27/30 to 21/30. These development results do not establish end-to-end
+accuracy. No defaults changed. Human review remains pending.
+
+Stage 4 experimental QA comparison did not meet the acceptance gate. See [STAGE4-QA](validation/STAGE4-QA.md). Scores are provisional; defaults remain unchanged.
+
+Stage 5 format comparison is documented in [STAGE5-FORMAT](validation/STAGE5-FORMAT.md). Results are provisional and the default application is unchanged.
+
+Stage 6 cached evidence binding did not establish a supported-answer gain. See [report](validation/STAGE6-QA.md). Human review remains pending.
+
+Stage 7 fresh-procedure context comparison is documented in [STAGE7-QA](validation/STAGE7-QA.md). Provisional results did not improve supported accuracy. Human review remains pending.
+
+Stage 8 layout pilot did not establish a supported-answer gain. See [report](validation/STAGE8-QA.md).
+
+Stage 9 structured table pilot: see [STAGE9-QA](validation/STAGE9-QA.md). Limited coverage; human review pending. Application defaults unchanged.
+
+
+Stage 10 hybrid pilot results and limitations are recorded in [STAGE10-QA.md](validation/STAGE10-QA.md). Default behavior remains unchanged.
+
+Stage 11 parser comparison is recorded in [STAGE11-PARSERS.md](validation/STAGE11-PARSERS.md). Existing defaults remain unchanged.
+
+## Stage 12 document knowledge base pilot
+
+Preparation and retrieval were evaluated. Generation and independent answer-quality acceptance remain open. See [STAGE12-QA](validation/STAGE12-QA.md).
+
+## Stage 12 resumed pilot
+Monitored inference completed for 15 historical and 18 prepared fresh records. Provisional scoring excludes ambiguous S10-13 and repeated Cambridge questions. See docs/validation/STAGE12-QA.md for results and limits. No application defaults changed.
+
+
+Stage 13 pilot: 100 notice questions, provisional C+ 34/100 and Stage 12 hybrid 59/100 fully correct. Independent human review and broader specification testing remain open. See [STAGE13-QA.md](validation/STAGE13-QA.md).
+
+Aşama 14 deneysel alan çıkarımı ve değerlendirmesi tamamlandı. Yeni belgelerde üstünlük gösterilmedi. [Rapor](validation/STAGE14-QA.md).

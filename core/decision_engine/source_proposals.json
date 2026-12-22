@@ -27,7 +27,7 @@
         }
       ]
     },
-    "note": "Kaynak sertifika, eşdeğer veya ISO 27001 uyumunu alternatif kabul eder. Eşdeğerlik yetkili inceleme gerektirir; kanıt olarak sertifikasyon ve politika özeti istenir.",
+    "note": "The source accepts a certificate, an equivalent, or ISO 27001 compliance as alternatives. Equivalence requires authorized review; certification and a policy summary are requested as evidence.",
     "status": "technical_proposal",
     "version": null
   },
@@ -47,7 +47,7 @@
       "window_years": 3,
       "criterion": "successfully_executed_in_production"
     },
-    "note": "Tam iki referans sunulur; şirketin toplam proje sayısı değildir. Sayfa ayrıca teknoloji, mimari, referans mektubu ve dokümantasyon ister. Bu ek koşullar bu ifadede hesaplanmaz ve ayrıca incelenmelidir.",
+    "note": "Exactly two references are submitted; this is not the company's total number of projects. The page also requires technology, architecture, a reference letter, and documentation. These additional conditions are not calculated in this expression and must be reviewed separately.",
     "status": "technical_proposal",
     "version": null
   },
@@ -76,7 +76,7 @@
         }
       ]
     },
-    "note": "İki yıllık ortalama veya son yıl cirosu 650.000 EUR üzerinde olmalı. Konsolide değerlendirme ve hesapların kapanış tarihi dahil kanıt koşulları ayrıca incelenmelidir.",
+    "note": "The two-year average or the latest-year turnover must be above EUR 650,000. Evidence conditions, including consolidated assessment and the closing date of the accounts, must be reviewed separately.",
     "status": "technical_proposal",
     "version": null
   },
@@ -114,7 +114,7 @@
         }
       ]
     },
-    "note": "P2 en az bir frontend ve bir backend geliştirici ile ilgili projelerin yönetiminde beş yıl deneyim ister. Bireylere uygulanan ölçüt için rol bazlı öneri hazırlanmıştır; CV ve kapsam insan incelemesi gerektirir.",
+    "note": "P2 requires at least one frontend and one backend developer, with five years of experience in managing related projects. A role-based proposal was prepared because the criterion applies to individuals; CVs and scope require human review.",
     "status": "technical_proposal",
     "version": null
   },
@@ -145,7 +145,7 @@
         }
       ]
     },
-    "note": "Ana ve yedek ayrı ortamlar AB bulut bölgelerinde olmalı, bölge kesintisinde hızlı geçiş sağlanmalı. Hızlı geçişin ölçümü kaynakta sayısallaştırılmamıştır.",
+    "note": "Separate main and backup environments must be located in EU cloud zones, with quick failover if a zone is unavailable. The source does not quantify quick failover.",
     "status": "technical_proposal",
     "version": null
   },
@@ -164,7 +164,7 @@
       "criterion": "similar_scope_complexity_and_operational",
       "window_years": 3
     },
-    "note": "T1 kapsam ve karmaşıklık bakımından benzer, son üç yılda operasyonel proje ister. Süre son teklif tarihine göredir; proje listesi ve diğer kanıtlar ayrıca incelenmelidir.",
+    "note": "T1 requires a project of similar scope and complexity that was operational in the last three years. The period is relative to the tender submission deadline; the project list and other evidence must be reviewed separately.",
     "status": "technical_proposal",
     "version": null
   },
@@ -182,7 +182,7 @@
       "role": "data_engineer",
       "domain": "data_pipelines"
     },
-    "note": "Alıntı B2 veri mühendisi için veri hattı geliştirmede üç yıl ister. B2 devamındaki bulut, Python, SQL, sürüm kontrolü ve İngilizce koşulları ayrı inceleme gerektirir.",
+    "note": "The B2 excerpt requires three years of data pipeline development experience for the data engineer. The cloud, Python, SQL, version control, and English conditions that follow in B2 require separate review.",
     "status": "technical_proposal",
     "version": null
   }

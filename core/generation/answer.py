@@ -432,6 +432,9 @@ def _contextual_passages(question, hits):
 
 def selection_passages(question, hits, names, limit=3):
     """Rank verbatim candidate sentences for a short source-selection response."""
+    def criterion_terms(text):
+        return _content_terms(re.sub(r'\byearly\b', 'annual', text, flags=re.I))
+
     # Institutional names in the subject of "does X require" identify the
     # source, not the requested criterion. Procedure scope is checked by
     # retrieval. Keep role names in questions about people.
@@ -442,7 +445,7 @@ def selection_passages(question, hits, names, limit=3):
     criterion_question = re.sub(
         r'\b(?:does|do)\s+[^?]+?\s+(?:require|mandate|stipulate)\b',
         ' require ', criterion_question, flags=re.I)
-    terms = _content_terms(criterion_question)
+    terms = criterion_terms(criterion_question)
     if 'project' in terms:
         terms.discard('referenc')
     for hit in hits:
@@ -452,7 +455,7 @@ def selection_passages(question, hits, names, limit=3):
     if not terms:
         return []
     candidates = []
-    page_terms = [_content_terms(h.get('context') or h.get('text') or '') for h in hits]
+    page_terms = [criterion_terms(h.get('context') or h.get('text') or '') for h in hits]
     weights = {term: 1 + math.log((len(hits) + 1) /
                (1 + sum(term in page for page in page_terms))) for term in terms}
     total_weight = sum(weights.values())
@@ -532,7 +535,7 @@ def selection_passages(question, hits, names, limit=3):
                 label = re.search(r'\b[A-Z]\d+\s+(?=The\b)', sentence)
                 if label:
                     sentence = sentence[label.start():]
-                matched = terms & _content_terms(sentence)
+                matched = terms & criterion_terms(sentence)
                 coverage = sum(weights[t] for t in matched) / total_weight
                 minimum_coverage = 0.43 if action_question and len(matched) >= 3 else 0.55
                 if not matched or (len(terms) > 1 and len(matched) < 2) or coverage < minimum_coverage:

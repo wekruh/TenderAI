@@ -27,7 +27,7 @@ def extract_f(local_model, excerpt):
     """Use the enabled adapter only. Errors propagate to the UI."""
     local_model.load()
     if not local_model.has_adapter:
-        raise RuntimeError('F yöntemi için yüklenmiş bir V5 adaptörü gerekiyor.')
+        raise RuntimeError('The F method requires a loaded V5 adapter.')
     import torch
     from transformers import LogitsProcessorList
     from finetune.constrained_v5 import SchemaConstraint
