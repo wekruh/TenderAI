@@ -80,7 +80,7 @@ class ExtractionPresetTests(unittest.TestCase):
             from contextlib import nullcontext
             return nullcontext()
 
-        def selectbox(self, label, options):
+        def selectbox(self, label, options, **kwargs):
             return self.preset if label == 'Extraction model' else options[0]
 
         def text_input(self, label, value, **kwargs):
@@ -100,7 +100,7 @@ class ExtractionPresetTests(unittest.TestCase):
         def text_area(self, label, value, **kwargs):
             return value
 
-        def button(self, label, disabled=False):
+        def button(self, label, disabled=False, *, type):
             self.disabled = disabled
             return False
 

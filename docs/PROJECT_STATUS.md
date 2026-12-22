@@ -234,3 +234,56 @@ Monitored inference completed for 15 historical and 18 prepared fresh records. P
 Stage 13 pilot: 100 notice questions, provisional C+ 34/100 and Stage 12 hybrid 59/100 fully correct. Independent human review and broader specification testing remain open. See [STAGE13-QA.md](validation/STAGE13-QA.md).
 
 Aşama 14 deneysel alan çıkarımı ve değerlendirmesi tamamlandı. Yeni belgelerde üstünlük gösterilmedi. [Rapor](validation/STAGE14-QA.md).
+
+## Presentation pages — 2026-12-22
+
+The [demo guide](DEMO.md#presentation-pages) describes the new opening page,
+architecture, live flow, results and limitations. Saved results distinguish
+the fixed-chunk recall trade-off, reranking costs, prompt coverage, adapter
+training and the separate two-step extraction gain. The examples are selected
+illustrations from different runs, not an accuracy sample. The loss history
+contains only numeric training and validation observations. The final evaluation
+of the reloaded best checkpoint is excluded.
+
+Local CPU-only checks used Streamlit 1.68 with scoped answers and no model
+inference. `python -m unittest discover -s tests -v` ran 703 tests with three
+skips and no failures. `python scripts/validate_tasks.py` reported 38 tasks,
+14 requirements and zero errors. Headless Chrome checks covered all seven
+Results tabs and the three other saved presentation pages at 1440 × 900 with
+the sidebar open. The full captures used the measured content height.
+No new training, independent evaluation or human approval was performed.
+
+## Live demo and Tools layout — 2026-12-22
+
+The Windows CPU walkthrough used the isolated offline demo with reranking on.
+For the synthetic Demo SME profile, changing average turnover from EUR 500,000
+to EUR 700,000 changed the EuroHPC draft expression. All ten examined criteria
+remained Unknown. The scoped answer returned insufficient evidence. The
+administrative document ranked first on page 17, and the interface showed
+its passage for review only. No generative model ran. A separate AppTest
+checked the extraction layout with the saved `ec_f1` reference.
+
+Headless Chrome at 1440 × 900 with the sidebar open placed the bottom of
+Save profile at 580.875 CSS pixels. All twelve views were inspected at
+device scale 1.5, extending the viewport for longer pages.
+`python -m unittest discover -s tests -v` ran 704 tests with three skips
+and no failures. `python scripts/validate_tasks.py` reported 38 tasks,
+14 requirements and zero errors.
+
+## Simplified result pages and model check — 2026-12-22
+
+Each presentation page now shows its main chart or list and a few short lines.
+The full tables and explanations moved to one collapsed **Details** section per
+page or tab. No comparison was removed.
+
+One guarded GPU walkthrough of the new interface completed on an RTX 4060 8 GB.
+For "What is the minimum annual turnover required?" on EUROHPC/2026/OP/0004 with
+reranking on, Qwen2.5-3B-Instruct gave both EUR 650,000 alternatives and cited
+page 17. For `ec_f1`, the base model chose latest-year turnover without a
+currency. The fine-tuned two-step method returned the two-year average of at
+least EUR 12,000,000. Peak RAM was 67 percent, peak GPU memory 3,646 MiB and
+peak temperature 46 C. An earlier start stopped before loading the model because
+the browser script did not open **Answer settings**. This is a single
+walkthrough, not an accuracy measurement.
+`python -m unittest discover -s tests` ran 709 tests with three skips and no
+failures.

@@ -2,6 +2,26 @@
 
 A 15-minute walkthrough, with five minutes for questions. Explain that TenderGrowth compares hypothetical facts with examined criteria. Draft requirements have not been human approved, so verified counts remain unknown.
 
+## Presentation pages
+
+Start on **Problem & value**, then use **Architecture** to explain which parts
+use a model and which use fixed rules. Open **Live demo** for the interactive
+steps below. Under **Results**, compare Chunking, Reranking, Advanced RAG,
+Prompts, Fine-tuning and Answer quality, then inspect individual **Examples**.
+Close with **Limitations**. Each comparison has a collapsed **Details** section
+with its sources. These pages read saved evidence and do not run inference.
+
+In the GPU demo, **Use the generative model directly** is selected by default
+and bypasses the measured final verification path. Clear it to try verification
+first. The CPU launcher uses scoped verification only. The Run 2 prompt scores
+are historical. The current baseline prompt explicitly requests citations.
+
+Open **Advanced search settings** for reranking and **Answer settings** for
+the available generation options. In the CPU walkthrough, the turnover
+question returned **Insufficient evidence**. A passage marked for review is
+only a search result. The scenario table shows draft expressions separately
+from the status used in the counts.
+
 ## Before the room
 
 - Use the local Windows demo data. The launcher refuses startup below 5 GiB RAM, stops at 80% RAM or below 3 GiB, and needs about 35 GiB free disk.
@@ -14,7 +34,7 @@ A 15-minute walkthrough, with five minutes for questions. Explain that TenderGro
 
 | Time | What to do and say |
 |---|---|
-| 0:00-1:30 | **Flow** → **1. Company**. Under **Select or create a profile**, choose **New company**. Enter `Demo SME`; select **Synthetic company (not real company data)**. Set **Average annual turnover (last 2 years)** to `500000`, **Latest-year turnover** to `600000`, and **Currency** to `EUR`; click **Save profile**. These are synthetic facts. |
+| 0:00-1:30 | **Live demo** → **1. Company**. Under **Select or create a profile**, choose **New company**. Enter `Demo SME`; select **Synthetic company (not real company data)**. Set **Average annual turnover (last 2 years)** to `500000`, **Latest-year turnover** to `600000`, and **Currency** to `EUR`; click **Save profile**. These are synthetic facts. |
 | 1:30-3:00 | **2. Notice**. Search `EUROHPC/2026/OP/0004` and select it. On **3. Requirements**, inspect the requirements, source pages and review status. These are drafts. |
 | 3:00-4:30 | **4. Scenario**. Name it `Turnover increase`, change latest-year turnover to `700000`, save/select it, and click **Compare scenarios**. A draft turnover calculation changes; verified counts remain unknown because no reviewer approved the requirement. |
 | 4:30-5:30 | **Source search**. On **Source search**, ask `What is the minimum annual turnover required?`. Turn **Criterion and page focus** off. Compare **Fixed** and **Section**, each with **Hybrid search** on and off. With the focus option on, all four configurations return the same top five, so leave it off. With focus off, the recorded top-five pages are: Fixed + hybrid `17, 38, 21, 30, 42`; Fixed without hybrid `38, 17, 21, 38, 39`; Section + hybrid `17, 38, 21, 42, 4`; Section without hybrid `17, 38, 21, 23, 13`. |
@@ -23,7 +43,7 @@ A 15-minute walkthrough, with five minutes for questions. Explain that TenderGro
 | 9:00-10:00 | For the rerank comparison, tick **Reranking** and search again before showing the table. EUROHPC page 17 stays first; before the toggle the pages are 17, 16, 12, 23, 49, and after reranking they are 17, 20, 31, 13, 19. Explain that the second-stage order changes the other retrieved pages. |
 | 10:00-11:00 | In the prompt control, compare **Advanced (citations and uncertainty)** with **Baseline**. The comparison shows the baseline model gave a correct value, but the source check withheld its answer. This demonstrates that a plausible value alone is not enough to display it. |
 | 11:00-12:00 | Open **Notices**. The live request starts on this page when you click **Search TED**; to persist returned notices click **Save these notices to the database**. The launcher permits the network request, so report success or connection failure accurately. |
-| 12:00-15:00 | Open **Requirement extraction (fine-tuned)**. From **Example (real specification excerpts)** select the built-in example whose label starts `ec_f1`. Its excerpt asks for average yearly turnover of at least EUR 12,000,000 during the past two financial years. Run with **Compare with base model** on and **Two-stage + schema (F, experimental)** on. The recorded tuned result is `turnover_average >= 12,000,000 EUR`, with a 2-year window. The base result is `turnover_latest_year >= 12,000,000`, without currency or window. |
+| 12:00-15:00 | Open **Requirement extraction**. From **Example (real specification excerpts)** choose the EC_OP_2024_OP_0024 excerpt on page 20 about average yearly turnover of at least EUR 12,000,000 during the past two financial years. Check `ec_f1` under **Details · excerpt source**. Under **Model settings**, turn on **Compare with base model** and **Two-stage + schema (F, experimental)**. The recorded tuned result is `turnover_average >= 12,000,000 EUR`, with a 2-year window. The base result is `turnover_latest_year >= 12,000,000`, without currency or window. |
 
 ### Graded topics
 

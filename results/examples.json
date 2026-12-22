@@ -1,0 +1,82 @@
+[
+  {
+    "id": "demo-02",
+    "question": "What is the minimum yearly turnover and which years apply?",
+    "output": "The Tenderer must have a minimum yearly turnover of EUR 350,000.00 in the last three years preceding the year of launch of the present procurement procedure.",
+    "correct": "EUR 350,000 yearly in the three years preceding the launch year. (p. 32)",
+    "outcome": "Correct",
+    "why": "It found both the amount and the period.",
+    "source": "docs/validation/DEMO-QA-SOURCE-CHECK-2026-12-19.md",
+    "record": "qa-results.json, questions.json and references.json"
+  },
+  {
+    "id": "demo-15",
+    "question": "What experience is required of the contract manager?",
+    "output": "a contract manager with at least three (3) years of experience in the provision of similar services to act as point of contact for the FWC.",
+    "correct": "At least three years in provision of similar services, acting as FWC contact. (p. 40)",
+    "outcome": "Correct",
+    "why": "It found the experience and contact role.",
+    "source": "docs/validation/DEMO-QA-SOURCE-CHECK-2026-12-19.md",
+    "record": "qa-results.json, questions.json and references.json"
+  },
+  {
+    "id": "ec_f1",
+    "question": "the average yearly turnover during the past two financial years of at least EUR 12 000 000",
+    "output": "Base: latest year, at least 12,000,000. Fine-tuned: average over 2 years, at least EUR 12,000,000.",
+    "correct": "Average of at least EUR 12,000,000 over 2 financial years.",
+    "outcome": "Fixed by tuning",
+    "why": "The base model chose the wrong period and omitted the currency.",
+    "source": "docs/validation/FINE-TUNING-PAIRED-2026-12-19.md",
+    "record": "real-eval predictions.jsonl, base and V5, and Run 2 test_real_predictions.jsonl"
+  },
+  {
+    "id": "demo-08",
+    "question": "What experience in guarding and security services is required?",
+    "output": "at least 5 years of proven general security experience; • at least 2 years of proven experience in the management of security personnel",
+    "correct": "At least five years in the last ten years for critical infrastructure or buildings requiring high availability. (p. 56)",
+    "outcome": "Wrong passage",
+    "why": "The answer used staff experience on p. 23. The question was about the company.",
+    "source": "docs/validation/DEMO-QA-SOURCE-CHECK-2026-12-19.md",
+    "record": "qa-results.json, questions.json and references.json"
+  },
+  {
+    "id": "euspa_t5",
+    "question": "The Tenderer must have ISO 27001 certification or equivalent or be ISO 27001 compliant",
+    "output": "ISO 27001 certification or equivalent.",
+    "correct": "Have ISO 27001 certification or equivalent or be ISO 27001 compliant.",
+    "outcome": "Missing option",
+    "why": "The earlier 1.5B model dropped “or be ISO 27001 compliant”.",
+    "source": "results/run2/finetune/finetuned_v2/test_real_predictions.jsonl",
+    "record": "Run 2 fine-tuned output and results/run2/README.md"
+  },
+  {
+    "id": "T20-024",
+    "question": "Who was awarded the generator sets maintenance contract?",
+    "output": "The Belfast Health and Social Care Trust was awarded the generator sets maintenance contract.",
+    "correct": "The notice names no winner.",
+    "outcome": "Unsupported",
+    "why": "The notice lists the trust but does not say it won.",
+    "source": "docs/validation/STAGE22-QA.md",
+    "record": "primary.jsonl, targeted, and primary-scores.json"
+  },
+  {
+    "id": "D02",
+    "question": "What minimum turnover does EUROHPC/2026/OP/0004 require from tenderers?",
+    "output": "Insufficient evidence",
+    "correct": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+    "outcome": "Safe refusal",
+    "why": "The document gives the answer on p. 17, but search missed that page. The retrieved pages did not support an answer.",
+    "source": "docs/validation/APP-REAL-FLOW-CHECK.md",
+    "record": "pdf-qa.json and data/eval/eval_cases.jsonl"
+  },
+  {
+    "id": "demo-13",
+    "question": "How does the minimum yearly turnover differ between lots?",
+    "output": "Insufficient evidence",
+    "correct": "Lot 1 EUR 1,500,000; Lot 2 EUR 400,000; last three years preceding launch. (p. 39)",
+    "outcome": "Wrong refusal",
+    "why": "The search found the page with both thresholds.",
+    "source": "docs/validation/DEMO-QA-SOURCE-CHECK-2026-12-19.md",
+    "record": "qa-results.json, questions.json and references.json"
+  }
+]

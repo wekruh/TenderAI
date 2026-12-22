@@ -31,6 +31,12 @@ class AppFlowTests(unittest.TestCase):
         self._seed_data()
         import streamlit as st
         st.cache_resource.clear()
+        page = st.Page
+
+        def open_flow(*args, **kwargs):
+            kwargs['default'] = kwargs.get('url_path') == 'live-demo'
+            return page(*args, **kwargs)
+
         self.patches = [
             patch('database.store.initialize', side_effect=lambda: self.conn),
             patch('database.store.seed', return_value=None),
@@ -43,6 +49,9 @@ class AppFlowTests(unittest.TestCase):
                 'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
                 'uncertainty': '', 'json_valid': True, 'insufficient': False,
                 'unsupported': False, 'raw': '{}'}),
+            patch('streamlit.Page', side_effect=open_flow),
+            # Exercise the mocked generator fallback even on a scoped-only test host.
+            patch('app.live_scoped_qa.live_answer', return_value=None),
         ]
         self.patch_mocks = [p.start() for p in self.patches]
         self.app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=10).run()
@@ -73,12 +82,15 @@ class AppFlowTests(unittest.TestCase):
     def _frames(self):
         return ' '.join(' '.join(map(str, x.value.values.ravel())) for x in self.app.dataframe)
 
+    def _criterion_table(self):
+        return next(x.proto.body for x in self.app.get('html') if '<th>Review status</th>' in x.proto.body)
+
     def _click(self, label):
         button = next(b for b in self.app.button if b.label == label)
         button.click().run()
 
     def test_integrated_flow_profile_notice_requirements_scenario_question(self):
-        self.assertIn('Flow', [r.value for r in self.app.radio])
+        self.assertIn('Live demo', [heading.value for heading in self.app.title])
         # Create a company.
         self.app.text_input[0].set_value('FlowCo')
         self.app.text_area[0].set_value('{"iso27001": {"value": true}}')
@@ -96,7 +108,7 @@ class AppFlowTests(unittest.TestCase):
         choice = next(x for x in self.app.selectbox if x.label == 'Select a procedure')
         choice.select('Notices with documents and criteria · EUROHPC/2026/OP/0004 · HPC infrastructure call · 1 document · 1 criterion').run()
         self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
-        self.assertTrue(any('High performance computing capacity required' in str(x.value) for x in self.app.dataframe))
+        self.assertIn('High performance computing capacity required', self._criterion_table())
         self.assertTrue(any('https://example.test/eurohpc.pdf' in str(x.value) for x in self.app.dataframe))
         # Search matches the procedure identifier even though no notice has it.
         next(x for x in self.app.text_input if x.label == 'Search notices').set_value('EUROHPC').run()
@@ -108,7 +120,7 @@ class AppFlowTests(unittest.TestCase):
         company_selector.select('FlowCo (synthetic)').run()
         next(x for x in self.app.text_area if x.label == 'Company facts JSON').set_value('{}')
         self._click('Save profile')
-        self.assertTrue(any('High performance computing capacity required' in str(x.value) for x in self.app.dataframe))
+        self.assertIn('High performance computing capacity required', self._criterion_table())
         # Scenario changes are saved and the comparison action calls the core engine.
         next(x for x in self.app.text_area if x.label == 'Hypothetical changes JSON').set_value('{"iso27001": {"value": true}}')
         next(x for x in self.app.button if x.label == 'Save scenario').click().run()
@@ -129,7 +141,7 @@ class AppFlowTests(unittest.TestCase):
         self.assertTrue(any(x.key == 'flow_generate' for x in self.app.button))
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
         self.assertTrue(any(x.value == 'Verified test answer' for x in self.app.markdown))
-        self.assertTrue(any('doc-1 p.3' in x.value for x in self.app.success))
+        self.assertTrue(any('Citations matching sources: doc-1 p.3' in x.value for x in self.app.caption))
         self.patch_mocks[5].return_value = {
             'answer': 'Invented award winner', 'citations': [('doc-1', 3)],
             'valid_citations': [('doc-1', 3)], 'invalid_citations': [],
@@ -162,10 +174,11 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(saved['turnover_latest_year'], {'value': 600000.0, 'currency': 'EUR'})
         next(x for x in self.app.text_input if x.label == 'Search notices').set_value('EUROHPC').run()
         self.assertEqual(self.app.session_state['flow_procedure_id'], 'EUROHPC/2026/OP/0004')
-        frames = self._frames()
-        self.assertIn('⚪ Unknown', frames)
+        frames = self._criterion_table()
+        self.assertIn('Unknown</span></td>', frames)
+        self.assertNotIn('⚪', frames)
         self.assertNotIn('not_satisfied', frames)
-        self.assertTrue(any('Draft (not human reviewed)' in str(x.value) for x in self.app.warning))
+        self.assertEqual(sum('Draft (not human reviewed)' in str(x.value) for x in self.app.caption), 1)
         self.assertTrue(any('average annual turnover > 650,000 EUR (2 years) OR latest-year turnover > 650,000 EUR' in str(x.value) for x in self.app.markdown))
         # Scenario through the form: latest-year turnover 700,000 EUR.
         next(x for x in self.app.text_input if x.label == 'Scenario name').set_value('Turnover increase')

@@ -42,7 +42,10 @@ class LiveScopedTests(unittest.TestCase):
         self.assertTrue(result['insufficient'])
 
     def test_unrelated_question_keeps_existing_path(self):
-        self.assertIsNone(live_answer(self.db, 'Describe the purpose of this project', self.hits))
+        # Exercise the normal fallback even when the test host runs the scoped-only demo.
+        with patch('app.live_scoped_qa.os') as runtime:
+            runtime.environ = {}
+            self.assertIsNone(live_answer(self.db, 'Describe the purpose of this project', self.hits))
 
     def test_safe_demo_never_falls_back_to_generator(self):
         with patch.dict('os.environ', TENDERAI_SCOPED_ONLY='1'):
