@@ -1,3 +1,4 @@
+import importlib.util
 import unittest
 
 from core.retrieval.focused import (comparison_queries, criterion_codes, focused_candidates,
@@ -29,6 +30,7 @@ class FocusedRetrievalTests(unittest.TestCase):
         self.assertEqual(page_tokens('develop-\nment T1'), ['development', 't1'])
         self.assertEqual(criterion_codes('BUDG/2026/OP/0013 criterion T1 and F2'), {'t1', 'f2'})
 
+    @unittest.skipUnless(importlib.util.find_spec('rank_bm25'), 'rank_bm25 is not installed')
     def test_only_scoped_rows_can_be_returned(self):
         rows = [{'document_id': 'a', 'page': 1}, {'document_id': 'a', 'page': 2}]
         pages = {('a', 1): 'T3 project references', ('a', 2): 'T1 project duration',
@@ -43,6 +45,7 @@ class FocusedRetrievalTests(unittest.TestCase):
         self.assertIn('T1 required project duration', context[:1500])
         self.assertLessEqual(len(context), 3500)
 
+    @unittest.skipUnless(importlib.util.find_spec('rank_bm25'), 'rank_bm25 is not installed')
     def test_window_ranking_uses_clause_and_explicit_code(self):
         rows = [{'document_id': 'a', 'page': 1}, {'document_id': 'a', 'page': 2}]
         pages = {('a', 1): 'Peer review platform overview. ' * 100,

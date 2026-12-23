@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import pathlib
 import tempfile
@@ -22,6 +23,7 @@ class AdapterSelectionTests(unittest.TestCase):
         self.v3.start()
         self.addCleanup(self.v3.stop)
 
+    @unittest.skipUnless(importlib.util.find_spec('huggingface_hub'), 'huggingface_hub is not installed')
     def test_v3_uses_only_pinned_local_snapshot(self):
         with patch('huggingface_hub.snapshot_download', return_value='/cache/pinned') as download:
             self.assertEqual(local_model.adapter_base_path(local_model.V3_BASE, self.adapter), '/cache/pinned')
@@ -61,6 +63,7 @@ class AdapterSelectionTests(unittest.TestCase):
         with patch.object(local_model, 'V3_ADAPTER', str(self.root / 'other')):
             self.assertEqual(local_model.adapter_base_path('custom/base', self.adapter), 'custom/base')
 
+    @unittest.skipUnless(importlib.util.find_spec('huggingface_hub'), 'huggingface_hub is not installed')
     def test_local_snapshot_missing_is_reported(self):
         with patch('huggingface_hub.snapshot_download', side_effect=FileNotFoundError('missing')):
             with self.assertRaisesRegex(FileNotFoundError, 'local cache'):
@@ -104,6 +107,7 @@ class ExtractionPresetTests(unittest.TestCase):
             self.disabled = disabled
             return False
 
+    @unittest.skipUnless(importlib.util.find_spec('streamlit'), 'streamlit is not installed')
     def test_missing_v3_is_disabled_and_base_only_is_available(self):
         from app import extraction_page
         with tempfile.TemporaryDirectory() as temp, patch.object(extraction_page, 'V3_ADAPTER', temp):

@@ -1,8 +1,12 @@
+import importlib.util
 import gzip
 import hashlib
 import io
 import json
 import unittest
+
+if not all(importlib.util.find_spec(name) for name in ('requests',)):
+    raise unittest.SkipTest('Optional packages are not installed: requests')
 
 from scripts.audit_uk_processes import audit
 from scripts.collect_uk_ogl_candidates import REGISTRY

@@ -1,4 +1,8 @@
+import importlib.util
 import unittest
+if not all(importlib.util.find_spec(name) for name in ('torch',)):
+    raise unittest.SkipTest('Optional packages are not installed: torch')
+
 from finetune.training_state_v7b import replay_rows
 
 

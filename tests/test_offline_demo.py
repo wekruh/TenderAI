@@ -1,8 +1,12 @@
+import importlib.util
 import sqlite3
 from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
+
+if not all(importlib.util.find_spec(name) for name in ('streamlit',)):
+    raise unittest.SkipTest('Optional packages are not installed: streamlit')
 
 from scripts.offline_search_backup import search_pages
 
