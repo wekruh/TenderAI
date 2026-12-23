@@ -1,0 +1,356 @@
+{
+  "focus=False,rerank=False": {
+    "n": 6,
+    "hit@5": 1.0,
+    "mrr@5": 1.0,
+    "recall@5": 1.0,
+    "seconds_per_query": 0.3051666666666667,
+    "cases": [
+      {
+        "id": "probe-euspa-t2",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 1.213,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            52
+          ],
+          [
+            "EUSPA_OP_04_25",
+            12
+          ],
+          [
+            "EUSPA_OP_04_25",
+            37
+          ],
+          [
+            "EUSPA_OP_04_25",
+            61
+          ]
+        ]
+      },
+      {
+        "id": "probe-hpc-p3",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.137,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            19
+          ],
+          [
+            "EuroHPC_tech",
+            38
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ],
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ]
+        ]
+      },
+      {
+        "id": "probe-hpc-sv2",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.113,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            36
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ]
+        ]
+      },
+      {
+        "id": "probe-eacea-junior",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.143,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            16
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            38
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            39
+          ]
+        ]
+      },
+      {
+        "id": "probe-eacea-normal",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.133,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            12
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            26
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            47
+          ]
+        ]
+      },
+      {
+        "id": "probe-euspa-t1",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.092,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            49
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ],
+          [
+            "EUSPA_OP_04_25",
+            37
+          ],
+          [
+            "EUSPA_OP_04_25",
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  "focus=True,rerank=False": {
+    "n": 6,
+    "hit@5": 1.0,
+    "mrr@5": 1.0,
+    "recall@5": 1.0,
+    "seconds_per_query": 0.17216666666666666,
+    "cases": [
+      {
+        "id": "probe-euspa-t2",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.132,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            49
+          ],
+          [
+            "EUSPA_OP_04_25",
+            52
+          ],
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            20
+          ]
+        ]
+      },
+      {
+        "id": "probe-hpc-p3",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.174,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            19
+          ],
+          [
+            "EuroHPC_admin",
+            32
+          ],
+          [
+            "EuroHPC_tech",
+            38
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ]
+        ]
+      },
+      {
+        "id": "probe-hpc-sv2",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.171,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            36
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ]
+        ]
+      },
+      {
+        "id": "probe-eacea-junior",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.231,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            16
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            39
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            132
+          ]
+        ]
+      },
+      {
+        "id": "probe-eacea-normal",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.205,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            26
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            12
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            15
+          ]
+        ]
+      },
+      {
+        "id": "probe-euspa-t1",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.12,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            49
+          ],
+          [
+            "EUSPA_OP_04_25",
+            58
+          ],
+          [
+            "EUSPA_OP_04_25",
+            57
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ]
+        ]
+      }
+    ]
+  }
+}

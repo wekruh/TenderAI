@@ -1,0 +1,78 @@
+{
+  "paired_real_development": {
+    "source": "docs/validation/FINE-TUNING-PAIRED-2026-12-19.md",
+    "n": 22,
+    "base": {
+      "core_f1": 19.35,
+      "exact_match": 0.0,
+      "schema_validity": 27.27,
+      "precision": 14.63,
+      "recall": 28.57,
+      "field_f1": 32.26
+    },
+    "fine_tuned": {
+      "core_f1": 59.09,
+      "exact_match": 27.27,
+      "schema_validity": 77.27,
+      "precision": 56.52,
+      "recall": 61.9,
+      "field_f1": 72.73
+    }
+  },
+  "training": {
+    "source": "docs/validation/V5-WINDOWS-TRAINING-2026-12-17.md",
+    "base_model": "Qwen2.5-3B-Instruct",
+    "quantization": "QLoRA NF4",
+    "rank": 16,
+    "training_examples": 2010,
+    "validation_examples": 46,
+    "epochs": 2,
+    "seconds": 4554.7,
+    "training_loss": 0.0199831,
+    "best_validation_loss": 0.00132349,
+    "batch": 1,
+    "accumulation": 8,
+    "alpha": 32,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "scheduler": "cosine",
+    "best_step": 400,
+    "gpu": "RTX 4060",
+    "gpu_gb": 8
+  },
+  "method_f": {
+    "source": "docs/validation/V5-FGH-EXPERIMENTS.md",
+    "n": 22,
+    "core_f1": 71.11,
+    "schema_validity": 100.0,
+    "precision": 66.67,
+    "recall": 76.19,
+    "exact_match": 31.82,
+    "field_f1": 80.0
+  },
+  "other_methods": {
+    "source": "docs/validation/V5-FGH-EXPERIMENTS.md",
+    "A": 59.09,
+    "E": 69.77,
+    "F": 71.11,
+    "G": 53.33,
+    "H": 59.09
+  },
+  "retraining": {
+    "source": "docs/validation/V7-F-RESULTS.md",
+    "models": "Qwen3-4B",
+    "core_f1": [
+      71.43,
+      63.83
+    ],
+    "recall": [
+      71.43,
+      71.43
+    ],
+    "synthetic": [
+      95.08,
+      92.06,
+      90.62
+    ]
+  }
+}

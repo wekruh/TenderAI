@@ -11,7 +11,7 @@ def requirement(ident, procedure='P1', lot='L1', field='cert', value=True, **ext
         'document_id': f'doc-{ident}',
         'page': 2,
         'original_text': f'Requirement {ident}',
-        'verification_status': 'draft',
+        'verification_status': 'human_verified',
         'expression': {'op': 'eq', 'field': field, 'value': value},
         **extra,
     }
@@ -41,7 +41,7 @@ class TestGrowthComparison(unittest.TestCase):
         cert_criteria = [x for x in combined['requirements'] if x['hypothetical']]
         self.assertEqual(cert_criteria[0]['scenario_names'], ['ISO 9001', 'ISO 27001'])
 
-    def test_combined_scalar_conflict_is_reported_and_last_scenario_wins(self):
+    def test_combined_scalar_conflict_is_reported_and_unknown(self):
         result = compare_growth([requirement('staff', field='staff', value=2)], {}, [
             {'name': 'Hire one', 'changes': {'staff': {'value': 1}}},
             {'name': 'Hire two', 'changes': {'staff': {'value': 2}}},
@@ -51,7 +51,7 @@ class TestGrowthComparison(unittest.TestCase):
             'field': 'staff', 'scenario_names': ['Hire one', 'Hire two'], 'values': [1, 2],
         }])
         criterion = combined['opportunities'][0]['requirements'][0]
-        self.assertEqual(criterion['status'], 'satisfied')
+        self.assertEqual(criterion['status'], 'unknown')
         self.assertEqual(criterion['scenario_names'], ['Hire one', 'Hire two'])
 
     def test_not_applicable_does_not_block_but_all_not_applicable_is_not_satisfied(self):

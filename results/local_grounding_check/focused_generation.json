@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "id": "D07",
+      "gold_page_found": false,
+      "pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          6
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          144
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          16
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          19
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          135
+        ]
+      ],
+      "answer": "The Publications Office calls for tenders for an unspecified amount.",
+      "unsupported": true,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          135
+        ]
+      ],
+      "expected": "An average yearly turnover of at least EUR 12,000,000 during the past two financial years.",
+      "seconds": 35.44
+    }
+  ],
+  "config": {
+    "focus": true,
+    "prompt": "advanced_v3",
+    "rerank": false
+  },
+  "review": "technical inspection only"
+}

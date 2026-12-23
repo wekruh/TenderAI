@@ -15,11 +15,17 @@ import math
 import pathlib
 import platform
 import time
+import unicodedata
 
 import torch
 from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainerCallback,
                           TrainingArguments, set_seed)
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+if __package__:
+    from .schema import validate_target
+else:
+    from schema import validate_target
 
 DEFAULT_MODEL = 'Qwen/Qwen2.5-1.5B-Instruct'
 
@@ -33,6 +39,40 @@ def sha256(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
+def check_splits(splits):
+    """Check input and procedure separation without using held-out targets."""
+    seen_inputs, seen_procedures, seen_templates = {}, {}, {}
+    for split, rows in splits.items():
+        if not rows:
+            raise ValueError(f'{split}: empty split')
+        for row in rows:
+            messages = row.get('messages', [])
+            if len(messages) < 2 or messages[1].get('role') != 'user':
+                raise ValueError(f'{split}: missing user message')
+            text = unicodedata.normalize('NFKC', messages[1]['content']).casefold()
+            text = ' '.join(text.split())
+            if not text:
+                raise ValueError(f'{split}: empty input')
+            meta = row.get('metadata') or {}
+            procedure = meta.get('procedure') or meta.get('procedure_id')
+            if meta.get('origin') == 'real_document' and not procedure:
+                raise ValueError(f'{split}: real document requires a procedure identifier')
+            for key, index, label in ((text, seen_inputs, 'input'),
+                                      (str(procedure).casefold() if procedure else None, seen_procedures, 'procedure'),
+                                      (meta.get('template'), seen_templates, 'template')):
+                if key is None:
+                    continue
+                if key in index and index[key] != split:
+                    raise ValueError(f'{label} shared by {index[key]} and {split}')
+                index[key] = split
+            if split in ('train', 'valid'):
+                if len(messages) != 3 or [m.get('role') for m in messages] != ['system', 'user', 'assistant']:
+                    raise ValueError(f'{split}: expected system, user and assistant messages')
+                errors = validate_target(json.loads(messages[-1]['content']))
+                if errors:
+                    raise ValueError(f'{split}: invalid target: {errors}')
+
+
 def encode(tokenizer, msgs, max_len):
     prompt = tokenizer.apply_chat_template(msgs[:-1], tokenize=False, add_generation_prompt=True)
     full = tokenizer.apply_chat_template(msgs, tokenize=False)
@@ -40,6 +80,8 @@ def encode(tokenizer, msgs, max_len):
         raise ValueError('chat template: prompt is not a prefix of the full conversation')
     p_ids = tokenizer(prompt, add_special_tokens=False)['input_ids']
     f_ids = tokenizer(full, add_special_tokens=False)['input_ids']
+    if f_ids[:len(p_ids)] != p_ids:
+        raise ValueError('chat template: prompt tokens are not a prefix of the full conversation')
     if len(f_ids) > max_len:
         return None
     labels = [-100] * len(p_ids) + f_ids[len(p_ids):]
@@ -67,6 +109,30 @@ class LogCallback(TrainerCallback):
     def on_log(self, args, state, control, logs=None, **kw):
         if logs:
             self.history.append({'step': state.global_step, 'epoch': state.epoch, **logs})
+
+
+def check_gradients(model):
+    """Stop before an optimizer update if any trainable gradient is non-finite."""
+    finite = [torch.isfinite(p.grad).all() for p in model.parameters()
+              if p.requires_grad and p.grad is not None]
+    if finite and not torch.stack(finite).all().item():
+        raise FloatingPointError('Non-finite trainable gradient; optimizer step stopped')
+
+
+class FiniteCallback(TrainerCallback):
+    def on_pre_optimizer_step(self, args, state, control, model=None, **kwargs):
+        if model is not None:
+            check_gradients(model)
+
+
+class FiniteTrainer(Trainer):
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        result = super().compute_loss(model, inputs, return_outputs=return_outputs,
+                                      num_items_in_batch=num_items_in_batch)
+        loss = result[0] if return_outputs else result
+        if not torch.isfinite(loss.detach()).all().item():
+            raise FloatingPointError('Non-finite loss; training stopped')
+        return result
 
 
 def load_model(model_id, four_bit, cpu=False):
@@ -99,28 +165,50 @@ def main():
     ap.add_argument('--no-4bit', action='store_true', help='plain LoRA on an fp16 base instead of QLoRA')
     ap.add_argument('--cpu-smoke', action='store_true', help='pipeline test only: CPU, fp32, plain LoRA (tiny models)')
     ap.add_argument('--limit', type=int, default=None, help='use only the first N examples per split')
+    ap.add_argument('--heldout-file', action='append', default=[],
+                    help='Additional held-out JSONL to check for overlap, relative to --data or absolute')
     a = ap.parse_args()
+    if a.limit is not None and a.limit < 1:
+        ap.error('--limit must be positive')
+    if min(a.batch, a.grad_accum, a.max_len) < 1 or a.epochs <= 0:
+        ap.error('batch, accumulation, length and epochs must be positive')
     if a.cpu_smoke:
         a.no_4bit = True
     elif not torch.cuda.is_available():
         raise SystemExit('CUDA GPU not available. On Kaggle: Settings -> Accelerator -> GPU T4 x2, Internet on.')
     set_seed(a.seed)
-    out = pathlib.Path(a.output); out.mkdir(parents=True, exist_ok=True)
+    out = pathlib.Path(a.output)
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        ap.error('output must be a new or empty directory')
     data = pathlib.Path(a.data)
+    files = {'train': data / a.train_file, 'valid': data / 'valid.jsonl'}
+    raw = {split: read_jsonl(path) for split, path in files.items()}
+    heldout_paths = [data / p for p in a.heldout_file]
+    for name in ('test_synthetic.jsonl', 'test_real.jsonl'):
+        path = data / name
+        if path.exists() and path not in heldout_paths:
+            heldout_paths.append(path)
+    for i, path in enumerate(heldout_paths):
+        if path.resolve() in {p.resolve() for p in files.values()}:
+            ap.error('held-out file must differ from training and validation files')
+        raw[f'heldout_{i}'] = read_jsonl(path)
+    check_splits(raw)
 
     tokenizer = AutoTokenizer.from_pretrained(a.model)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     splits, skipped = {}, {}
-    files = {'train': data / a.train_file, 'valid': data / 'valid.jsonl'}
     for split in ('train', 'valid'):
-        rows = read_jsonl(files[split])[:a.limit]
+        rows = raw[split][:a.limit]
         enc = [encode(tokenizer, r['messages'], a.max_len) for r in rows]
         splits[split] = [e for e in enc if e]
         skipped[split] = len(enc) - len(splits[split])
+        if not splits[split]:
+            raise ValueError(f'{split}: no examples within token limit')
     lengths = [len(e['input_ids']) for e in splits['train']]
     print(f"train {len(splits['train'])} valid {len(splits['valid'])} skipped {skipped} max_tokens {max(lengths)}")
 
+    out.mkdir(parents=True, exist_ok=True)
     model = load_model(a.model, not a.no_4bit, a.cpu_smoke)
     model.config.use_cache = False
     if not a.no_4bit:
@@ -144,15 +232,18 @@ def main():
         per_device_train_batch_size=a.batch, per_device_eval_batch_size=a.batch, gradient_accumulation_steps=a.grad_accum,
         lr_scheduler_type='cosine', warmup_steps=warmup_steps, weight_decay=0.0, logging_steps=5,
         eval_strategy='steps', eval_steps=20, save_strategy='no', fp16=not a.cpu_smoke, use_cpu=a.cpu_smoke, report_to='none', seed=a.seed,
-        gradient_checkpointing=not a.cpu_smoke, remove_unused_columns=False, dataloader_num_workers=0)
-    trainer = Trainer(model=model, args=args, train_dataset=splits['train'], eval_dataset=splits['valid'],
-                      data_collator=Collator(tokenizer.pad_token_id), callbacks=[log])
+        gradient_checkpointing=not a.cpu_smoke, remove_unused_columns=False, dataloader_num_workers=0,
+        logging_nan_inf_filter=False)
+    trainer = FiniteTrainer(model=model, args=args, train_dataset=splits['train'], eval_dataset=splits['valid'],
+                            data_collator=Collator(tokenizer.pad_token_id), callbacks=[log, FiniteCallback()])
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
     start = time.time()
     result = trainer.train()
     runtime = time.time() - start
     final_eval = trainer.evaluate()
+    if not math.isfinite(result.training_loss) or not math.isfinite(final_eval.get('eval_loss', float('nan'))):
+        raise FloatingPointError('Non-finite final training or validation loss; adapter not saved')
     model.save_pretrained(str(out))
     tokenizer.save_pretrained(str(out))
 
@@ -163,6 +254,8 @@ def main():
         'hyperparameters': {k: getattr(a, k) for k in ('epochs', 'lr', 'batch', 'grad_accum', 'max_len', 'seed')},
         'effective_batch': a.batch * a.grad_accum, 'scheduler': 'cosine, warmup 5%',
         'data': {s: {'file': str(files[s]), 'sha256': sha256(files[s]), 'examples': len(splits[s]), 'skipped_too_long': skipped[s]} for s in splits},
+        'heldout_overlap_checks': [{'file': str(p), 'sha256': sha256(p), 'examples': len(raw[f'heldout_{i}'])}
+                                   for i, p in enumerate(heldout_paths)],
         'max_train_tokens': max(lengths), 'train_loss': result.training_loss, 'final_eval_loss': final_eval.get('eval_loss'),
         'runtime_seconds': round(runtime, 1), 'peak_gpu_memory_gb': round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else None,
         'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu (smoke test)', 'python': platform.python_version(), 'torch': torch.__version__,

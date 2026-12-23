@@ -1,39 +1,43 @@
-"""Presentation helpers for the Akış page: Turkish labels, form <-> facts, readable criteria.
+"""Presentation helpers for the Flow page: labels, form-to-facts conversion, readable criteria.
 
 Pure functions, no Streamlit import, so they can be unit-tested offline. Wording follows AGENTS.md:
 results describe examined criteria; nothing here states eligibility or a chance of winning.
 """
 from copy import deepcopy
+from html import escape
+
+from app.theme import table
 
 STATUS = {
-    'satisfied': ('🟢', 'Karşılanıyor'),
-    'not_satisfied': ('🔴', 'Karşılanmıyor'),
-    'unknown': ('⚪', 'Bilinmiyor'),
-    'not_applicable': ('➖', 'Uygulanmaz'),
+    'satisfied': 'Satisfied',
+    'not_satisfied': 'Not satisfied',
+    'unknown': 'Unknown',
+    'not_applicable': 'Not applicable',
 }
 
 REVIEW = {
-    'human_verified': 'İnsan onaylı',
-    'machine_extracted': 'Yapay zekâ taslağı (incelenmemiş)',
-    'candidate': 'Aday (incelenmemiş)',
-    'draft': 'Taslak (incelenmemiş)',
-    'rejected': 'Reddedildi',
+    'human_verified': 'Human reviewed',
+    'machine_extracted': 'AI draft (not human reviewed)',
+    'candidate': 'Candidate (not human reviewed)',
+    'draft': 'Draft (not human reviewed)',
+    'rejected': 'Rejected',
+    'procedure_matched_lot_unverified': 'Procedure matched, lot unverified (not human reviewed)',
 }
 
-OPS = {'ge': '≥', 'gt': '>', 'le': '≤', 'lt': '<', 'eq': '=', 'contains': 'içerir'}
+OPS = {'ge': '≥', 'gt': '>', 'le': '≤', 'lt': '<', 'eq': '=', 'contains': 'contains'}
 
 FIELD_LABELS = {
-    'turnover_average': 'ortalama yıllık ciro',
-    'turnover_latest_year': 'son yıl cirosu',
-    'certifications': 'sertifikalar',
-    'similar_projects': 'benzer proje sayısı',
-    'staff_count': 'personel sayısı',
-    'experience_years': 'deneyim (yıl)',
-    'language_level': 'dil seviyesi',
-    'data_location': 'veri konumu',
-    'gdpr_compliance': 'GDPR uyumu',
-    'warranty_months': 'garanti süresi (ay)',
-    'delivery_days': 'teslim süresi (gün)',
+    'turnover_average': 'average annual turnover',
+    'turnover_latest_year': 'latest-year turnover',
+    'certifications': 'certifications',
+    'similar_projects': 'number of similar projects',
+    'staff_count': 'staff count',
+    'experience_years': 'experience (years)',
+    'language_level': 'language level',
+    'data_location': 'data location',
+    'gdpr_compliance': 'GDPR compliance',
+    'warranty_months': 'warranty period (months)',
+    'delivery_days': 'delivery period (days)',
 }
 
 # Company facts offered as form fields. Anything else stays editable in the advanced JSON box.
@@ -43,12 +47,47 @@ CURRENCIES = ('EUR', 'TRY', 'USD')
 
 
 def status_label(status):
-    icon, text = STATUS.get(status, ('⚪', status or 'Bilinmiyor'))
-    return f'{icon} {text}'
+    return STATUS.get(status, 'Unknown')
+
+
+def marked_status(status):
+    color = {'satisfied': '#005A70', 'not_satisfied': '#943E32',
+             'unknown': '#627380', 'not_applicable': '#A0AFB7'}.get(status, '#627380')
+    return (f'<span style="white-space:nowrap"><span aria-hidden="true" style="color:{color}">'
+            f'●</span> {status_label(status)}</span>')
+
+
+def render_criteria(st, evaluated):
+    counts = {s: sum(r['status'] == s for _, r in evaluated) for s in STATUS}
+    st.html(' &nbsp;·&nbsp; '.join(f'{marked_status(s)} {n}' for s, n in counts.items()
+                                  if n or s != 'not_applicable'))
+    drafts = sum(is_draft(req.get('verification_status')) for req, _ in evaluated)
+    if drafts:
+        st.caption(f'{drafts} / {len(evaluated)} criteria are Draft (not human reviewed). Results for these criteria are provisional.')
+    st.caption('Draft check applies the unreviewed rule to the company facts. It is not a decision.')
+    rows = ''.join(
+        f'<tr><td>{escape(req["original_text"] or "")}</td><td>{marked_status(r["status"])}</td>'
+        f'<td>{escape(draft_check(r.get("preview_status")))}</td>'
+        f'<td>{escape(str(req.get("page") or "Unknown"))}</td>'
+        f'<td>{escape(review_label(req.get("verification_status")))}</td></tr>'
+        for req, r in evaluated)
+    st.html('<table class="tenderai-table"><colgroup><col style="width:42%"><col style="width:14%">'
+            '<col style="width:19%"><col style="width:7%"><col style="width:18%"></colgroup><thead><tr>'
+            '<th>Criterion</th><th>Status</th><th>Draft check</th><th>Page</th><th>Review status</th>'
+            f'</tr></thead><tbody>{rows}</tbody></table>')
+
+
+def draft_check(preview_status):
+    return f'{status_label(preview_status)} (not verified)' if preview_status else '—'
+
+
+def preview_label(status):
+    return {'satisfied': 'Expression only: Satisfied', 'not_satisfied': 'Expression only: Not satisfied',
+            'unknown': 'Expression result unknown', 'not_applicable': 'Expression not applicable'}.get(status, 'Unknown')
 
 
 def review_label(status):
-    return REVIEW.get(status or '', f'{status} (incelenmemiş)' if status else 'Bilinmiyor (incelenmemiş)')
+    return REVIEW.get(status or '', f'{status} (not human reviewed)' if status else 'Unknown (not human reviewed)')
 
 
 def is_draft(status):
@@ -56,22 +95,30 @@ def is_draft(status):
 
 
 def reason_label(result, requirement, facts):
-    """Explain a result in plain Turkish from what is actually missing."""
+    """Explain a result in plain English from what is actually missing."""
     reason = result.get('reason')
     if reason == 'missing source evidence':
-        return 'Kaynak belge, sayfa veya alıntı eksik; sonuç kanıt sayılmaz.'
+        return 'Source document, page, or quotation is missing; the result does not count as evidence.'
+    if reason == 'invalid source expression':
+        return 'The structured expression of the source criterion is invalid; review is required.'
     if reason == 'expression missing':
-        return 'Bu şart için yapılandırılmış koşul yok; otomatik değerlendirilemez.'
+        return 'There is no structured condition for this criterion; it cannot be evaluated automatically.'
+    if reason == 'source meaning not verified':
+        return 'The full criterion and its match to the source await human review.'
+    if reason == 'conflicting source expressions':
+        return 'Different conditions are recorded for the same source; reconciliation is required.'
+    if reason in ('unconfirmed document procedure', 'unconfirmed document lot'):
+        return 'The document procedure or lot match is unverified.'
     if result.get('status') == 'unknown':
         fields = missing_fields(requirement.get('expression'), facts)
         if fields:
-            return 'Şirket bilgisi eksik: ' + ', '.join(FIELD_LABELS.get(f, f) for f in fields) + '.'
-        return 'Şirket bilgisi şartla karşılaştırılamadı (birim, para birimi veya biçim uyuşmuyor).'
-    note = {'satisfied': 'Girilen şirket bilgisi koşulu karşılıyor.',
-            'not_satisfied': 'Girilen şirket bilgisi koşulu karşılamıyor.',
-            'not_applicable': 'Bu şart seçilen kapsamda uygulanmıyor.'}.get(result.get('status'), '')
+            return 'Missing company facts: ' + ', '.join(FIELD_LABELS.get(f, f) for f in fields) + '.'
+        return 'Company facts could not be compared with the criterion (unit, currency, or format mismatch).'
+    note = {'satisfied': 'The entered company facts satisfy the condition.',
+            'not_satisfied': 'The entered company facts do not satisfy the condition.',
+            'not_applicable': 'This criterion does not apply within the selected scope.'}.get(result.get('status'), '')
     if result.get('provisional'):
-        note += ' Sonuç geçicidir: şartın kaynağı ve anlamı insan incelemesi bekliyor.'
+        note += ' This result is provisional: human review of the criterion source and meaning is pending.'
     return note.strip()
 
 
@@ -94,28 +141,28 @@ def missing_fields(expr, facts):
 
 def _number(value):
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return f'{value:,.0f}'.replace(',', '.') if float(value).is_integer() else str(value)
+        return f'{value:,.0f}' if float(value).is_integer() else f'{value:,}'
     return str(value)
 
 
 def describe_expression(expr):
-    """'ortalama yıllık ciro > 650.000 EUR (2 yıl) VEYA son yıl cirosu > 650.000 EUR'."""
+    """Average annual turnover > 650,000 EUR (2 years) OR latest-year turnover > 650,000 EUR."""
     if not isinstance(expr, dict):
-        return 'yapılandırılmış koşul yok'
+        return 'No structured condition'
     if expr.get('op') in ('and', 'or'):
-        joiner = ' VE ' if expr['op'] == 'and' else ' VEYA '
+        joiner = ' AND ' if expr['op'] == 'and' else ' OR '
         parts = [describe_expression(child) for child in expr.get('args', [])]
-        return joiner.join(f'({p})' if (' VE ' in p or ' VEYA ' in p) else p for p in parts) or 'boş koşul'
+        return joiner.join(f'({p})' if (' AND ' in p or ' OR ' in p) else p for p in parts) or 'Empty condition'
     text = f"{FIELD_LABELS.get(expr.get('field'), expr.get('field'))} {OPS.get(expr.get('op'), expr.get('op'))} {_number(expr.get('value'))}"
     if expr.get('currency'):
         text += f" {expr['currency']}"
     extras = []
     if expr.get('window_years'):
-        extras.append(f"{expr['window_years']} yıl")
+        extras.append(f"{expr['window_years']} years")
     if expr.get('role'):
-        extras.append(f"rol: {expr['role']}")
+        extras.append(f"role: {expr['role']}")
     if expr.get('equivalent_accepted'):
-        extras.append('eşdeğeri kabul')
+        extras.append('equivalent accepted')
     return text + (f" ({', '.join(extras)})" if extras else '')
 
 
@@ -152,6 +199,8 @@ def facts_from_form(base, values, defaults):
                 facts.pop(field, None)
             else:
                 facts[field] = {'value': values[field], 'currency': values.get('currency') or 'EUR'}
+                if field == 'turnover_average':
+                    facts[field]['window_years'] = 2
     for field in COUNT_FIELDS:
         if values.get(field) != defaults.get(field):
             if values.get(field) is None:
@@ -174,6 +223,7 @@ def scenario_rows(growth, procedure_id=None):
     if 'Baseline' not in results:
         return []
     by_label = {}
+    previews = {}
     for label in labels:
         for op in results[label]['opportunities']:
             if procedure_id and op['procedure_id'] != procedure_id:
@@ -181,21 +231,139 @@ def scenario_rows(growth, procedure_id=None):
             for req in op['requirements']:
                 by_label.setdefault(req['id'], {'text': req['text'], 'procedure': op['procedure_id'],
                                                 'page': (req.get('provenance') or {}).get('page')})[label] = req['status']
+                if req.get('preview_status'):
+                    previews.setdefault(req['id'], {})[label] = req['preview_status']
     rows = []
     for req_id, item in by_label.items():
         base = item.get('Baseline')
-        row = {'şart': item['text'], 'prosedür': item['procedure'], 'sayfa': item['page'] or 'bilinmiyor',
-               'Mevcut durum': status_label(base)}
+        row = {'Criterion': item['text'], 'Procedure': item['procedure'], 'Page': item['page'] or 'Unknown',
+               'Current status': status_label(base)}
+        if req_id in previews:
+            for label, preview in previews[req_id].items():
+                title = 'Current' if label == 'Baseline' else ('Combined' if label == 'Combined scenario' else label)
+                row[f'{title} · draft preview'] = 'Draft check: ' + draft_check(preview)
         changed = False
         for label in labels[1:]:
             status = item.get(label)
-            column = 'Birleşik senaryo' if label == 'Combined scenario' else label
-            row[column] = status_label(status) + (' ⬆' if status == 'satisfied' and base != 'satisfied' else '')
+            column = 'Combined scenario' if label == 'Combined scenario' else label
+            row[column] = status_label(status)
             changed = changed or status != base
-        row['değişti'] = 'Evet' if changed else ''
+        row['Changed'] = 'Yes' if changed else ''
         rows.append(row)
-    rows.sort(key=lambda r: (r['değişti'] != 'Evet', r['prosedür'], str(r['sayfa'])))
-    if len({r['prosedür'] for r in rows}) == 1:
+    rows.sort(key=lambda r: (r['Changed'] != 'Yes', r['Procedure'], str(r['Page'])))
+    if len({r['Procedure'] for r in rows}) == 1:
         for r in rows:
-            del r['prosedür']
+            del r['Procedure']
     return rows
+
+
+def render_scenarios(st, output):
+    """Show verified status and provisional expressions separately in the same row."""
+    rows = scenario_rows(output)
+    labels = [name for name in output['results'] if name != 'Baseline'
+              and (name != 'Combined scenario' or len(output['results']) > 3)]
+    changed, unchanged = [], []
+    for row in rows:
+        criterion = row['Criterion']
+        if 'Procedure' in row:
+            criterion = f"{row['Procedure']}\n{criterion}"
+        current = row['Current status']
+        preview = row.get('Current · draft preview')
+        before = current + ('\n' + preview if preview else '')
+        for name in labels or [None]:
+            title = 'Combined' if name == 'Combined scenario' else name
+            proposed = row.get(f'{title} · draft preview') if name else preview
+            after = row[name] + ('\n' + proposed if proposed else '') if name else '—'
+            dest = changed if name and before != after else unchanged
+            dest.append((criterion, before, (name + '\n' if len(labels) > 1 else '') + after, row['Page']))
+    headings = ('Criterion', 'Now', 'With scenario', 'Page')
+    if changed:
+        table(st, headings, changed, widths=(46, 23, 23, 8))
+    elif labels:
+        st.caption('No examined criteria changed.')
+    if unchanged:
+        with st.expander('Unchanged criteria' if labels else 'Current criteria'):
+            table(st, headings, unchanged, widths=(46, 23, 23, 8))
+    with st.expander('Details · status counts and draft previews'):
+        for name in ['Baseline', *labels]:
+            result = output['results'][name]
+            counts = {s: sum(op['counts'].get(s, 0) for op in result['opportunities']) for s in STATUS}
+            st.write(name, '·', result['opportunity_count'], 'procedures/lots')
+            st.caption(' · '.join(f'{status_label(s)} {n}' for s, n in counts.items()))
+            if name in output['deltas']:
+                delta = output['deltas'][name]
+                st.markdown(f"**Newly satisfied criteria:** {len(delta['criteria_newly_met'])} · **Still not satisfied:** {len(delta['criteria_still_unmet'])} · **Unknown:** {len(delta['criteria_still_unknown'])}")
+        if rows:
+            st.dataframe(rows, width='stretch', hide_index=True)
+    for conflict in output['results'].get('Combined scenario', {}).get('conflicts', []):
+        st.warning(f"Conflicting values for {conflict['field']} in the combined scenario: {', '.join(conflict['scenario_names'])}. Conflicting values were treated as Unknown.")
+
+
+def rerank_comparison_rows(before, after, names):
+    """Build paired ranking rows and show how each after-hit moved."""
+    def label(hit):
+        document_id = hit['document_id']
+        return names.get(document_id, document_id[:12])
+
+    before = list(before or [])
+    after = list(after or [])
+    before_ranks = {(hit['document_id'], int(hit['page'])): i + 1
+                    for i, hit in enumerate(before)}
+    after_ranks = {(hit['document_id'], int(hit['page'])): i + 1
+                   for i, hit in enumerate(after)}
+    # The "after" column is the score that orders the final list: the fused score when the
+    # search fused the reranker with the search rank, otherwise the reranker or search score.
+    fused = any(hit.get('fused_score') is not None for hit in after)
+    after_score = 'After reranking · fused score' if fused else 'After reranking · score'
+    rows = []
+    for index in range(max(len(before), len(after))):
+        old = before[index] if index < len(before) else None
+        new = after[index] if index < len(after) else None
+        key = ((new or old)['document_id'], int((new or old)['page']))
+        prior_rank = before_ranks.get(key)
+        current_rank = after_ranks.get(key)
+        if new:
+            value = new.get('fused_score') if fused else new.get('rerank_score')
+            if value is None:
+                value = new['retrieval_score']
+            new_score = round(float(value), 4)
+        else:
+            new_score = '—'
+        rows.append({
+            'Before reranking · rank': index + 1 if old else '—',
+            'Before reranking · document': label(old) if old else '—',
+            'Before reranking · page': old['page'] if old else '—',
+            'Before reranking · search score': round(float(old['retrieval_score']), 4) if old else '—',
+            'After reranking · rank': index + 1 if new else '—',
+            'After reranking · document': label(new) if new else '—',
+            'After reranking · page': new['page'] if new else '—',
+            after_score: new_score,
+            'Rank change': (f'{prior_rank - current_rank:+d}' if prior_rank and current_rank else '—'),
+        })
+    return rows
+
+
+def render_rerank_comparison(st, before, after, names):
+    if before is None:
+        return
+    with st.expander('Before and after reranking'):
+        # A page can occur more than once in chunk search. Pair occurrences in rank order.
+        remaining = list(enumerate(after, 1))
+        rows = []
+        for rank, old in enumerate(before, 1):
+            match = next(((n, h) for n, h in remaining
+                          if (h['document_id'], h['page']) ==
+                             (old['document_id'], old['page'])), None)
+            if match:
+                remaining.remove(match)
+            new = match[0] if match else None
+            change = 'Left the list' if not new else ('Same' if new == rank else f'{rank - new:+d}')
+            rows.append((rank, names.get(old['document_id']) or old.get('document_name') or 'Document',
+                         old['page'], new or '—', change))
+        for rank, hit in remaining:
+            rows.append(('—', names.get(hit['document_id']) or hit.get('document_name') or 'Document',
+                         hit['page'], rank, 'New'))
+        table(st, ('Rank before', 'Document', 'Page', 'Rank after', 'Change'), rows,
+              widths=(15, 43, 9, 14, 19))
+        with st.expander('Details · search scores'):
+            st.dataframe(rerank_comparison_rows(before, after, names), width='stretch', hide_index=True)

@@ -50,3 +50,55 @@ JSON validity, schema validity, type/scope/mandatory accuracy, null decision, AN
 - Unit tests for schema, metrics and data generation run in CI.
 - `train.py`, `evaluate.py` and `compare.py` were run end-to-end on CPU with a tiny randomly initialised Qwen2 model (`--cpu-smoke`, transformers 4.57.6 and 5.27.0, peft 0.22.0): loss logging, prompt masking (only the JSON answer is supervised), adapter save/load and scoring work. This says nothing about model quality.
 - **Run 1 on Kaggle T4 (2026-12-09):** QLoRA trained in 20 min; fine-tuned vs base improves schema validity 0.35 → 0.97 and core condition F1 0.04 → 0.84 on unseen synthetic templates, exact match 0.0 → 0.4 on 5 real excerpts. Details, error analysis and limitations: [`results/finetune/README.md`](../results/finetune/README.md).
+
+## English synthetic v3
+
+`synthetic_v3.py` retains the English portion of the historical v2 training
+corpus and adds English examples for mandatory alternatives, equivalent certificates, cumulative
+staffing, time windows and several kinds of non-checkable or optional clauses.
+The inherited v2 corpus contains Turkish and mixed-language examples. The v3
+builder excludes 121 rows with Turkish characters or known Turkish words,
+including English sentences with Turkish currency wording. Historical files
+remain unchanged. New validation and
+synthetic-test phrasings are authored separately from the new training
+phrasings. The same families occur in each split, so these sets measure
+wording generalisation within known families. They do not establish
+performance on unseen procedures or real tenders.
+
+The checked-in v3 set contains 1,046 training, 46 validation and 46 synthetic
+test examples. Generate into a new directory with
+`python -m finetune.synthetic_v3 --out /path/to/new-directory`. Tests verify
+schema validity, exact-input and new-template separation, reproducibility and
+the absence of eight-word shingles shared with the current real test set.
+This lexical check cannot rule out semantic overlap. The real test labels
+remain excluded from training. Historical v2 results in `results/run2` are
+unchanged and cannot be attributed to v3.
+
+For a full CUDA run on a machine with the required dependencies, use a new
+output directory with
+`python finetune/train.py --data data/finetune/v3 --train-file train.jsonl --output outputs/adapter_v3`.
+Evaluate on a separately frozen, human-reviewed real split before making
+quality claims. Do not select settings using that split.
+
+### Offline Apple MPS continuation smoke
+
+`python -m finetune.train_mps_smoke --base /local/model/snapshot --adapter /local/peft/adapter --out /new/output/path`
+uses only local files and writes a separate adapter. It defaults to one
+continuation step and compares the original and continued adapters on two
+synthetic test examples. `--steps` accepts 1–4. This is a pipeline smoke
+experiment and its small test cannot establish an improvement.
+
+On the 16 GB Apple Silicon machine, the first real-model attempt loaded the
+cached model and adapter and completed the initial generation stage. It was
+interrupted during backpropagation while other local workloads were running
+and swap usage was high. No completed real-model training step, saved
+continued adapter or before/after comparison is claimed. The revised command
+saves baseline results before training and defaults to one step. It rejects
+non-finite losses or gradient norms before updating the adapter. Run it only
+when sufficient memory is available.
+
+A separate offline CPU smoke test used a randomly initialized tiny Qwen2 model
+with PEFT LoRA. One step completed with loss 4.8230 and changed all four
+trainable tensors. This verifies the shared training step only. Historical
+v2 real-set core F1 was 0.5455 and full-condition F1 0.2273 on 22 examples.
+No v3 real-set quality result is available.

@@ -1,0 +1,30 @@
+{
+  "embedding": "all-MiniLM-L6-v2",
+  "reranker": "ms-marco-MiniLM-L-6-v2",
+  "bits": 4,
+  "fixed": 900,
+  "overlap": 150,
+  "section": 900,
+  "chunks": {
+    "fixed": 2636,
+    "section": 2730
+  },
+  "question_step": 5,
+  "coverage": {
+    "scoped": {
+      "baseline": 0.368,
+      "advanced": 0.206
+    },
+    "rerank": {
+      "baseline": 0.395,
+      "advanced": 0.153
+    }
+  },
+  "earlier": [
+    0.0,
+    0.286,
+    0.545
+  ],
+  "small_model": "1.5B",
+  "few_shot": 6
+}

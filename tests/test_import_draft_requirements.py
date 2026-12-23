@@ -1,4 +1,5 @@
 import json
+import gc
 import pathlib
 import sqlite3
 import sys
@@ -51,6 +52,7 @@ class ImportDraftRequirementsTests(unittest.TestCase):
         conn.close()
 
     def tearDown(self):
+        gc.collect()
         self.tmp.cleanup()
 
     def _rows(self):

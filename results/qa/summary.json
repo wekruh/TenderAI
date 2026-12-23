@@ -1,0 +1,145 @@
+{
+  "progression": {
+    "n": 100,
+    "answerable": 90,
+    "absent": 10,
+    "source": "docs/validation/STAGE22-QA.md",
+    "versions": [
+      {
+        "name": "Document knowledge base",
+        "stage": "12",
+        "F": 59,
+        "P": 4,
+        "W": 7,
+        "N": 30,
+        "source": "Aggregate of the locally kept provisional score file; not stated in a repository document"
+      },
+      {
+        "name": "+ Labelled-field rules",
+        "stage": "14",
+        "F": 61,
+        "P": 4,
+        "W": 7,
+        "N": 28,
+        "source": "docs/validation/STAGE16-QA.md"
+      },
+      {
+        "name": "+ Field evidence selection",
+        "stage": "16",
+        "F": 69,
+        "P": 4,
+        "W": 3,
+        "N": 24,
+        "source": "docs/validation/STAGE16-QA.md"
+      },
+      {
+        "name": "+ Retry for unanswered",
+        "stage": "17",
+        "F": 73,
+        "P": 4,
+        "W": 3,
+        "N": 20,
+        "source": "docs/validation/STAGE17-QA.md"
+      },
+      {
+        "name": "+ PDF index and intent routing",
+        "stage": "19",
+        "F": 77,
+        "P": 4,
+        "W": 3,
+        "N": 16,
+        "source": "docs/validation/STAGE19-QA.md"
+      },
+      {
+        "name": "+ Evidence verification (final)",
+        "stage": "22 targeted",
+        "F": 76,
+        "P": 5,
+        "W": 3,
+        "N": 16,
+        "source": "docs/validation/STAGE22-QA.md"
+      }
+    ],
+    "wrong_absent": 1
+  },
+  "later_documents": {
+    "notice_set": {
+      "n": 40,
+      "source": "docs/validation/STAGE20-QA.md",
+      "versions": [
+        {
+          "name": "Stage 12",
+          "F": 26,
+          "P": 0,
+          "W": 5,
+          "N": 9
+        },
+        {
+          "name": "Stage 19",
+          "F": 26,
+          "P": 0,
+          "W": 6,
+          "N": 8
+        },
+        {
+          "name": "Stage 22 targeted",
+          "F": 30,
+          "P": 0,
+          "W": 4,
+          "N": 6,
+          "source": "docs/validation/STAGE22-QA.md"
+        }
+      ],
+      "documents": "Five"
+    },
+    "long_documents": {
+      "n": 16,
+      "source": "docs/validation/STAGE20-QA.md",
+      "versions": [
+        {
+          "name": "Stage 12",
+          "F": 9,
+          "P": 1,
+          "W": 4,
+          "N": 2
+        },
+        {
+          "name": "Stage 19",
+          "F": 9,
+          "P": 1,
+          "W": 4,
+          "N": 2
+        },
+        {
+          "name": "Stage 22 targeted",
+          "F": 9,
+          "P": 1,
+          "W": 3,
+          "N": 3,
+          "source": "docs/validation/STAGE22-QA.md"
+        }
+      ],
+      "documents": "Two"
+    }
+  },
+  "first_system": {
+    "n": 100,
+    "source": "docs/validation/STAGE13-QA.md",
+    "versions": [
+      {
+        "name": "First system (C+)",
+        "F": 34,
+        "P": 3,
+        "W": 14,
+        "N": 49
+      },
+      {
+        "name": "Document knowledge base",
+        "F": 59,
+        "P": 6,
+        "W": 14,
+        "N": 21
+      }
+    ]
+  }
+}

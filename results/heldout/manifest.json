@@ -1,0 +1,100 @@
+{
+  "documents": [
+    {
+      "file": "CDT_2025-OP-0001.pdf",
+      "procedure": "CDT/2025/OP/0001",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/770c88c0-2c9a-4f22-a5f8-5076cb3f438c-CN/CDT-2025-OP-0001%20(TERM25)%20-%20Tender%20specifications_V1.pdf",
+      "sha256": "a224b44bd9d7632591102cdf0545c9721ea1c69d04007c632e1fee18211717de",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "CEDEFOP_2025-OP-0011.pdf",
+      "procedure": "CEDEFOP/2025/OP/0011",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/5e785372-4601-46cb-bdeb-c6f07db98bfd-CN/2.%20Tender%20specifications_V1.pdf",
+      "sha256": "055b21f6999b6c1ab42da570eceb4e028d442122b2d02eebc7d80c230bb4ee0c",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "CINEA_2025-OP-0011.pdf",
+      "procedure": "CINEA/2025/OP/0011",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/c471d052-79be-4ed1-b40e-d98fd5e3e5c0-CN/Tender%20Specifications%20CINEA%202025%20OP%200011%20EMODnet%20Secretariat%20_V1.pdf",
+      "sha256": "76bf68499fc9eafc0686007262a5e20289704035fc822da34e3ba545dd49b385",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "COUNCIL_UCA-24-064.pdf",
+      "procedure": "UCA/24/064",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/bfc7420b-6f37-483b-883b-a0110f9d15a8-CN/2.0%20UCA%2024-064%20Tender%20specifications_V1.pdf",
+      "sha256": "cd86bcb99379fbf8033f887108b246d7689f8f8700f37702b5447db6c7976809",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "EC-EMPL_VT-2025-022.pdf",
+      "procedure": "EC-EMPL/2025/OP/0012",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/7a291dd8-2903-47b0-97a8-048c6cbfdefe-CN/02.%20VT-2025-022%20OP%20tender-specifications_v20260109_V2.pdf",
+      "sha256": "9317b02587a1aa5b89defb08c7d6d75c4af6b08c1aeb039536a03bebdbf6ede5",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "EDA_2025-OP-0003.pdf",
+      "procedure": "EDA/2025/OP/0003",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/65417f5a-11df-44b8-9fbc-dd11a8d30925-CN/Tender%20Specifications%20(EDA.2025.OP.0003)_220425%20_V2.pdf",
+      "sha256": "609e12c34e04002cb1afdfea3ca6e706cb611881e65ea0ba89afb4ae70e892ce",
+      "status": "rejected",
+      "reason": "page 1 contains internal reviewer comments ('M-XXX to be added', 'I just started'); draft-like, not a clean published specification"
+    },
+    {
+      "file": "EMA_2025-OP-0006.pdf",
+      "procedure": "EMA/2025/OP/0006",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/eaf46043-11d9-4c81-86c9-41ea4668df1e-CN/Open%20tender%20specifications%20-%20EMA-2025-OP-0006_V1.pdf",
+      "sha256": "4df85f4be66956204fcbea3c572008df5084131d1d9653391b9a695359e087ca",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "EMSA_2026-OP-0028.pdf",
+      "procedure": "EMSA/2026/OP/0028",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/c069b874-36d4-412d-a6c3-a0935944ff40-CN/EMSA%202026%20OP%200028%20Tender%20Specifications_V1.pdf",
+      "sha256": "94acb1fd7a0a393ec9786065f4b222c50e35c5ad0d3fe1a997de4218c5d2a862",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "ENISA_2025-OP-0001.pdf",
+      "procedure": "ENISA/2025/OP/0001",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/46439658-5635-4465-ae7d-0a40e6e8e546-CN/Invitation_to_tender_ENISA2025OP0001_Single%20Reporting%20Platform_V1.pdf",
+      "sha256": "66af0ab2aafebd8ac639846b0386d8520330666406be072e2ee53a7cf307ee8c",
+      "status": "rejected",
+      "reason": "only 5 pages"
+    },
+    {
+      "file": "ETF_2025-OP-0002.pdf",
+      "procedure": "ETF/2025/OP/0002",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/92fcf445-853e-4cd4-9308-cc87fcd827a1-CN/ETF2025OP0002_Specifications_Expertise_V1.pdf",
+      "sha256": "c2f7a74f867127482bfa5f04f39212098e41621cef1927ec34b29fd4ecf969bb",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "EUOSHA_2025-OP-0021.pdf",
+      "procedure": "OSHA/2025/OP/0021",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/a3681e7e-bb24-450a-ae61-d3d0f496d1ef-CN/I.0%20Tender%20specifications%20and%20annexes_OSHA2025OP0021_V1.pdf",
+      "sha256": "11968ff873d5196de3262661fd2531c117af7f76d71bd2b607cb12550522f202",
+      "status": "used",
+      "reason": null
+    },
+    {
+      "file": "HADEA_2025-OP-0034.pdf",
+      "procedure": "HADEA/2025/OP/0034",
+      "source_url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/tender-details/docs/5e2510ec-e1c7-4e4d-b356-b00bbe27fba5-CN/3.Tender%20Specifications%20-%20HaDEA_2025_OP_0034_V1.pdf",
+      "sha256": "3703d1f551dbe35986870e64105e8a87f3cdfc95363fb1bbfabad80a140e90b8",
+      "status": "used",
+      "reason": null
+    }
+  ]
+}

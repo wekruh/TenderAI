@@ -95,6 +95,28 @@ def searcher():
 
 
 class ScopeFilterTests(unittest.TestCase):
+    def test_ranking_uses_cleaned_query_without_changing_scope(self):
+        s = searcher()
+        seen = []
+        def encode(queries, **kwargs):
+            seen.extend(queries)
+            return [[1.0] for _ in queries]
+        s.embed.encode = encode
+        question = 'What is the turnover for P1 and P2?'
+        hits = s.search(question, procedure_ids=['P1'], hybrid=True, parent=True, rerank=True)
+        self.assertEqual(seen, ['What is the turnover for and P2?'])
+        self.assertTrue(all(query == seen[0] for query, _ in s._cross.seen))
+        self.assertEqual({h['procedure_id'] for h in hits}, {'P1'})
+        self.assertEqual(hits.scope['procedure_ids'], ['P1'])
+        self.assertEqual(question, 'What is the turnover for P1 and P2?')
+
+    def test_unscoped_search_does_not_remove_identifiers(self):
+        s = searcher()
+        seen = []
+        s.embed.encode = lambda queries, **kwargs: seen.extend(queries) or [[1.0]]
+        s.search('What does P1 require?', hybrid=False, rerank=False)
+        self.assertEqual(seen, ['What does P1 require?'])
+
     def test_scope_applies_to_dense_bm25_fusion_parent_and_rerank(self):
         s = searcher()
         hits = s.search('common phrase', procedure_ids=['P1'], lot='L1',

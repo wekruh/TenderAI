@@ -1,0 +1,1829 @@
+{
+  "scope": "local retrieval, focused, no reranker; exploratory",
+  "rows": [
+    {
+      "id": "D01",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"A tenderer must have ISO 27001 certification or be ISO 27001 compliant.\",\n  \"citations\": [\n    {\n      \"document\": \"EUSPA_OP_04_25\",\n      \"page\": 50\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "A tenderer must have ISO 27001 certification or be ISO 27001 compliant.",
+        "citations": [
+          [
+            "EUSPA_OP_04_25",
+            50
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          40
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          16
+        ],
+        [
+          "EUSPA_OP_04_25",
+          20
+        ],
+        [
+          "EUSPA_OP_04_25",
+          33
+        ],
+        [
+          "EUSPA_OP_04_25",
+          40
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          50
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "The tenderer must have ISO 27001 certification, or an equivalent, or be ISO 27001 compliant; any one of the three alternatives satisfies the criterion.",
+      "answer_points": [
+        "ISO 27001 certification",
+        "or equivalent",
+        "or ISO 27001 compliant",
+        "alternatives, not cumulative"
+      ],
+      "seconds": 10.1,
+      "device": "mps"
+    },
+    {
+      "id": "D01",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Cisco Integrator Select Partner (or equivalent), F5 Unity Partner (or equivalent), Microsoft Solutions Partner for Security or Infrastructure (Azure), valid certificates or partner status verification, ISO 27001 certification or equivalent, or be ISO 27001 compliant.\", \"citations\": [{\"document\": \"EUSPA_OP_04_25\", \"page\": 40}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "Cisco Integrator Select Partner (or equivalent), F5 Unity Partner (or equivalent), Microsoft Solutions Partner for Security or Infrastructure (Azure), valid certificates or partner status verification, ISO 27001 certification or equivalent, or be ISO 27001 compliant.",
+        "citations": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          40
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          16
+        ],
+        [
+          "EUSPA_OP_04_25",
+          20
+        ],
+        [
+          "EUSPA_OP_04_25",
+          33
+        ],
+        [
+          "EUSPA_OP_04_25",
+          40
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          40
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "The tenderer must have ISO 27001 certification, or an equivalent, or be ISO 27001 compliant; any one of the three alternatives satisfies the criterion.",
+      "answer_points": [
+        "ISO 27001 certification",
+        "or equivalent",
+        "or ISO 27001 compliant",
+        "alternatives, not cumulative"
+      ],
+      "seconds": 14.05,
+      "device": "mps"
+    },
+    {
+      "id": "D02",
+      "mode": "base",
+      "raw": "### Question: What minimum turnover does EUROHPC/2026/OP/0004 require from tenderers?\n\n### Answer: The minimum turnover required from tenderers is EUR 650,000 per annum over the past two financial years.\n\n### Uncertainty: None\n\n### Citations:\n- **Document:** EuroHPC_admin page 17\n- **Page:** 17\n\n### Explanation:\nFrom the provided evidence, we see that under section 3.2.2. of the technical specification document EuroHPC/2026/OP/0004, there is a criterion for economic and financial capacity. Specifically, Criterion F1 requires that the tenderer's average yearly turnover of the last two financial years should be above EUR 650,000. This criterion is applied to the tenderer as a whole, considering the combined capacities of all involved entities. Therefore, the minimum turnover required from tenderers is EUR 650,000 per annum over the past two financial years.",
+      "parsed": {
+        "answer": "### Question: What minimum turnover does EUROHPC/2026/OP/0004 require from tenderers?\n\n### Answer: The minimum turnover required from tenderers is EUR 650,000 per annum over the past two financial years.\n\n### Uncertainty: None\n\n### Citations:\n- **Document:** EuroHPC_admin page 17\n- **Page:** 17\n\n### Explanation:\nFrom the provided evidence, we see that under section 3.2.2. of the technical specification document EuroHPC/2026/OP/0004, there is a criterion for economic and financial capacity. Specifically, Criterion F1 requires that the tenderer's average yearly turnover of the last two financial years should be above EUR 650,000. This criterion is applied to the tenderer as a whole, considering the combined capacities of all involved entities. Therefore, the minimum turnover required from tenderers is EUR 650,000 per annum over the past two financial years.",
+        "citations": [
+          [
+            "EuroHPC_admin",
+            17
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": false,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          17
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          17
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EuroHPC_admin",
+          17
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+      "answer_points": [
+        "EUR 650,000",
+        "average of last two financial years",
+        "or latest financial year",
+        "above (strictly greater)"
+      ],
+      "seconds": 22.2,
+      "device": "mps"
+    },
+    {
+      "id": "D02",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No evidence was provided regarding minimum turnover required by tenderers for EUROHPC/2026/OP/0004.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No evidence was provided regarding minimum turnover required by tenderers for EUROHPC/2026/OP/0004.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          17
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          17
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+      "answer_points": [
+        "EUR 650,000",
+        "average of last two financial years",
+        "or latest financial year",
+        "above (strictly greater)"
+      ],
+      "seconds": 9.08,
+      "device": "mps"
+    },
+    {
+      "id": "D03",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The project reference required as technical capacity is EUROHPC/2026/OP/0004.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_tech\",\n      \"page\": 1\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The project reference required as technical capacity is EUROHPC/2026/OP/0004.",
+        "citations": [
+          [
+            "EuroHPC_tech",
+            1
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          18
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          3
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "At least one similar project (in scope and complexity) that was operational in the last three years before the submission deadline.",
+      "answer_points": [
+        "at least 1",
+        "similar in scope and complexity",
+        "operational",
+        "last three years"
+      ],
+      "seconds": 9.57,
+      "device": "mps"
+    },
+    {
+      "id": "D03",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"SYNTHETIC RESEARCH LABORATORY SRL\", \"citations\": [{\"document\": \"EuroHPC_tech\", \"page\": 1}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "SYNTHETIC RESEARCH LABORATORY SRL",
+        "citations": [
+          [
+            "EuroHPC_tech",
+            1
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          18
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          3
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "At least one similar project (in scope and complexity) that was operational in the last three years before the submission deadline.",
+      "answer_points": [
+        "at least 1",
+        "similar in scope and complexity",
+        "operational",
+        "last three years"
+      ],
+      "seconds": 8.57,
+      "device": "mps"
+    },
+    {
+      "id": "D04",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The data engineer must have at least 3 years of professional experience managing data or software development projects, including agile teams.\",\n  \"citations\": [\n    {\n      \"document\": \"Eurofound_210901_8077\",\n      \"page\": 31\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The data engineer must have at least 3 years of professional experience managing data or software development projects, including agile teams.",
+        "citations": [
+          [
+            "Eurofound_210901_8077",
+            31
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "Eurofound_210901_8077",
+          31
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "Eurofound_210901_8077",
+          12
+        ],
+        [
+          "Eurofound_210901_8077",
+          19
+        ],
+        [
+          "Eurofound_210901_8077",
+          31
+        ],
+        [
+          "Eurofound_210901_8077",
+          32
+        ],
+        [
+          "Eurofound_210901_8077",
+          33
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "Eurofound_210901_8077",
+          31
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "At least 3 years of professional experience in developing data pipelines.",
+      "answer_points": [
+        "at least 3 years",
+        "data pipelines"
+      ],
+      "seconds": 12.43,
+      "device": "mps"
+    },
+    {
+      "id": "D04",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No relevant evidence was found in the supplied evidence regarding Eurofound tender 210901/8077's required data pipeline development experience.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No relevant evidence was found in the supplied evidence regarding Eurofound tender 210901/8077's required data pipeline development experience.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "Eurofound_210901_8077",
+          31
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "Eurofound_210901_8077",
+          12
+        ],
+        [
+          "Eurofound_210901_8077",
+          19
+        ],
+        [
+          "Eurofound_210901_8077",
+          31
+        ],
+        [
+          "Eurofound_210901_8077",
+          32
+        ],
+        [
+          "Eurofound_210901_8077",
+          33
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "At least 3 years of professional experience in developing data pipelines.",
+      "answer_points": [
+        "at least 3 years",
+        "data pipelines"
+      ],
+      "seconds": 11.62,
+      "device": "mps"
+    },
+    {
+      "id": "D05",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"A tenderer must provide references to exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.\",\n  \"citations\": [\n    {\n      \"document\": \"EUSPA_OP_04_25\",\n      \"page\": 41\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "A tenderer must provide references to exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+        "citations": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          7
+        ],
+        [
+          "EUSPA_OP_04_25",
+          39
+        ],
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ],
+        [
+          "EUSPA_OP_04_25",
+          51
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+      "answer_points": [
+        "exactly 2",
+        "leading role",
+        "implemented in production",
+        "past 3 years"
+      ],
+      "seconds": 12.63,
+      "device": "mps"
+    },
+    {
+      "id": "D05",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Tenderers must provide references to exactly 2 software development projects successfully executed and implemented in production within the past 3 years, while acting in a leading role. References should be in the form of reference letters confirming successful execution, including contractors' experience with .NET Framework, Core, MVC, WPF, etc., PowerApps, or other tools of Microsoft Power Platform environment, and development of applications with two-tier or three-tier architecture.\", \"citations\": [{\"document\": \"EUSPA_OP_04_25\", \"page\": 41}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "Tenderers must provide references to exactly 2 software development projects successfully executed and implemented in production within the past 3 years, while acting in a leading role. References should be in the form of reference letters confirming successful execution, including contractors' experience with .NET Framework, Core, MVC, WPF, etc., PowerApps, or other tools of Microsoft Power Platform environment, and development of applications with two-tier or three-tier architecture.",
+        "citations": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          7
+        ],
+        [
+          "EUSPA_OP_04_25",
+          39
+        ],
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ],
+        [
+          "EUSPA_OP_04_25",
+          51
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+      "answer_points": [
+        "exactly 2",
+        "leading role",
+        "implemented in production",
+        "past 3 years"
+      ],
+      "seconds": 18.55,
+      "device": "mps"
+    },
+    {
+      "id": "X01",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The project reference requirements for EUSPA/OP/04/25 specify that the tenderer must provide references to exactly two software development projects successfully executed and implemented in production within the last three years while acting as a lead developer. These references should be in the form of letters confirming successful execution and include experience with technologies such as .NET Framework, Core, MVC, WPF, Power Apps, or other Microsoft Power Platform environment applications with either two-tier or three-tier architectures.\",\n  \n  \"citations\": [\n    {\n      \"document\": \"EUSPA_OP_04_25\",\n      \"page\": 51\n    }\n  ],\n  \n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The project reference requirements for EUSPA/OP/04/25 specify that the tenderer must provide references to exactly two software development projects successfully executed and implemented in production within the last three years while acting as a lead developer. These references should be in the form of letters confirming successful execution and include experience with technologies such as .NET Framework, Core, MVC, WPF, Power Apps, or other Microsoft Power Platform environment applications with either two-tier or three-tier architectures.",
+        "citations": [
+          [
+            "EUSPA_OP_04_25",
+            51
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EuroHPC_admin",
+          18
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          11
+        ],
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EUSPA_OP_04_25",
+          51
+        ],
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          51
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "EUSPA/OP/04/25 requires exactly 2 software development projects in the leading role implemented in production in the past 3 years; EUROHPC/2026/OP/0004 requires at least 1 similar project operational in the last three years. Each requirement must be attributed to its own tender.",
+      "answer_points": [
+        "EUSPA: exactly 2, leading role, production, 3 years",
+        "EuroHPC: at least 1 similar, operational, 3 years",
+        "no mixing between tenders"
+      ],
+      "seconds": 17.34,
+      "device": "mps"
+    },
+    {
+      "id": "X01",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No relevant evidence was supplied.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No relevant evidence was supplied.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EuroHPC_admin",
+          18
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EUSPA_OP_04_25",
+          11
+        ],
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EUSPA_OP_04_25",
+          51
+        ],
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "EUSPA/OP/04/25 requires exactly 2 software development projects in the leading role implemented in production in the past 3 years; EUROHPC/2026/OP/0004 requires at least 1 similar project operational in the last three years. Each requirement must be attributed to its own tender.",
+      "answer_points": [
+        "EUSPA: exactly 2, leading role, production, 3 years",
+        "EuroHPC: at least 1 similar, operational, 3 years",
+        "no mixing between tenders"
+      ],
+      "seconds": 8.02,
+      "device": "mps"
+    },
+    {
+      "id": "D06",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"BUDG/2026/OP/0013 requires a minimum turnover of 19 contracts over the past four years.\",\n  \"citations\": [\n    {\n      \"document\": \"BUDG_2026_OP_0013\",\n      \"page\": 24\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "BUDG/2026/OP/0013 requires a minimum turnover of 19 contracts over the past four years.",
+        "citations": [
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          21
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          1
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          20
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          30
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "An average yearly turnover above EUR 70,000,000 over the last two financial years.",
+      "answer_points": [
+        "EUR 70,000,000",
+        "average of last two financial years",
+        "above (strictly greater)"
+      ],
+      "seconds": 12.12,
+      "device": "mps"
+    },
+    {
+      "id": "D06",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"BUDG/2026/OP/0013 requires minimum turnover satisfaction of executing at least 19 contracts satisfying minimum coverage requirements and minimum capacity requirements within the last four years.\", \"citations\": [{\"document\": \"BUDG_2026_OP_0013\", \"page\": 42}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "BUDG/2026/OP/0013 requires minimum turnover satisfaction of executing at least 19 contracts satisfying minimum coverage requirements and minimum capacity requirements within the last four years.",
+        "citations": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          21
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          1
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          20
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          30
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "An average yearly turnover above EUR 70,000,000 over the last two financial years.",
+      "answer_points": [
+        "EUR 70,000,000",
+        "average of last two financial years",
+        "above (strictly greater)"
+      ],
+      "seconds": 13.43,
+      "device": "mps"
+    },
+    {
+      "id": "D07",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The Publications Office calls for tenders for an unspecified amount.\",\n  \"citations\": [\n    {\n      \"document\": \"EC_OP_2024_OP_0024\",\n      \"page\": 135\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The Publications Office calls for tenders for an unspecified amount.",
+        "citations": [
+          [
+            "EC_OP_2024_OP_0024",
+            135
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          20
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          6
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          16
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          19
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          135
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          144
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          135
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "An average yearly turnover of at least EUR 12,000,000 during the past two financial years.",
+      "answer_points": [
+        "EUR 12,000,000",
+        "average of past two financial years",
+        "at least"
+      ],
+      "seconds": 12.35,
+      "device": "mps"
+    },
+    {
+      "id": "D07",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No relevant evidence was found in the supplied text.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No relevant evidence was found in the supplied text.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          20
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          6
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          16
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          19
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          135
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          144
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "An average yearly turnover of at least EUR 12,000,000 during the past two financial years.",
+      "answer_points": [
+        "EUR 12,000,000",
+        "average of past two financial years",
+        "at least"
+      ],
+      "seconds": 10.68,
+      "device": "mps"
+    },
+    {
+      "id": "D08",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"A minimum of three (3) and a maximum of five (5) Project Activity Reference Forms (PARFs) shall be submitted.\",\n  \"citations\": [\n    {\n      \"document\": \"EC_OP_2024_OP_0024\",\n      \"page\": 21\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "A minimum of three (3) and a maximum of five (5) Project Activity Reference Forms (PARFs) shall be submitted.",
+        "citations": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          22
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          31
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          131
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          133
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Between three and five PARFs: a minimum of three and a maximum of five.",
+      "answer_points": [
+        "minimum three",
+        "maximum five",
+        "PARF"
+      ],
+      "seconds": 16.09,
+      "device": "mps"
+    },
+    {
+      "id": "D08",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"OP/2024/OP/0024 requires three (3) and a maximum of five (5) Project Activity Reference Forms (PARFs), which must be submitted within the three-year period preceding the deadline for tender submissions, i.e., from October 3, 2021, until October 2, 2024.\", \"citations\": [{\"document\": \"EC_OP_2024_OP_0024\", \"page\": 21}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "OP/2024/OP/0024 requires three (3) and a maximum of five (5) Project Activity Reference Forms (PARFs), which must be submitted within the three-year period preceding the deadline for tender submissions, i.e., from October 3, 2021, until October 2, 2024.",
+        "citations": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          22
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          31
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          131
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          133
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Between three and five PARFs: a minimum of three and a maximum of five.",
+      "answer_points": [
+        "minimum three",
+        "maximum five",
+        "PARF"
+      ],
+      "seconds": 21.75,
+      "device": "mps"
+    },
+    {
+      "id": "D09",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The project manager must have at least five (5) years of experience in managing related projects in the EU and EFTA countries.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_admin\",\n      \"page\": 19\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The project manager must have at least five (5) years of experience in managing related projects in the EU and EFTA countries.",
+        "citations": [
+          [
+            "EuroHPC_admin",
+            19
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          19
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          18
+        ],
+        [
+          "EuroHPC_admin",
+          19
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          4
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EuroHPC_admin",
+          19
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "At least five years of experience in managing related projects in the EU and EFTA countries (criterion P1).",
+      "answer_points": [
+        "at least 5 years",
+        "managing related projects",
+        "EU and EFTA"
+      ],
+      "seconds": 11.32,
+      "device": "mps"
+    },
+    {
+      "id": "D09",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No suitable evidence was found in the supplied evidence regarding the required experience in EUROHPC/2026/OP/0004.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No suitable evidence was found in the supplied evidence regarding the required experience in EUROHPC/2026/OP/0004.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_admin",
+          19
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_admin",
+          18
+        ],
+        [
+          "EuroHPC_admin",
+          19
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          4
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "At least five years of experience in managing related projects in the EU and EFTA countries (criterion P1).",
+      "answer_points": [
+        "at least 5 years",
+        "managing related projects",
+        "EU and EFTA"
+      ],
+      "seconds": 11.07,
+      "device": "mps"
+    },
+    {
+      "id": "D10",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The EuroHPC peer-review platform must be hosted on a private platform tailored for the requirements, specific processes, and peer-review workflows implemented for the Joint Undertaking.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_tech\",\n      \"page\": 5\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The EuroHPC peer-review platform must be hosted on a private platform tailored for the requirements, specific processes, and peer-review workflows implemented for the Joint Undertaking.",
+        "citations": [
+          [
+            "EuroHPC_tech",
+            5
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_tech",
+          36
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_tech",
+          4
+        ],
+        [
+          "EuroHPC_tech",
+          5
+        ],
+        [
+          "EuroHPC_tech",
+          6
+        ],
+        [
+          "EuroHPC_tech",
+          10
+        ],
+        [
+          "EuroHPC_tech",
+          43
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EuroHPC_tech",
+          5
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "In at least two separate environments (main and backup) in cloud zones located in the European Union, with quick failover (mandatory requirement SV1).",
+      "answer_points": [
+        "at least two environments",
+        "main and backup",
+        "cloud zones in the EU",
+        "failover"
+      ],
+      "seconds": 11.81,
+      "device": "mps"
+    },
+    {
+      "id": "D10",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"EuroHPC requires separate admin and user portals accessible from different URLs, fully hosted, operated, and provisioned from URLs under the EuroHPC domain, offering statistics management, exports and downloads management, offered computing resources and systems management, reporting & notifications management, access, user, and multi-role management, multitenancy, dynamic dashboards for administration, configuration, and overview of the aforementioned management features, a user support ticketing system, and customized document templates.\", \"citations\": [{\"document\": \"EuroHPC_tech\", \"page\": 5}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "EuroHPC requires separate admin and user portals accessible from different URLs, fully hosted, operated, and provisioned from URLs under the EuroHPC domain, offering statistics management, exports and downloads management, offered computing resources and systems management, reporting & notifications management, access, user, and multi-role management, multitenancy, dynamic dashboards for administration, configuration, and overview of the aforementioned management features, a user support ticketing system, and customized document templates.",
+        "citations": [
+          [
+            "EuroHPC_tech",
+            5
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EuroHPC_tech",
+          36
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EuroHPC_tech",
+          4
+        ],
+        [
+          "EuroHPC_tech",
+          5
+        ],
+        [
+          "EuroHPC_tech",
+          6
+        ],
+        [
+          "EuroHPC_tech",
+          10
+        ],
+        [
+          "EuroHPC_tech",
+          43
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "EuroHPC_tech",
+          5
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "In at least two separate environments (main and backup) in cloud zones located in the European Union, with quick failover (mandatory requirement SV1).",
+      "answer_points": [
+        "at least two environments",
+        "main and backup",
+        "cloud zones in the EU",
+        "failover"
+      ],
+      "seconds": 17.91,
+      "device": "mps"
+    },
+    {
+      "id": "D11",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"Senior profiles must have a minimum of seven (7) years of verifiable professional experience.\",\n  \"citations\": [\n    {\n      \"document\": \"EACEA_2024_OP_0003\",\n      \"page\": 130\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "Senior profiles must have a minimum of seven (7) years of verifiable professional experience.",
+        "citations": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EACEA_2024_OP_0003",
+          15
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          16
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          39
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          131
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "A minimum of seven years of verifiable professional experience, unless the profile description says otherwise.",
+      "answer_points": [
+        "minimum 7 years",
+        "verifiable professional experience",
+        "unless otherwise specified"
+      ],
+      "seconds": 11.56,
+      "device": "mps"
+    },
+    {
+      "id": "D11",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"SYSTRA Group requires seven (7) years of verifiable professional experience, unless otherwise specified in the profile description provided.\", \"citations\": [{\"document\": \"EACEA_2024_OP_0003\", \"page\": 130}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "SYSTRA Group requires seven (7) years of verifiable professional experience, unless otherwise specified in the profile description provided.",
+        "citations": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EACEA_2024_OP_0003",
+          15
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          16
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          39
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ],
+        [
+          "EACEA_2024_OP_0003",
+          131
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EACEA_2024_OP_0003",
+          130
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "A minimum of seven years of verifiable professional experience, unless the profile description says otherwise.",
+      "answer_points": [
+        "minimum 7 years",
+        "verifiable professional experience",
+        "unless otherwise specified"
+      ],
+      "seconds": 12.6,
+      "device": "mps"
+    },
+    {
+      "id": "D12",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The reference project for criterion T1 of BUDG/2026/OP/0013 must consist of projects or contracts that meet the following criteria:\\n\\n- Duration of at least two years\\n- Executed in English\\n- With a client organization/institution/company operating in at least 2 countries, having over 500 staff members in total\\n- Involved in managing framework contracts, projects, or similar in terms of scope, size, and complexity\\n- Executing at least 75 full-time equivalents (FTEs) provided by the tenderer in the European Union.\\n\\nThese projects or contracts are required to be documented through a Contract Reference Form (CRF) and must be supported by adequate documentation or other evidence.\",\n  \"citations\": [\n    {\n      \"document\": \"BUDG_2026_OP_0013\",\n      \"page\": 23\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The reference project for criterion T1 of BUDG/2026/OP/0013 must consist of projects or contracts that meet the following criteria:\n\n- Duration of at least two years\n- Executed in English\n- With a client organization/institution/company operating in at least 2 countries, having over 500 staff members in total\n- Involved in managing framework contracts, projects, or similar in terms of scope, size, and complexity\n- Executing at least 75 full-time equivalents (FTEs) provided by the tenderer in the European Union.\n\nThese projects or contracts are required to be documented through a Contract Reference Form (CRF) and must be supported by adequate documentation or other evidence.",
+        "citations": [
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          28
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          29
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          38
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "The reference project must last at least two years and be for a client active in at least 2 countries with over 500 staff.",
+      "answer_points": [
+        "duration at least two years",
+        "client active in at least 2 countries",
+        "client has over 500 staff"
+      ],
+      "seconds": 24.16,
+      "device": "mps"
+    },
+    {
+      "id": "D12",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Entities contributing to reaching the minimum capacity level for criterion T1 must provide evidence of having executed one project/contract complying with the following requirements: Duration of at least two years; Executed in English; Concluded with a client being an organisation/institution/company, active in at least 2 countries, with over 500 staff members in total; Involving at least 75 full-time equivalents (FTEs) provided by the tenderer, in the European Union.\", \"citations\": [{\"document\": \"BUDG_2026_OP_0013\", \"page\": 42}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "Entities contributing to reaching the minimum capacity level for criterion T1 must provide evidence of having executed one project/contract complying with the following requirements: Duration of at least two years; Executed in English; Concluded with a client being an organisation/institution/company, active in at least 2 countries, with over 500 staff members in total; Involving at least 75 full-time equivalents (FTEs) provided by the tenderer, in the European Union.",
+        "citations": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          28
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          29
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          38
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "The reference project must last at least two years and be for a client active in at least 2 countries with over 500 staff.",
+      "answer_points": [
+        "duration at least two years",
+        "client active in at least 2 countries",
+        "client has over 500 staff"
+      ],
+      "seconds": 20.28,
+      "device": "mps"
+    },
+    {
+      "id": "D13",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"Within 30 days\",\n  \"citations\": [\n    {\n      \"document\": \"EC_OP_2024_OP_0024\",\n      \"page\": 52\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "Within 30 days",
+        "citations": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          10
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          74
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          98
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          133
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Within 30 days of the release of a patch or fix for a reported security vulnerability, or immediately if emerging threats require a shorter period.",
+      "answer_points": [
+        "within 30 days",
+        "security vulnerability",
+        "shorter or immediate for emerging threats"
+      ],
+      "seconds": 14.07,
+      "device": "mps"
+    },
+    {
+      "id": "D13",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"OP/2024 requires patches within 30 days of a security vulnerability being reported, unless a shorter period is required by emerging security threats, in which case immediate action is mandatory.\", \"citations\": [{\"document\": \"EC_OP_2024_OP_0024\", \"page\": 52}], \"uncertainty\": \"\"}",
+      "parsed": {
+        "answer": "OP/2024 requires patches within 30 days of a security vulnerability being reported, unless a shorter period is required by emerging security threats, in which case immediate action is mandatory.",
+        "citations": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          10
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          74
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          98
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          133
+        ]
+      ],
+      "gold_all_retrieved": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          52
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": true,
+      "expected": "Within 30 days of the release of a patch or fix for a reported security vulnerability, or immediately if emerging threats require a shorter period.",
+      "answer_points": [
+        "within 30 days",
+        "security vulnerability",
+        "shorter or immediate for emerging threats"
+      ],
+      "seconds": 16.8,
+      "device": "mps"
+    },
+    {
+      "id": "X02",
+      "mode": "base",
+      "raw": "```json\n{\n  \"answer\": \"The turnover requirements for EUROHPC/2026/OP/0004 are higher than those for BUDG/2026/OP/0013.\",\n  \"citations\": [\n    {\n      \"document\": \"BUDG_2026_OP_0013\",\n      \"page\": 1\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "parsed": {
+        "answer": "The turnover requirements for EUROHPC/2026/OP/0004 are higher than those for BUDG/2026/OP/0013.",
+        "citations": [
+          [
+            "BUDG_2026_OP_0013",
+            1
+          ]
+        ],
+        "uncertainty": "",
+        "json_valid": true,
+        "insufficient": false
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          21
+        ],
+        [
+          "EuroHPC_admin",
+          17
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          1
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          1
+        ]
+      ],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "answer_points": [
+        "EuroHPC: EUR 650,000, average or latest year",
+        "BUDG: EUR 70,000,000, average only",
+        "no mixing between tenders"
+      ],
+      "seconds": 11.65,
+      "device": "mps"
+    },
+    {
+      "id": "X02",
+      "mode": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No turnover requirements are explicitly stated in the supplied evidence.\"}",
+      "parsed": {
+        "answer": "Insufficient evidence",
+        "citations": [],
+        "uncertainty": "No turnover requirements are explicitly stated in the supplied evidence.",
+        "json_valid": true,
+        "insufficient": true
+      },
+      "gold_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          21
+        ],
+        [
+          "EuroHPC_admin",
+          17
+        ]
+      ],
+      "retrieved_pages": [
+        [
+          "BUDG_2026_OP_0013",
+          1
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ]
+      ],
+      "gold_all_retrieved": false,
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_set_exact": false,
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "answer_points": [
+        "EuroHPC: EUR 650,000, average or latest year",
+        "BUDG: EUR 70,000,000, average only",
+        "no mixing between tenders"
+      ],
+      "seconds": 7.5,
+      "device": "mps"
+    }
+  ]
+}

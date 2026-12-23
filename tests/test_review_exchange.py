@@ -3,6 +3,7 @@ from database.store import initialize,record_review,import_reviews
 class ReviewExchangeTest(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.c=initialize(pathlib.Path(self.tmp.name)/'test.sqlite')
+  self.addCleanup(self.c.close)
   self.c.execute("insert into review_candidates(id,document,page,original_text) values('one','doc.pdf',1,'Source')");self.c.commit()
  def item(self,**changes):
   item={'id':'one','document':'doc.pdf','page':1,'original_text':'Source','status':'approved','reviewer':'Alice','structured_json':json.dumps({'procedure_id':'p','target':'company','mandatory_status':'mandatory'}),'notes':''};return {**item,**changes}

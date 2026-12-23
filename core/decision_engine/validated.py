@@ -18,7 +18,8 @@ def evaluate(expr, facts, as_of=None, scope=None):
     if applicability is None and 'applicable' in expr:return 'unknown'
     fact=facts.get(expr.get('field'))
     if not isinstance(fact,dict) or fact.get('value') is None:return 'unknown'
-    for key in ('unit','currency','target'):
+    for key in ('unit','currency','target','role','language','domain','window_years',
+                'priority','insurance_type','criterion','leading_role'):
         if expr.get(key) is not None and fact.get(key)!=expr[key]:return 'unknown'
     if expr.get('valid_at'):
         try:
@@ -26,10 +27,13 @@ def evaluate(expr, facts, as_of=None, scope=None):
         except (ValueError,TypeError,KeyError):return 'unknown'
         if not start<=when<=end:return 'not_satisfied'
     val=fact['value']; target=expr.get('value')
-    if op=='eq':result=val==target
+    if op=='eq':
+        if isinstance(val,bool) != isinstance(target,bool):return 'unknown'
+        result=val==target
     elif op=='contains':
         if not isinstance(val,(list,tuple,set)):return 'unknown'
         result=target in val
+        if not result and expr.get('equivalent_accepted'):return 'unknown'
     elif op in ('ge','gt','le','lt'):
         if isinstance(val,bool):return 'unknown'
         try:
@@ -37,13 +41,43 @@ def evaluate(expr, facts, as_of=None, scope=None):
             if not a.is_finite() or not b.is_finite():return 'unknown'
             result={'ge':a>=b,'gt':a>b,'le':a<=b,'lt':a<b}[op]
         except (InvalidOperation,TypeError,ValueError):return 'unknown'
-    else: raise ValueError(f'Unsupported operator: {op}')
+    else: return 'unknown'
     return 'satisfied' if result else 'not_satisfied'
 
 def assess_requirement(requirement, facts, as_of=None, scope=None):
-    """Return provisional result; absent provenance is never treated as proof."""
+    """Assess reviewed evidence. Draft expressions can only provide a preview."""
+    if requirement.get('source_conflict'):
+        response = {'status':'unknown','provisional':True,'reason':'conflicting source expressions'}
+        proposal = requirement.get('source_proposal')
+        if proposal:
+            try:
+                response['preview_status'] = evaluate(proposal['expression'], facts, as_of, scope)
+            except (KeyError, TypeError, ValueError, AttributeError):
+                pass
+        return response
     if not requirement.get('document_id') or not requirement.get('page') or not requirement.get('original_text'):
         return {'status':'unknown','provisional':True,'reason':'missing source evidence'}
-    expr=requirement.get('expression')
+    if 'document_procedure_id' in requirement and (
+        not requirement.get('document_procedure_id') or
+        requirement.get('document_procedure_id') != requirement.get('procedure_id')
+    ):
+        return {'status':'unknown','provisional':True,'reason':'unconfirmed document procedure'}
+    if 'document_lot_id' in requirement and (
+        (requirement.get('lot_id') or requirement.get('document_lot_id')) and
+        requirement.get('document_lot_id') != requirement.get('lot_id')
+    ):
+        return {'status':'unknown','provisional':True,'reason':'unconfirmed document lot'}
+    proposal = requirement.get('source_proposal')
+    expr = (proposal['expression'] if proposal and requirement.get('verification_status') != 'human_verified'
+            else requirement.get('expression'))
     if not expr:return {'status':'unknown','provisional':True,'reason':'expression missing'}
-    return {'status':evaluate(expr,facts,as_of,scope),'provisional':requirement.get('verification_status')!='human_verified','reason':'source and meaning require review'}
+    try:
+        result=evaluate(expr,facts,as_of,scope)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return {'status':'unknown','provisional':True,'reason':'invalid source expression'}
+    if requirement.get('verification_status') != 'human_verified':
+        response={'status':'unknown','provisional':True,'reason':'source meaning not verified'}
+        if requirement.get('verification_status') != 'rejected':
+            response['preview_status']=result
+        return response
+    return {'status':result,'provisional':False,'reason':'reviewed source expression'}
