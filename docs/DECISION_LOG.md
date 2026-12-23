@@ -93,3 +93,5 @@ reuse rights are unconfirmed. Verify rights and provenance and obtain
 independent human labels before training or evaluation. See
 [source collection](validation/V6-SOURCE-COLLECTION.md) and
 [data preparation](validation/V6-DATA-PREPARATION.md).
+
+2026-12-23 RAG-008: Fallback search for answers the first pass refuses. When the first pass returns N or NONE, the model judges whole sentences from up to five retrieved pages one by one. The sentence with the highest margin above FALLBACK_MARGIN = 0.0 is shown as a long quotation marked "broader search" for review. Reason: on ten unused EU tenders the first pass refused 9 of 29 answerable questions, and in 6 of those 9 a word-overlap filter removed the right sentence before the model saw it. The fallback answered 3 more. The 34 earlier answers and the 19 retrieval questions did not change, and 20 probe questions on absent topics were refused. The 36 questions were used to design the fix, so the after result is not independent. Off switch: fallback=False. Revisit after human review of the held-out grades. See results/heldout/README.md.

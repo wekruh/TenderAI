@@ -287,3 +287,38 @@ the browser script did not open **Answer settings**. This is a single
 walkthrough, not an accuracy measurement.
 `python -m unittest discover -s tests` ran 709 tests with three skips and no
 failures.
+
+## Reranking in the app — 2026-12-22
+
+Reranking is now on by default in the app. Its cross-encoder rank is fused with
+the search rank (reciprocal rank fusion, k=60); `search(rerank_mode='replace')`
+remains the default for recorded experiments. On the same 19 development
+questions with the app's settings, the fused order left top-three recall
+unchanged (0.947), helped 2 questions (D05, D13), lost 1 (D10) and left 16
+unchanged. The reranker alone lowered MRR@5 (0.855 without it, 0.741 alone), so
+it is kept only as a second check, not as evidence of better ranking overall.
+These questions were used while improving the search. Numbers are in
+`results/retrieval/app_settings.json`, reproducible with
+`scripts/run_app_retrieval_eval.py`. The demo's EUROHPC question keeps page 17
+first with reranking on and off.
+
+
+## Held-out test and fallback search — 2026-12-23
+
+**What was tested.** Ten EU tender documents that the project had not used. Twelve PDFs were downloaded and two were rejected (`results/heldout/manifest.json`). The set has 36 questions (29 answerable, 7 without an answer) and 36 extraction clauses. Questions, reference answers and scoring rules were locked before the model ran. An AI assistant wrote and graded the questions and answers. No human has reviewed them.
+
+**Results.**
+- Question answering, first run (the independent result): 16 of 29 answerable questions fully correct, 3 partly correct, 1 wrong, 9 with no answer, 0 invented. The evidence page was in the top five for 29 of 29.
+- The same questions after the fallback search: 19 of 29 fully correct, 6 with no answer. This is not independent, because the fix was designed from these errors.
+- Clause extraction, core F1 on 36 clauses: base 15.8%, fine-tuned 81.2%, two-step with enforced format 77.1%. Neither fine-tuned model gave a weight expression for the six award-weight clauses.
+- The 95% Wilson interval for the first run is 37.5% to 71.6%.
+
+**Change in code.** `core/generation/answer.py`: when the first pass returns N or NONE, `generate_answer` runs a fallback search. The model judges whole sentences from up to five retrieved pages, one by one. The sentence with the highest margin above `FALLBACK_MARGIN = 0.0` is shown as a long quotation with the note "Source quotation from a broader search. Review the cited page." The fallback is switched off with `fallback=False`. Tests are in `tests/test_answer_fallback.py`. The results page reads the saved numbers in `results/heldout/`.
+
+**Tests.** Before the fix (earlier run): 727 tests, OK, 3 skipped. After this change: 746 tests, OK, 3 skipped (743 passed). Command: `python -m unittest discover -s tests -p "test_*.py"` with `PYTHONUTF8=1`, `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` and `CUDA_VISIBLE_DEVICES=-1`. Without `PYTHONUTF8=1`, two tests failed on JSON files read with the Windows default codepage. The rerun with it passed. The log is in the held-out evidence folder (`duzeltme/tests_final.log`).
+
+**Demo rehearsal (23 December).** Steps a to d as expected. Step e, a fallback answer, partly as expected. Step f as expected for the evidence. Fallback answers appeared as long source quotations with the note "broader search" and no short answer. Peak RAM 62.4%, lowest free memory 5.73 GiB, peak GPU memory 3,646 MiB. Rehearsal notes are in the held-out evidence folder (`duzeltme/demo`).
+
+**Not verified.** Human grading of the questions and answers. The effect on other new tenders. Whether every fallback quotation is right. The rehearsal ran once.
+
+**Still open.** Human review of the held-out grades and of the fallback answers, and PR review of this branch. The fallback stays on by default until that review. If reviewers reject it, set `fallback=False`.

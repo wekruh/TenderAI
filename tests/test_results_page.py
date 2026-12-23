@@ -58,6 +58,65 @@ class ResultsDataTests(unittest.TestCase):
         wrong = chart.data[chart.data["result"] == "Wrong"]
         self.assertEqual(set(wrong["ink"]), {"#FFFFFF"})
 
+    def test_heldout_summary_equals_counts_from_question_results(self):
+        base = ROOT / "results/heldout"
+
+        def rows_of(name):
+            return [json.loads(line) for line in (base / name).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+        rows = rows_of("question_results.jsonl")
+        questions = {q["id"]: q for q in rows_of("questions.jsonl")}
+        summary = json.loads((base / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 36)
+        self.assertEqual({r["id"] for r in rows}, set(questions))
+        grades = ("fully_correct", "partly_correct", "wrong", "no_answer", "correct_refusal")
+        for side in ("before", "after"):
+            counted = {grade: sum(r[side]["grade"] == grade for r in rows) for grade in grades}
+            counted["invented"] = sum(1 for r in rows if not r["answerable"] and r[side]["status"] == "answered")
+            self.assertEqual({key: summary["grades"][side][key] for key in counted}, counted, side)
+        answerable = [r for r in rows if r["answerable"]]
+        self.assertEqual(summary["questions"]["answerable"], len(answerable))
+        self.assertEqual(summary["questions"]["without_answer"], len(rows) - len(answerable))
+        self.assertEqual(summary["answerable_fully_correct"]["before"],
+                         sum(r["before"]["grade"] == "fully_correct" for r in answerable))
+        for level, block in summary["questions"]["by_difficulty"].items():
+            group = [r for r in rows if r["difficulty"] == level]
+            self.assertEqual(block["questions"], len(group), level)
+            self.assertEqual(block["before_fully_correct"], sum(r["before"]["grade"] == "fully_correct" for r in group), level)
+            self.assertEqual(block["after_fully_correct"], sum(r["after"]["grade"] == "fully_correct" for r in group), level)
+        evidence = {qid: {e["page"] for e in q["evidence"]} for qid, q in questions.items()}
+        self.assertEqual(summary["page_hits"]["evidence_page_in_top5"],
+                         sum(bool(set(r["retrieved_pages"][:5]) & evidence[r["id"]]) for r in answerable))
+        self.assertEqual(summary["page_hits"]["evidence_page_in_top1"],
+                         sum(bool(set(r["retrieved_pages"][:1]) & evidence[r["id"]]) for r in answerable))
+        for side in ("before", "after"):
+            answered = [r for r in rows if r[side]["status"] == "answered"]
+            cited = sum(bool(set(r[side]["cited_pages"]) & evidence[r["id"]]) for r in answered)
+            self.assertEqual(summary["cited_pages"][side], {"answered": len(answered), "cites_evidence_page": cited}, side)
+        self.assertEqual(summary["fallback"]["question_ids"], [r["id"] for r in rows if r["after"]["fallback"]])
+        probes = rows_of("probes.jsonl")
+        self.assertEqual(summary["probes"]["n"], len(probes))
+        self.assertEqual(summary["probes"]["fallback"], sum(p["fallback"] for p in probes))
+        self.assertLess(summary["probes"]["highest_margin"], 0.0)
+
+    def test_heldout_files_hold_no_local_paths_or_user_names(self):
+        for path in (ROOT / "results/heldout").iterdir():
+            if path.suffix not in (".json", ".jsonl", ".md"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for marker in ("emmim", "C:\\", "Users", "TenderAI-heldout"):
+                self.assertNotIn(marker, text, path.name)
+
+    def test_heldout_loader_returns_none_when_summary_is_missing(self):
+        from app import results_page
+        original_root = results_page.ROOT
+        with tempfile.TemporaryDirectory() as temporary:
+            results_page.ROOT = pathlib.Path(temporary)
+            try:
+                self.assertIsNone(results_page._heldout())
+            finally:
+                results_page.ROOT = original_root
+
     def test_examples_show_four_outcomes_and_keep_all_eight_in_details(self):
         # Layout change: four chosen rows are visible; the full table with "Why" and the sources are in Details.
         import html as html_lib
@@ -367,19 +426,18 @@ class ResultsPageTests(unittest.TestCase):
             self.assertEqual(enc["x"]["title"], expected_title)
             self.assertEqual(enc["color"]["scale"]["range"], [results.GRAY, results.BLUE])
             self.assertIsNone(enc["color"]["legend"])
-            if index in (0, 1, 3):
-                series = {0: ["Sections", "Fixed chunks"], 1: ["Before · no reranking", "After · reranking"],
-                          3: ["Baseline", "Advanced"]}[index]
+            if index in (0, 3):
+                series = {0: ["Sections", "Fixed chunks"], 3: ["Baseline", "Advanced"]}[index]
                 self.assertEqual(enc["yOffset"]["sort"], series)
                 self.assertEqual(enc["yOffset"], labels["encoding"]["yOffset"])
                 self.assertEqual(spec["height"]["for"], "offset")
                 self.assertNotIn("size", bars["mark"])
-            if index in (2, 4):
+            if index in (1, 2, 4):
                 self.assertEqual(bars["mark"]["size"], 30)
             if index == 4:
                 self.assertEqual(enc["y"]["sort"], ["Base model", "Fine-tuned", "Fine-tuned + two-step extraction"])
         legends = [c.args[0] for c in ui.html.call_args_list if "inline-flex" in c.args[0]]
-        self.assertEqual(len(legends), 4)
+        self.assertEqual(len(legends), 3)  # the reranking chart has one series, so no legend
         self.assertTrue(all("width:15px;height:15px" in legend for legend in legends))
 
     def test_navigation_pages_open_without_exception(self):
@@ -451,7 +509,8 @@ class ResultsPageTests(unittest.TestCase):
             details = tab.expander[0]
             self.assertFalse(details.proto.expanded, tab.label)
             self.assertEqual(len(details.expander), 0, tab.label)
-            self.assertEqual(len(tab.caption) - len(details.caption), 1, tab.label)
+            # Answer quality also shows the held-out caption outside Details.
+            self.assertEqual(len(tab.caption) - len(details.caption), 2 if tab.label == "Answer quality" else 1, tab.label)
             visible = visible_html(tab, details)
             if tab.label == "Examples":
                 self.assertEqual(len(visible), 1, tab.label)
@@ -491,6 +550,37 @@ class ResultsPageTests(unittest.TestCase):
                 if page == "Limitations":
                     bullets = [m.value for m in app.markdown if m.value.startswith("- **")]
                     self.assertEqual(len(bullets[0].splitlines()), 5)
+                    self.assertIn("one small set used unused tenders.", bullets[0])
+                    limits = " ".join(x.proto.body for x in details.get("html"))
+                    self.assertIn("One test used ten unused EU tenders", limits)
+
+    def test_heldout_numbers_on_results_page_equal_summary(self):
+        summary = json.loads((ROOT / "results/heldout/summary.json").read_text(encoding="utf-8"))
+        before, after = summary["grades"]["before"], summary["grades"]["after"]
+        n = summary["questions"]["answerable"]
+        app = AppTest.from_string(
+            "import streamlit as st\nfrom app.results_page import render\nrender(st)"
+        ).run()
+        self.assertFalse(app.exception, [error.message for error in app.exception])
+        tab = next(t for t in app.tabs if t.label == "Answer quality")
+        self.assertIn(f"On ten unused tenders: {before['fully_correct']} of {n} fully correct, "
+                      f"{before['wrong']} wrong, none invented", [s.value for s in tab.subheader])
+        text = " ".join(m.value for m in tab.markdown)
+        self.assertIn(f"{before['no_answer']} answerable questions got no answer", text)
+        self.assertIn(f"the same questions gave {after['fully_correct']} of {n}", text)
+        self.assertIn("Questions and grades by an AI assistant, not reviewed by a human.",
+                      [c.value for c in tab.caption])
+        table_html = " ".join(x.proto.body for x in tab.expander[0].get("html"))
+        self.assertIn(f"<td>{before['fully_correct']} ({round(100 * before['fully_correct'] / n)}%)</td>", table_html)
+        self.assertIn(f"<td>{after['fully_correct']} ({round(100 * after['fully_correct'] / n)}%)</td>", table_html)
+        self.assertIn("results/heldout/summary.json", [c.value for c in tab.expander[0].caption])
+        items = summary["items"]
+        tuning = next(t for t in app.tabs if t.label == "Fine-tuning")
+        line = (f"On 36 clauses from unused tenders (same method): base {items['base']['core_f1']:.1%}, "
+                f"fine-tuned {items['fine_tuned']['core_f1']:.1%}, two-step {items['two_step_enforced']['core_f1']:.1%} "
+                "Core F1.")
+        self.assertIn(line, " ".join(m.value for m in tuning.markdown))
+        self.assertIn("base 15.8%, fine-tuned 81.2%, two-step 77.1% Core F1.", line)
 
     def test_missing_results_file_shows_info_without_exception(self):
         from app import results_page

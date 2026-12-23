@@ -17,6 +17,9 @@ GRAY = "#73828D"
 INK = "#1B2B36"
 RED = "#B3403A"
 RAG = "results/run2/rag/"
+APP = "results/retrieval/app_settings.json"
+APP_CASES = "results/retrieval/app_settings_per_case.jsonl"
+NO_RERANKER, RERANKER_ALONE, FUSED = "focus_no_reranker", "reranker_replaces_order", "app_default_fused"
 CASES = "data/eval/eval_cases.jsonl"
 REPORT = "docs/SUBMISSION_REPORT.md"
 RUN = "results/run2/README.md"
@@ -29,6 +32,7 @@ SUMMARY = "results/v5/summary.json"
 EXAMPLE_IDS = ("demo-02", "ec_f1", "euspa_t5", "T20-024")
 GOOD_OUTCOMES = ("Correct", "Fixed by tuning", "Safe refusal")
 FAILED_OUTCOMES = ("Wrong passage", "Missing option", "Unsupported", "Wrong refusal")
+HELDOUT = "results/heldout/summary.json"
 
 
 @st.cache_data(show_spinner=False)
@@ -72,6 +76,14 @@ def _sources(*paths):
     """Source captions. Call inside a Details expander."""
     for path in paths:
         st.caption(path)
+
+
+def _heldout():
+    """Held-out test summary. Returns None when the file is missing, and the page then shows nothing."""
+    try:
+        return _read(ROOT / HELDOUT)
+    except (OSError, ValueError):
+        return None
 
 
 def _legend(entries):
@@ -151,7 +163,7 @@ def _problem_page():
 def _architecture_svg():
     """Dense and keyword search share a source and merge before reranking."""
     paths = (
-        ("Answer a question", ("PDF pages\nand chunks", ("MiniLM vectors\n(Chroma)", "BM25"), "Rank fusion", "Optional\nreranker", "Qwen with\nfull pages", "Check\ncitations"), {1, 3, 4}),
+        ("Answer a question", ("PDF pages\nand chunks", ("MiniLM vectors\n(Chroma)", "BM25"), "Rank fusion", "Reranker", "Qwen with\nfull pages", "Check\ncitations"), {1, 3, 4}),
         ("Extract a requirement", ("Source passage", "Qwen with LoRA", "Check format", "Draft for review"), {1}),
         ("Compare company facts", ("TED notices", "SQLite records +\ncompany facts", "Check facts\nwith rules", "Compare scenarios"), set()),
     )
@@ -215,8 +227,8 @@ def _architecture_page():
                  "Similar tenders can get mixed together."),
                 ("Storage", "SQLite + Chroma", "SQLite stores records. Chroma stores vectors for search.",
                  "The local database has no live sharing."),
-                ("Reranker", f"{f['reranker']} (optional, off by default)", "Checks each passage against the question.",
-                 "It slowed search and ranked answers lower overall."),
+                ("Reranker", f"{f['reranker']}, fused with the search rank", "Checks each passage against the question.",
+                 "Alone it ranked the first match lower. Fused, it is a second check that did not lower top-three recall."),
                 ("Language model", f"{model} in {f['bits']}-bit", "Fits on a local GPU with limited memory.",
                  "It can miss details or invent them."),
                 ("Fine-tuning", "LoRA adapter", "Teaches the model to extract structured requirements.",
@@ -231,7 +243,7 @@ def _limitations_page():
     page_header(st, "Limitations", "")
     st.markdown(
         "- **Prototype** · An academic demo. It gives no legal advice or eligibility decision.\n"
-        "- **Small tests** · The test sets were small and used during development.\n"
+        "- **Small tests** · The test sets are small. Most were used during development; one small set used unused tenders.\n"
         "- **Provisional grades** · Answer grades still need human approval.\n"
         "- **Small models** · They can miss conditions or invent facts.\n"
         "- **Check the source** · A person must check the source page before acting on a result."
@@ -239,9 +251,9 @@ def _limitations_page():
     with details(st, "Details"):
         table(st, ("Limit", "What it means"), [
             ("Prototype", "This is an academic prototype. It gives no legal advice, eligibility decision or prediction of winning."),
-            ("Small tests", "The test sets were small and used during development. They do not show how well the system works on new tenders."),
+            ("Small tests", "Most test sets were used during development. One test used ten unused EU tenders, but an AI assistant wrote and graded it, so it needs human review."),
             ("Provisional grades", "Answer grades still need human approval. A correct citation can accompany a wrong answer."),
-            ("Reranking and small models", "Reranking made search slower and lowered the average ranking score. Small models can miss alternatives or invent facts."),
+            ("Reranking and small models", "Reranking alone lowered the average ranking score. Fused with the search rank it helped 2 of 19 test questions, lost 1 and left top-three recall unchanged. Small models can miss alternatives or invent facts."),
             ("Privacy", "The demo runs locally with public documents and synthetic company data. It sends no company data to a cloud model."),
             ("Responsible use", "Missing facts stay Unknown. Fixed rules compare the facts. Check the source pages and review draft requirements before relying on them."),
         ], widths=(26, 74))
@@ -254,8 +266,17 @@ def _retrieval():
 
 
 def _sample(data):
-    st.caption(f"{data['dense_fixed']['n']} questions with known correct pages. "
+    st.caption(f"{data['dense_fixed']['n']} questions with known correct pages. Recorded run 2, 13 December 2026. "
                "This small set cannot show how other tenders will rank.")
+
+
+def _current_app(pairs):
+    """One line with MRR@5 values from the current app settings (22 December 2026). pairs: (row id, label)."""
+    app = _load(APP, "Current app settings")
+    if app:
+        rows = {r["id"]: r for r in app["rows"]}
+        values = ", ".join(f"{label} {rows[key]['mrr@5']:.3f}" for key, label in pairs)
+        st.write(f"**Current app, 22 December 2026, same questions** · MRR@5: {values}.")
 
 
 def _rank_table(data, configurations, *, first=False):
@@ -278,6 +299,7 @@ def _chunking_tab():
             ("More correct pages found (Recall@5)", data[section]["recall@5"], data[fixed]["recall@5"])],
            ("Sections", "Fixed chunks"), x_title="Higher is better")
     st.write("We kept fixed chunks because they find more correct pages.")
+    _current_app([("dense_fixed", "dense, fixed chunks"), ("dense_section", "dense, section chunks")])
     _sample(data)
     with details(st, "Details"):
         finding(st, f"Fixed chunks of {f['fixed']} characters overlap by {f['overlap']}. "
@@ -305,54 +327,82 @@ def _document_names(documents):
     return names
 
 
-def _rerank_examples(f):
-    records = _load(RAG + "retrieval_per_case.jsonl", "Page rankings")
-    cases = _load(CASES, "Questions")
+def _app_moves(cases):
+    """Questions whose MRR@5 rose, fell or stayed the same when the fused reranker was added."""
+    by_case = {(r["config"], r["id"]): r for r in cases}
+    up, down, same = [], [], []
+    for qid in dict.fromkeys(r["id"] for r in cases if r["config"] == NO_RERANKER):
+        delta = by_case[FUSED, qid]["mrr@5"] - by_case[NO_RERANKER, qid]["mrr@5"]
+        (up if delta > 0 else down if delta < 0 else same).append(qid)
+    return up, down, same
+
+
+def _app_examples(cases, examples=("D05", "D10")):
+    """One improved and one worsened question, with the pages before and after fusion."""
     docs = _load("docs/SOURCE_DOCUMENTS.json", "Document names")
-    if not records or not cases or not docs:
+    if not docs:
         return
     names = _document_names(docs)
-    questions = {case["id"]: case["question"] for case in cases}
-    by_case = {(r["id"], r["config"]): r for r in records}
-    st.subheader("Which pages moved without the filter?")
-    for case in ("D09", "X01"):
-        before, after = (by_case[case, cfg] for cfg in (PARENT, RERANK))
-        st.write(f"**{case}** · {questions[case]}")
+    by_case = {(r["config"], r["id"]): r for r in cases}
+    for qid, outcome in zip(examples, ("Improved", "Worsened")):
+        before, after = by_case[NO_RERANKER, qid], by_case[FUSED, qid]
+        gold = [tuple(page) for page in before["gold"]]
+
         def page_label(page):
-            match = " · Correct" if page in before["gold"] else ""
-            return f"{names[page[0]]} p. {page[1]}{match}"
+            match = " · Correct" if tuple(page) in gold else ""
+            return f"{names.get(page[0], page[0])} p. {page[1]}{match}"
+
+        st.write(f"**{outcome}: {qid}** · {before['question']}")
         pairs = [[rank, page_label(a), page_label(b)]
                  for rank, (a, b) in enumerate(zip(before["pages"], after["pages"]), 1)]
-        table(st, ("Rank", f"Before · score {before['mrr@5']:.2f}", f"After · score {after['mrr@5']:.2f}"),
-              pairs, widths=(10, 45, 45), highlight=[page_label(page) for page in before["gold"]])
-        if len(before["gold"]) > 1:
-            missed = [page_label(p).split(" ·")[0] for p in before["gold"]
-                      if p not in before["pages"] and p not in after["pages"]]
-            if missed:
-                st.caption(f"Both lists missed another required page, {', '.join(missed)}.")
-    st.write(f"To see this comparison live, open Live demo step {f['question_step']} and turn on Reranking in Advanced search settings.")
+        table(st, ("Rank", f"No reranker · MRR@5 {before['mrr@5']:.2f}", f"Fused · MRR@5 {after['mrr@5']:.2f}"),
+              pairs, widths=(10, 45, 45), highlight=[page_label(page) for page in gold])
+        if any(page in before["pages"] and page not in after["pages"] for page in gold):
+            st.caption("The correct page left the top five after fusion.")
 
 
 def _reranking_tab():
-    data, f = _retrieval(), _load(FACTS, "Reranker details")
-    if not data or not f:
+    app, cases = _load(APP, "App search settings"), _load(APP_CASES, "Question rankings")
+    if not app or not cases:
         return
-    st.subheader("Reranking slowed search and lowered the average ranking score")
-    groups = [("No filter", PARENT, RERANK), ("Procedure filter", SCOPE, RERANK + "_scoped")]
-    _pairs([(label + " · MRR@5", data[before]["mrr@5"], data[after]["mrr@5"])
-            for label, before, after in groups], ("Before · no reranking", "After · reranking"), chosen=0,
-           x_title="MRR@5 (higher is better)")
-    st.write("Reranking is optional and off by default.")
-    _sample(data)
+    rows = {row["id"]: row for row in app["rows"]}
+    up, down, same = _app_moves(cases)
+    st.subheader(f"Fused reranking helped {len(up)} questions, lost {len(down)} and left top-three recall unchanged")
+    choices = ((NO_RERANKER, "No reranker"), (RERANKER_ALONE, "Reranker alone"), (FUSED, "Fused, app default"))
+    st.altair_chart(_bar_chart([dict(label=name, value=rows[key]["mrr@5"], chosen=key == FUSED)
+                                for key, name in choices], "MRR@5 (higher is better)"), width="stretch")
+    st.write(f"We keep the fused reranker as a second check: top-three recall stayed at "
+             f"{rows[FUSED]['recall@3']:.3f}. It does not improve results overall, and the reranker alone ranks "
+             "the first correct page lower.")
+    st.caption(f"{app['questions']} questions with known correct pages, used while improving the search. "
+               "This small set cannot show how other tenders will rank.")
     with details(st, "Details"):
-        finding(st, "A cross-encoder scored each passage against the question. We tried it with and without a procedure filter.",
-                "The first correct page ranked lower on average. With the filter, reranking did find more correct pages in the top five.",
-                "Reranking is optional and off by default. Both searches were faster and ranked the first match better without it.")
-        _rank_table(data, [(f"{label} · {step}", key) for label, before, after in groups
-                           for step, key in (("Before", before), ("After", after))])
-        _rerank_examples(f)
-        _sources(RAG + "retrieval_summary.json", RAG + "retrieval_per_case.jsonl", CASES,
-                 "docs/SOURCE_DOCUMENTS.json", "app/flow_page.py")
+        finding(st, "A cross-encoder scores each candidate page against the question. We compared it alone and "
+                    "fused with the search rank (reciprocal rank fusion, k=60).",
+                f"Fused: {len(up)} questions improved, {len(down)} got worse and {len(same)} stayed the same. "
+                f"Top-five recall: {rows[NO_RERANKER]['recall@5']:.3f} without the reranker, "
+                f"{rows[FUSED]['recall@5']:.3f} with it.",
+                "The app uses the fused order. The sample is 19 questions used during development, so treat the "
+                "result as a small check, not as proof of better ranking.")
+        table(st, ("Configuration", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
+            (name, f"{rows[key]['recall@3']:.3f}", f"{rows[key]['recall@5']:.3f}",
+             f"{rows[key]['mrr@5']:.3f}", f"{rows[key]['median_seconds']:.2f}")
+            for key, name in choices])
+        st.markdown("**Questions whose order changed**")
+        _app_examples(cases)
+        st.markdown("**Other rerankers tried**")
+        tried = app["tried_models"]
+        table(st, ("Reranker", "How it was used", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
+            (r["model"], r["row"], f"{r['recall@3']:.3f}", f"{r['recall@5']:.3f}", f"{r['mrr@5']:.3f}",
+             f"{r['median_seconds']:.2f}") for r in tried["rows"]])
+        st.caption(f"Checked on the same questions ({tried['model_checked_on']}, {tried['device']}), revision "
+                   f"{tried['rows'][0]['revision'][:7]}. The app does not run these models.")
+        data = _retrieval()
+        if data:
+            st.markdown("**Earlier run, 13 December 2026 (before the current search code)**")
+            _rank_table(data, [(f"No filter · {step}", key) for step, key in (("Before", PARENT), ("After", RERANK))])
+        _sources(APP, APP_CASES, RAG + "retrieval_summary.json", RAG + "retrieval_per_case.jsonl",
+                 "scripts/run_app_retrieval_eval.py", "core/retrieval/search.py", "docs/SOURCE_DOCUMENTS.json")
 
 
 def _retrieval_tab():
@@ -365,6 +415,7 @@ def _retrieval_tab():
     st.altair_chart(_bar_chart([dict(label=name, value=data[key]["mrr@5"], chosen=key == SCOPE)
                                 for name, key in configs], "MRR@5 (higher is better)"), width="stretch")
     st.write("We use hybrid search with full pages and a procedure filter.")
+    _current_app([(NO_RERANKER, "hybrid + parent page + criterion focus, no reranker")])
     _sample(data)
     with details(st, "Details"):
         finding(st, "Dense search finds similar wording. We added BM25 for exact terms and numbers, then full pages and a procedure filter.",
@@ -533,6 +584,11 @@ def _fine_tuning_tab():
     st.write(f"Setup: {t['base_model']} with {t['quantization']}, trained on {t['training_examples']:,} "
              f"synthetic examples in {round(t['seconds'] / 60)} minutes on an {t['gpu']} {t['gpu_gb']} GB GPU.")
     st.caption(f"{paired['n']} real excerpts, inspected during development.")
+    heldout = _heldout()
+    if heldout:
+        core = {key: heldout["items"][key]["core_f1"] for key in ("base", "fine_tuned", "two_step_enforced")}
+        st.write(f"On 36 clauses from unused tenders (same method): base {core['base']:.1%}, "
+                 f"fine-tuned {core['fine_tuned']:.1%}, two-step {core['two_step_enforced']:.1%} Core F1.")
     with details(st, "Details"):
         finding(st, "We compared the same model with and without a trained adapter, then changed how it extracts conditions.",
                 "Training improved the score. The next gain came from finding evidence first and enforcing the output format in a second step.",
@@ -588,6 +644,39 @@ def _qa_chart(data):
     return (bars + labels + names).properties(height=len(order) * 38, padding=0).configure_view(stroke=None)
 
 
+def _heldout_summary(held):
+    grades, n = held["grades"], held["questions"]["answerable"]
+    before, after = grades["before"], grades["after"]
+    invented = "none invented" if before["invented"] == 0 else f"{before['invented']} invented"
+    st.subheader(f"On ten unused tenders: {before['fully_correct']} of {n} fully correct, "
+                 f"{before['wrong']} wrong, {invented}")
+    st.write(f"The main weakness was refusing: {before['no_answer']} answerable questions got no answer. "
+             f"After a fix, the same questions gave {after['fully_correct']} of {n}. "
+             "That second number is not independent.")
+    st.caption("Questions and grades by an AI assistant, not reviewed by a human.")
+
+
+def _heldout_details(held):
+    """Call inside the Details expander."""
+    grades, n = held["grades"], held["questions"]["answerable"]
+    before, after = grades["before"], grades["after"]
+
+    def share(value):
+        return f"{round(100 * value / n)}%"
+
+    st.markdown("**Ten unused tenders, 36 questions**")
+    table(st, ("Outcome", "First run", "After the fix, same questions"), [
+        (f"Fully correct (of {n} answerable)", f"{before['fully_correct']} ({share(before['fully_correct'])})",
+         f"{after['fully_correct']} ({share(after['fully_correct'])})"),
+        ("Partly correct", before["partly_correct"], after["partly_correct"]),
+        ("Wrong", before["wrong"], after["wrong"]),
+        ("No answer although the document has one", before["no_answer"], after["no_answer"]),
+        (f"Invented answer (of {held['questions']['without_answer']} without an answer)",
+         before["invented"], after["invented"]),
+    ], widths=(46, 27, 27))
+    _sources(HELDOUT, "results/heldout/README.md")
+
+
 def _answer_quality_tab():
     data = _load("results/qa/summary.json", "Answer quality results")
     if not data:
@@ -606,7 +695,12 @@ def _answer_quality_tab():
              f"The final version did better on later notices ({full(notices,-2)} to {full(notices,-1)} of "
              f"{notices['n']}), which is why we chose it over the version with {previous['F']} fully correct answers.")
     st.caption("The questions were used during development. The grades are provisional and lack human approval.")
+    heldout = _heldout()
+    if heldout:
+        _heldout_summary(heldout)
     with details(st, "Details"):
+        if heldout:
+            _heldout_details(heldout)
         finding(st, f"{len(versions)} versions on the same {progress['n']} questions.",
                 f"Fully correct answers rose from {first['F']} to {final['F']}. Wrong answers fell from {first['W']} to {final['W']}.",
                 f"We chose the final version. It scored lower here ({previous['F']} to {final['F']}) but improved on later notices "

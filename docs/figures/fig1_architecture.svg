@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1004" height="390" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1004 390" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1004" height="390"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-390)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="2" y="367" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,734) scale(1,-1)">Answer a question</text>
+			<rect x="2.0" y="267" width="146.66666666666666" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="30.315333333333328" y="297.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,594) scale(1,-1)">PDF pages</text>
+			<text x="29.307333333333332" y="275.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,550) scale(1,-1)">and chunks</text>
+			<rect x="172.66666666666666" y="294" width="146.66666666666666" height="62" rx="5" ry="5" style="stroke: rgb(0%,35%,43%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="185.493" y="324.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,648) scale(1,-1)">MiniLM vectors</text>
+			<text x="208.002" y="302.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,604) scale(1,-1)">(Chroma)</text>
+			<rect x="172.66666666666666" y="240" width="146.66666666666666" height="44" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="222.492" y="250.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,500) scale(1,-1)">BM25</text>
+			<path d="M 148.666667,298 L 166.666667,325 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 148.666667,298 L 166.666667,262 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="162.1667 322.3, 166.6667 325, 162.1667 327.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<polygon points="162.1667 259.3, 166.6667 262, 162.1667 264.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="343.3333333333333" y="267" width="146.66666666666669" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="369.14666666666665" y="286.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,572) scale(1,-1)">Rank fusion</text>
+			<path d="M 319.333333,325 L 337.333333,298 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 319.333333,262 L 337.333333,298 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="332.8333 295.3, 337.3333 298, 332.8333 300.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="514.0" y="267" width="146.66666666666663" height="62" rx="5" ry="5" style="stroke: rgb(0%,35%,43%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="553.8173333333334" y="297.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,594) scale(1,-1)">Optional</text>
+			<text x="553.8263333333334" y="275.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,550) scale(1,-1)">reranker</text>
+			<path d="M 490,298 L 508,298 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="503.5 295.3, 508 298, 503.5 300.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="684.6666666666666" y="267" width="146.66666666666663" height="62" rx="5" ry="5" style="stroke: rgb(0%,35%,43%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="715.988" y="297.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,594) scale(1,-1)">Qwen with</text>
+			<text x="719.48" y="275.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,550) scale(1,-1)">full pages</text>
+			<path d="M 660.666667,298 L 678.666667,298 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="674.1667 295.3, 678.6667 298, 674.1667 300.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="855.3333333333333" y="267" width="146.66666666666663" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="903.1606666666667" y="297.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,594) scale(1,-1)">Check</text>
+			<text x="895.6546666666666" y="275.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,550) scale(1,-1)">citations</text>
+			<path d="M 831.333333,298 L 849.333333,298 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="844.8333 295.3, 849.3333 298, 844.8333 300.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<text x="2" y="197" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">Extract a requirement</text>
+			<rect x="2.0" y="124" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="52.965999999999994" y="143.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">Source passage</text>
+			<rect x="258.0" y="124" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(0%,35%,43%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="306.977" y="143.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">Qwen with LoRA</text>
+			<path d="M 234,155 L 252,155 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="247.5 152.3, 252 155, 247.5 157.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="514.0" y="124" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="576.486" y="143.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">Check format</text>
+			<path d="M 490,155 L 508,155 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="503.5 152.3, 508 155, 503.5 157.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="770.0" y="124" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="824.989" y="143.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">Draft for review</text>
+			<path d="M 746,155 L 764,155 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="759.5 152.3, 764 155, 759.5 157.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<text x="2" y="81" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">Compare company facts</text>
+			<rect x="2.0" y="8" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="68.986" y="27.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,54) scale(1,-1)">TED notices</text>
+			<rect x="258.0" y="8" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="306.221" y="38.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,76) scale(1,-1)">SQLite records +</text>
+			<text x="315.977" y="16.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,32) scale(1,-1)">company facts</text>
+			<path d="M 234,39 L 252,39 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="247.5 36.3, 252 39, 247.5 41.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="514.0" y="8" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="582.984" y="38.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,76) scale(1,-1)">Check facts</text>
+			<text x="591.993" y="16.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,32) scale(1,-1)">with rules</text>
+			<path d="M 490,39 L 508,39 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="503.5 36.3, 508 39, 503.5 41.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+			<rect x="770.0" y="8" width="232.0" height="62" rx="5" ry="5" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="807.979" y="27.0" style="font-family: Helvetica; font-size: 18px;fill: rgb(10%,16%,21%); stroke:none;" transform="translate(0,54) scale(1,-1)">Compare scenarios</text>
+			<path d="M 746,39 L 764,39 Z" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="759.5 36.3, 764 39, 759.5 41.7" style="stroke: rgb(45%,50%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(45%,50%,55%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>

@@ -17,3 +17,6 @@
 - The adapter can produce schema-valid but semantically incorrect comparisons.
   A narrow English threshold check catches some cases. Independent review of
   all extracted conditions is still required.
+
+- Refusals on new tenders: on ten unused EU tenders, the first run refused 9 of 29 answerable questions. In 6 of these a word-overlap filter removed the right sentence before the model saw it. In 3 the model saw the right passage and did not choose it. The fallback search answers 3 more of these questions, but its effect on other tenders is not measured. See `results/heldout/README.md`.
+- Award-weight clauses: none of the base, fine-tuned or two-step models gives the weight expression for the six award-weight clauses of the held-out set. The fine-tuned and two-step models return the award-criterion type with a null expression. Human review of extracted conditions is still required.
