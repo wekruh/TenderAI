@@ -358,7 +358,8 @@ def render(st, conn):
             hybrid = st.checkbox('Hybrid search', True, key='flow_hybrid')
             parent = st.checkbox('Parent page context', True, key='flow_parent')
             focus = st.checkbox('Criterion and page focus', True, key='flow_focus', disabled=not parent)
-            rerank = st.checkbox('Reranking', False, key='flow_rerank')
+            rerank = st.checkbox('Reranking', True, key='flow_rerank',
+                                 help='A cross-encoder re-scores the candidates; its rank is fused with the search rank.')
         search_signature = json.dumps([procedure_id, question.strip(), strategy, hybrid, parent, rerank, focus], ensure_ascii=False)
         if st.session_state.get('flow_search_signature') != search_signature:
             for key in ('flow_hits', 'flow_hits_query', 'flow_pre_rerank', 'flow_scope_skipped', 'flow_answer', 'flow_search_signature'):
@@ -371,7 +372,7 @@ def render(st, conn):
                 try:
                     from app.search_cache import get_search
                     with st.spinner('Searching sources…'):
-                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, focus=focus, procedure_ids=[procedure_id])
+                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, rerank_mode='fuse', focus=focus, procedure_ids=[procedure_id])
                     st.session_state['flow_hits'] = hits
                     st.session_state['flow_pre_rerank'] = getattr(hits, 'pre_rerank', None)
                     st.session_state['flow_hits_query'] = question

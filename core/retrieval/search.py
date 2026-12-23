@@ -13,6 +13,10 @@ from core.retrieval.focused import comparison_queries, scoped_query, scoped_rank
 
 MODEL = 'sentence-transformers/all-MiniLM-L6-v2'
 RERANK = 'cross-encoder/ms-marco-MiniLM-L-6-v2'
+# 'replace': the cross-encoder order replaces the search order (default; recorded experiments use it).
+# 'fuse': reciprocal rank fusion (k=60, equal weights) of the search rank and the cross-encoder rank.
+RERANK_MODES = ('replace', 'fuse')
+FUSION_K = 60
 logger = logging.getLogger(__name__)
 
 
@@ -30,6 +34,23 @@ class SearchResults(list):
         self.scope = scope or {}
         self.rerank_warning = rerank_warning
         self.pre_rerank = pre_rerank
+
+
+def _fuse(candidates, scored):
+    """Reciprocal rank fusion of the first-stage rank and the cross-encoder rank.
+
+    `candidates` is in first-stage order; `scored` holds the rows with finite cross-encoder
+    scores. Rows without a valid score keep only their first-stage term, so they are never
+    dropped. Returns rows sorted by fused score (stable on ties, i.e. first-stage order).
+    """
+    reranker_rank = {row['id']: rank for rank, row in enumerate(
+        sorted(scored, key=lambda row: row['rerank_score'], reverse=True), 1)}
+    for search_rank, row in enumerate(candidates, 1):
+        fused = 1 / (FUSION_K + search_rank)
+        if row['id'] in reranker_rank:
+            fused += 1 / (FUSION_K + reranker_rank[row['id']])
+        row['fused_score'] = fused
+    return sorted(candidates, key=lambda row: row['fused_score'], reverse=True)
 
 
 def _select_candidates(candidates, k, parent, procedure_ids):
@@ -162,7 +183,9 @@ class Search:
 
     def search(self, query, k=5, strategy='fixed', hybrid=True, parent=True,
                rerank=True, document_id=None, procedure_ids=None,
-               procedure_id=None, lot=None, version=None, focus=False):
+               procedure_id=None, lot=None, version=None, focus=False, rerank_mode='replace'):
+        if rerank_mode not in RERANK_MODES:
+            raise ValueError(f"Unknown rerank_mode {rerank_mode!r}; use 'replace' or 'fuse'.")
         # Singular alias is convenient for callers; explicit empty list means no procedures.
         if procedure_ids is None and procedure_id is not None:
             procedure_ids = [procedure_id]
@@ -171,7 +194,8 @@ class Search:
         if focus and parent and procedure_ids and comparison_queries(query, procedure_ids):
             return self.search_comparison(query, procedure_ids, k=k, strategy=strategy,
                                           hybrid=hybrid, parent=parent, rerank=rerank,
-                                          document_id=document_id, lot=lot, version=version, focus=focus)
+                                          rerank_mode=rerank_mode, document_id=document_id,
+                                          lot=lot, version=version, focus=focus)
         active = procedure_ids is not None or lot is not None or version is not None
         scope = {'procedure_ids': procedure_ids, 'lot': lot, 'version': version}
         # Scope remains a hard SQL/Chroma filter. Only ranking uses the
@@ -245,15 +269,13 @@ class Search:
         if rerank and candidates:
             if getattr(self, '_cross', None) is None:
                 from sentence_transformers import CrossEncoder
+                # The pair length limit is the CrossEncoder's own (512 tokens for this model).
                 self._cross = CrossEncoder(RERANK)
-            # Bound pair length explicitly. This keeps document-scale chunks from
-            # creating pathological batches and makes model inputs reproducible.
-            max_length = min(256, int(getattr(self._cross, 'max_length', 256) or 256))
+            pairs = [(ranking_query, row['text']) for row in candidates]
             try:
-                values = self._cross.predict([(ranking_query, row['text']) for row in candidates],
-                                             max_length=max_length, batch_size=8)
-            except TypeError:  # small test doubles and older sentence-transformers
-                values = self._cross.predict([(ranking_query, row['text']) for row in candidates])
+                values = self._cross.predict(pairs, batch_size=8)
+            except TypeError:  # small test doubles without batch_size
+                values = self._cross.predict(pairs)
             # Some macOS ARM CPU builds can return NaN from float32 BERT linear
             # projections even when inputs and weights are finite. Retry once in
             # float64 only on this failure path; normal machines retain float32.
@@ -262,8 +284,7 @@ class Search:
                 promote = getattr(model, 'double', None)
                 if callable(promote):
                     promote()
-                    values = self._cross.predict([(ranking_query, row['text']) for row in candidates],
-                                                 max_length=max_length, batch_size=8)
+                    values = self._cross.predict(pairs, batch_size=8)
             scored, invalid = [], []
             for index, row in enumerate(candidates):
                 try:
@@ -277,14 +298,23 @@ class Search:
                     row['rerank_score'] = None
                     invalid.append(row)
             if len(invalid):
-                rerank_warning = (
-                    f"The reranker returned invalid scores for {len(invalid)} chunks; "
-                    "these chunks retain their search order after results with valid scores."
-                )
+                if rerank_mode == 'fuse':
+                    rerank_warning = (
+                        f"The reranker returned invalid scores for {len(invalid)} chunks; "
+                        "these chunks keep only their search rank in the fused order."
+                    )
+                else:
+                    rerank_warning = (
+                        f"The reranker returned invalid scores for {len(invalid)} chunks; "
+                        "these chunks retain their search order after results with valid scores."
+                    )
                 logger.warning(rerank_warning)
-            scored.sort(key=lambda row: row['rerank_score'], reverse=True)
-            # Python's sort is stable, so invalid-score candidates retain their pre-rerank order.
-            candidates = scored + invalid
+            if rerank_mode == 'fuse':
+                candidates = _fuse(candidates, scored)
+            else:
+                scored.sort(key=lambda row: row['rerank_score'], reverse=True)
+                # Python's sort is stable, so invalid-score candidates retain their pre-rerank order.
+                candidates = scored + invalid
         result = SearchResults(scope_unknown_documents_skipped=unknown, scope=scope,
                                rerank_warning=rerank_warning, pre_rerank=pre_rerank)
         selected = _select_candidates(candidates, k, parent, procedure_ids)

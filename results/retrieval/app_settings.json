@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-22",
+  "note": "These 19 questions were used while the search was being improved, so these are development numbers, not a held-out estimate.",
+  "questions": 19,
+  "settings": {
+    "k": 5,
+    "scope": "selected procedure of each question",
+    "focus_rows": "criterion focus on",
+    "metrics": "Recall@1, Recall@3, Recall@5 and MRR@5 over unique pages in the top five"
+  },
+  "device": "cpu",
+  "models": {
+    "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "reranker_max_tokens": 512,
+    "sentence_transformers": "5.7.0"
+  },
+  "rows": [
+    {
+      "id": "dense_fixed",
+      "label": "Dense search, fixed chunks",
+      "recall@1": 0.4474,
+      "recall@3": 0.6316,
+      "recall@5": 0.7368,
+      "mrr@5": 0.6053,
+      "median_seconds": 0.03,
+      "n": 19
+    },
+    {
+      "id": "dense_section",
+      "label": "Dense search, section chunks",
+      "recall@1": 0.3947,
+      "recall@3": 0.6316,
+      "recall@5": 0.7105,
+      "mrr@5": 0.5632,
+      "median_seconds": 0.027,
+      "n": 19
+    },
+    {
+      "id": "hybrid_fixed",
+      "label": "Hybrid search, fixed chunks",
+      "recall@1": 0.7105,
+      "recall@3": 0.7895,
+      "recall@5": 0.8158,
+      "mrr@5": 0.7807,
+      "median_seconds": 0.044,
+      "n": 19
+    },
+    {
+      "id": "hybrid_parent",
+      "label": "Hybrid + parent page",
+      "recall@1": 0.7105,
+      "recall@3": 0.7895,
+      "recall@5": 0.8158,
+      "mrr@5": 0.7807,
+      "median_seconds": 0.043,
+      "n": 19
+    },
+    {
+      "id": "focus_no_reranker",
+      "label": "Hybrid + parent + criterion focus (no reranker)",
+      "recall@1": 0.7105,
+      "recall@3": 0.9474,
+      "recall@5": 1.0,
+      "mrr@5": 0.8553,
+      "median_seconds": 0.089,
+      "n": 19
+    },
+    {
+      "id": "reranker_replaces_order",
+      "label": "Reranker only (replaces the search order)",
+      "recall@1": 0.5526,
+      "recall@3": 0.8684,
+      "recall@5": 0.9211,
+      "mrr@5": 0.7412,
+      "median_seconds": 0.651,
+      "n": 19
+    },
+    {
+      "id": "app_default_fused",
+      "label": "Reranker fused with the search rank (app default, final)",
+      "recall@1": 0.7105,
+      "recall@3": 0.9474,
+      "recall@5": 0.9474,
+      "mrr@5": 0.8421,
+      "median_seconds": 0.644,
+      "n": 19
+    }
+  ],
+  "tried_models": {
+    "note": "Tried in a separate check, not in the app. Each model replaced the order or was fused with the search rank (same k=5, focus and procedure scope). The script does not rerun them.",
+    "model_checked_on": "2026-12-22",
+    "device": "cpu",
+    "rows": [
+      {
+        "model": "BAAI/bge-reranker-base",
+        "revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+        "row": "BGE-base, replaces the order",
+        "recall@1": 0.5526,
+        "recall@3": 0.7632,
+        "recall@5": 0.8684,
+        "mrr@5": 0.693,
+        "median_seconds": 2.736,
+        "n": 19
+      },
+      {
+        "model": "BAAI/bge-reranker-base",
+        "revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+        "row": "BGE-base, fused with the search rank",
+        "recall@1": 0.6579,
+        "recall@3": 0.8684,
+        "recall@5": 0.9474,
+        "mrr@5": 0.7851,
+        "median_seconds": 3.06,
+        "n": 19
+      }
+    ]
+  }
+}
