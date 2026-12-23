@@ -311,6 +311,10 @@ def rerank_comparison_rows(before, after, names):
                     for i, hit in enumerate(before)}
     after_ranks = {(hit['document_id'], int(hit['page'])): i + 1
                    for i, hit in enumerate(after)}
+    # The "after" column is the score that orders the final list: the fused score when the
+    # search fused the reranker with the search rank, otherwise the reranker or search score.
+    fused = any(hit.get('fused_score') is not None for hit in after)
+    after_score = 'After reranking · fused score' if fused else 'After reranking · score'
     rows = []
     for index in range(max(len(before), len(after))):
         old = before[index] if index < len(before) else None
@@ -318,16 +322,22 @@ def rerank_comparison_rows(before, after, names):
         key = ((new or old)['document_id'], int((new or old)['page']))
         prior_rank = before_ranks.get(key)
         current_rank = after_ranks.get(key)
+        if new:
+            value = new.get('fused_score') if fused else new.get('rerank_score')
+            if value is None:
+                value = new['retrieval_score']
+            new_score = round(float(value), 4)
+        else:
+            new_score = '—'
         rows.append({
             'Before reranking · rank': index + 1 if old else '—',
             'Before reranking · document': label(old) if old else '—',
             'Before reranking · page': old['page'] if old else '—',
-            'Before reranking · score': round(float(old['retrieval_score']), 4) if old else '—',
+            'Before reranking · search score': round(float(old['retrieval_score']), 4) if old else '—',
             'After reranking · rank': index + 1 if new else '—',
             'After reranking · document': label(new) if new else '—',
             'After reranking · page': new['page'] if new else '—',
-            'After reranking · score': round(float(new.get('rerank_score') if new.get('rerank_score') is not None
-                                                              else new['retrieval_score']), 4) if new else '—',
+            after_score: new_score,
             'Rank change': (f'{prior_rank - current_rank:+d}' if prior_rank and current_rank else '—'),
         })
     return rows

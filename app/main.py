@@ -202,7 +202,7 @@ def _render_workflow(page):
       hybrid = search_a.checkbox('Hybrid search', True)
       parent = search_b.checkbox('Parent page context', True)
       focus = search_a.checkbox('Criterion and page focus', True, disabled=not parent)
-      rerank = search_b.checkbox('Reranking', False)
+      rerank = search_b.checkbox('Reranking', True, help='A cross-encoder re-scores the candidates; its rank is fused with the search rank.')
      search_signature=json.dumps([q,strategy,hybrid,parent,focus,rerank,active_scope],ensure_ascii=False)
      if st.session_state.get('search_signature') not in (None,search_signature):
       for key in ('hits','pre_rerank','query','scope_unknown_skipped','rerank_warning','active_scope'):
@@ -211,7 +211,7 @@ def _render_workflow(page):
       from core.generation.scoped_qa import named_comparison_procedures
       comparison = named_comparison_procedures(q, procedure_ids or procedures)
       search_scope = comparison if comparison else procedure_ids
-      s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,focus=focus,procedure_ids=search_scope,lot=lot);st.session_state['hits']=hits;st.session_state['pre_rerank']=getattr(hits,'pre_rerank',None);st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope;st.session_state['search_signature']=search_signature
+      s=get_search();hits=s.search(q,strategy=strategy,hybrid=hybrid,parent=parent,rerank=rerank,rerank_mode='fuse',focus=focus,procedure_ids=search_scope,lot=lot);st.session_state['hits']=hits;st.session_state['pre_rerank']=getattr(hits,'pre_rerank',None);st.session_state['query']=q;st.session_state['scope_unknown_skipped']=hits.scope_unknown_documents_skipped;st.session_state['rerank_warning']=hits.rerank_warning;st.session_state['active_scope']=active_scope;st.session_state['search_signature']=search_signature
      if 'hits' in st.session_state:
       skipped=st.session_state.get('scope_unknown_skipped',0)
       if skipped:st.caption(f"Skipped {skipped} {'document' if skipped == 1 else 'documents'} with unknown scope metadata.")
@@ -225,7 +225,8 @@ def _render_workflow(page):
        from app.answer_panel import render_answer
        render_answer(st,q,hits,conn=c)
       for h in hits:
-       score=h.get('rerank_score')
+       score=h.get('fused_score')
+       if score is None:score=h.get('rerank_score')
        if score is None:score=h['retrieval_score']
        doc = names.get(h['document_id']) or h.get('document_name') or 'Document'
        with st.expander(f"{doc}, p. {h['page']} · score {round(score, 4)}"):
