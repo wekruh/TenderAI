@@ -1,4 +1,4 @@
-"""Offline tests for the Akış presentation helpers."""
+"""Offline tests for the Flow presentation helpers."""
 import unittest
 
 from app.flow_ui import (describe_expression, facts_from_form, form_defaults, missing_fields, reason_label,
@@ -9,20 +9,20 @@ TURNOVER = {'op': 'or', 'args': [
     {'op': 'gt', 'field': 'turnover_average', 'value': 650000, 'currency': 'EUR', 'window_years': 2},
     {'op': 'gt', 'field': 'turnover_latest_year', 'value': 650000, 'currency': 'EUR'}]}
 REQ = {'id': 'R1', 'document_id': 'doc', 'page': 17, 'original_text': 'Average yearly turnover ...',
-       'expression': TURNOVER, 'verification_status': 'machine_extracted'}
+       'expression': TURNOVER, 'verification_status': 'human_verified'}
 
 
 class FlowUiTests(unittest.TestCase):
     def test_labels(self):
-        self.assertEqual(status_label('not_satisfied'), '🔴 Karşılanmıyor')
-        self.assertEqual(status_label('unknown'), '⚪ Bilinmiyor')
-        self.assertIn('incelenmemiş', review_label('machine_extracted'))
-        self.assertEqual(review_label('human_verified'), 'İnsan onaylı')
+        self.assertEqual(status_label('not_satisfied'), 'Not satisfied')
+        self.assertEqual(status_label('unknown'), 'Unknown')
+        self.assertIn('not human reviewed', review_label('machine_extracted'))
+        self.assertEqual(review_label('human_verified'), 'Human reviewed')
 
     def test_describe_expression(self):
         self.assertEqual(describe_expression(TURNOVER),
-                         'ortalama yıllık ciro > 650.000 EUR (2 yıl) VEYA son yıl cirosu > 650.000 EUR')
-        self.assertEqual(describe_expression(None), 'yapılandırılmış koşul yok')
+                         'average annual turnover > 650,000 EUR (2 years) OR latest-year turnover > 650,000 EUR')
+        self.assertEqual(describe_expression(None), 'No structured condition')
 
     def test_form_round_trip_drives_the_engine(self):
         defaults = form_defaults({})
@@ -51,22 +51,22 @@ class FlowUiTests(unittest.TestCase):
     def test_reason_names_the_missing_fact(self):
         result = assess_requirement(REQ, {})
         self.assertEqual(missing_fields(TURNOVER, {}), ['turnover_average', 'turnover_latest_year'])
-        self.assertIn('ortalama yıllık ciro', reason_label(result, REQ, {}))
-        self.assertIn('Kaynak belge', reason_label({'status': 'unknown', 'reason': 'missing source evidence'}, REQ, {}))
-        satisfied = assess_requirement(REQ, {'turnover_latest_year': {'value': 700000, 'currency': 'EUR'}})
-        self.assertIn('geçicidir', reason_label(satisfied, REQ, {}))
+        self.assertIn('average annual turnover', reason_label(result, REQ, {}))
+        self.assertIn('Source document', reason_label({'status': 'unknown', 'reason': 'missing source evidence'}, REQ, {}))
+        satisfied = assess_requirement({**REQ, 'verification_status': 'machine_extracted'}, {'turnover_latest_year': {'value': 700000, 'currency': 'EUR'}})
+        self.assertIn('human review', reason_label(satisfied, REQ, {}))
 
     def test_scenario_rows_mark_changes(self):
         def op(status):
             return {'procedure_id': 'P', 'lot_id': None, 'counts': {},
                     'requirements': [{'id': 'R1', 'text': 'turnover', 'status': status, 'provenance': {'page': 17}}]}
         growth = {'results': {'Baseline': {'opportunities': [op('not_satisfied')]},
-                              'Ciro artışı': {'opportunities': [op('satisfied')]}}, 'deltas': {}}
+                              'Turnover increase': {'opportunities': [op('satisfied')]}}, 'deltas': {}}
         rows = scenario_rows(growth)
-        self.assertEqual(rows[0]['Mevcut durum'], '🔴 Karşılanmıyor')
-        self.assertEqual(rows[0]['Ciro artışı'], '🟢 Karşılanıyor ⬆')
-        self.assertEqual(rows[0]['değişti'], 'Evet')
-        self.assertNotIn('prosedür', rows[0])  # single procedure: column dropped
+        self.assertEqual(rows[0]['Current status'], 'Not satisfied')
+        self.assertEqual(rows[0]['Turnover increase'], 'Satisfied')
+        self.assertEqual(rows[0]['Changed'], 'Yes')
+        self.assertNotIn('Procedure', rows[0])  # single procedure: column dropped
 
 
 if __name__ == '__main__':

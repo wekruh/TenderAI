@@ -1,0 +1,194 @@
+{
+  "cases": [
+    {
+      "id": "D02",
+      "gold_page_found": true,
+      "pages": [
+        [
+          "EuroHPC_admin",
+          49
+        ],
+        [
+          "EuroHPC_admin",
+          17
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_tech",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          45
+        ]
+      ],
+      "answer": "EUR 650,000",
+      "unsupported": true,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EuroHPC_admin",
+          48
+        ]
+      ],
+      "expected": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+      "seconds": 97.41
+    },
+    {
+      "id": "D05",
+      "gold_page_found": true,
+      "pages": [
+        [
+          "EUSPA_OP_04_25",
+          51
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ],
+        [
+          "EUSPA_OP_04_25",
+          41
+        ],
+        [
+          "EUSPA_OP_04_25",
+          39
+        ],
+        [
+          "EUSPA_OP_04_25",
+          55
+        ]
+      ],
+      "answer": "2",
+      "unsupported": false,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EUSPA_OP_04_25",
+          51
+        ],
+        [
+          "EUSPA_OP_04_25",
+          50
+        ]
+      ],
+      "expected": "Exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+      "seconds": 76.05
+    },
+    {
+      "id": "D06",
+      "gold_page_found": false,
+      "pages": [
+        [
+          "BUDG_2026_OP_0013",
+          42
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          23
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          29
+        ],
+        [
+          "BUDG_2026_OP_0013",
+          26
+        ]
+      ],
+      "answer": "19",
+      "unsupported": false,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "BUDG_2026_OP_0013",
+          24
+        ]
+      ],
+      "expected": "An average yearly turnover above EUR 70,000,000 over the last two financial years.",
+      "seconds": 39.64
+    },
+    {
+      "id": "D08",
+      "gold_page_found": true,
+      "pages": [
+        [
+          "EC_OP_2024_OP_0024",
+          21
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          143
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          108
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          22
+        ],
+        [
+          "EC_OP_2024_OP_0024",
+          38
+        ]
+      ],
+      "answer": "3",
+      "unsupported": false,
+      "insufficient": false,
+      "json_valid": true,
+      "valid_citations": [
+        [
+          "EC_OP_2024_OP_0024",
+          22
+        ]
+      ],
+      "expected": "Between three and five PARFs: a minimum of three and a maximum of five.",
+      "seconds": 64.16
+    },
+    {
+      "id": "I01",
+      "gold_page_found": null,
+      "pages": [
+        [
+          "EuroHPC_tech",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          1
+        ],
+        [
+          "EuroHPC_admin",
+          48
+        ],
+        [
+          "EuroHPC_admin",
+          45
+        ],
+        [
+          "EuroHPC_admin",
+          49
+        ]
+      ],
+      "answer": "Not specified",
+      "unsupported": true,
+      "insufficient": true,
+      "json_valid": true,
+      "valid_citations": [],
+      "expected": "Insufficient evidence: the tender specification predates the award and the TED snapshot contains no award notice for this procedure.",
+      "seconds": 30.07
+    }
+  ],
+  "review": "technical inspection only"
+}

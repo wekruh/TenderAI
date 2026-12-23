@@ -1,91 +1,68 @@
-# Live demo guide (29–30 December 2026)
+# Live demo guide
 
-This guide is for the two presenters running TenderAI from a fresh clone. The app compares company facts with **examined criteria** only. Its extracted requirements are AI drafts, not human-reviewed records; unknown evidence is never counted as satisfied. The local dataset combines TED notices with nine public PDFs. Notice records and PDF requirements are not guaranteed to be automatically matched.
+A 15-minute walkthrough, with five minutes for questions. Explain that TenderGrowth compares hypothetical facts with examined criteria. Draft requirements have not been human approved, so verified counts remain unknown.
 
-## Requirements and setup
+## Presentation pages
 
-- Python 3.11 or 3.12 (CI uses 3.12; the real-data run used 3.11) and about 15 GB of free disk space are recommended for PDFs, indexes, embedding weights, model packages, and optional generation. The first setup needs internet access to download nine hash-checked public PDFs and embedding models. Once cached, the demo can run offline unless you use live TED search or need missing downloads.
-- Answer generation is optional. `requirements-model.txt` installs PyTorch/Transformers/PEFT; Qwen2.5-1.5B-Instruct downloads on first model use (~3 GB). CUDA on Linux or Windows can speed up generation when a compatible PyTorch/CUDA install is available. On a Mac, CPU generation works but answers can take 10–60 seconds and use about 7 GB RAM. Requirement extraction on **Şart çıkarma (fine-tuned)** also needs these model dependencies.
-- From a shell, clone the repository and enter it:
+Start on **Problem & value**, then use **Architecture** to explain which parts
+use a model and which use fixed rules. Open **Live demo** for the interactive
+steps below. Under **Results**, compare Chunking, Reranking, Advanced RAG,
+Prompts, Fine-tuning and Answer quality, then inspect individual **Examples**.
+Close with **Limitations**. Each comparison has a collapsed **Details** section
+with its sources. These pages read saved evidence and do not run inference.
 
-```bash
-git clone https://github.com/wekruh/TenderAI.git
-cd TenderAI
-# Linux/macOS
-python3.11 -m venv .venv
+In the GPU demo, **Use the generative model directly** is selected by default
+and bypasses the measured final verification path. Clear it to try verification
+first. The CPU launcher uses scoped verification only. The Run 2 prompt scores
+are historical. The current baseline prompt explicitly requests citations.
 
-# Windows PowerShell (use this instead of the line above)
-py -3.11 -m venv .venv
-```
+Open **Advanced search settings** for reranking and **Answer settings** for
+the available generation options. In the CPU walkthrough, the turnover
+question returned **Insufficient evidence**. A passage marked for review is
+only a search result. The scenario table shows draft expressions separately
+from the status used in the counts.
 
-Activate the environment:
+## Before the room
 
-```bash
-# Linux/macOS
-source .venv/bin/activate
+- Use the local Windows demo data. The launcher refuses startup below 5 GiB RAM, stops at 80% RAM or below 3 GiB, and needs about 35 GiB free disk.
+- From the repository root, run `scripts/start_demo.ps1` in PowerShell. Open `http://127.0.0.1:8501` (or Streamlit's printed port). Load the model by asking the first sample question before presenting; that took about 11 seconds on the recorded machine.
+- Stop with Ctrl+C in the launcher terminal. State is `%LOCALAPPDATA%\TenderAI-live-demo-state`; the seed is copied only when that folder is absent. Rename/remove it only after stopping the app to reset the demo.
+- Backup: `scripts/start_demo.ps1 -Cpu`. It forces CPU and scoped-only output; expect slower operation and no generated short answer.
+- The launcher disables model downloads (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`), not TED requests. The live TED search can use the internet.
 
-# Windows PowerShell (use this instead of the line above)
-.venv\Scripts\Activate.ps1
-```
+## Walkthrough
 
-Install and prepare the data:
+| Time | What to do and say |
+|---|---|
+| 0:00-1:30 | **Live demo** → **1. Company**. Under **Select or create a profile**, choose **New company**. Enter `Demo SME`; select **Synthetic company (not real company data)**. Set **Average annual turnover (last 2 years)** to `500000`, **Latest-year turnover** to `600000`, and **Currency** to `EUR`; click **Save profile**. These are synthetic facts. |
+| 1:30-3:00 | **2. Notice**. Search `EUROHPC/2026/OP/0004` and select it. On **3. Requirements**, inspect the requirements, source pages and review status. These are drafts. |
+| 3:00-4:30 | **4. Scenario**. Name it `Turnover increase`, change latest-year turnover to `700000`, save/select it, and click **Compare scenarios**. A draft turnover calculation changes; verified counts remain unknown because no reviewer approved the requirement. |
+| 4:30-5:30 | **Source search**. On **Source search**, ask `What is the minimum annual turnover required?`. Turn **Criterion and page focus** off and **Reranking** off, so the recorded pages below apply. Compare **Fixed** and **Section**, each with **Hybrid search** on and off. With the focus option on, all four configurations return the same top five, so leave it off. With focus off, the recorded top-five pages are: Fixed + hybrid `17, 38, 21, 30, 42`; Fixed without hybrid `38, 17, 21, 38, 39`; Section + hybrid `17, 38, 21, 42, 4`; Section without hybrid `17, 38, 21, 23, 13`. |
+| 5:30-8:00 | **5. Question**. Set **Chunking strategy** to **Fixed**, turn **Hybrid search** on, turn **Parent page context** on, and turn **Criterion and page focus** on. Leave **Reranking** on (its default). Enter `What is the minimum annual turnover required?` and click **Search sources**; inspect the cited passage. Turn **Generate an answer from these sources** on, then turn **Generate short answer** on and click **Generate answer**. If the checks pass, say, "The short answer passed its source checks; here is the cited passage to inspect." If it is withheld, say, "The source check did not pass, so the app withholds a generated answer and shows the evidence for inspection." Page 17 says average of the last two years above EUR 650,000 OR latest year above EUR 650,000. The short-answer check covers numbers, currency, alternatives, periods and names. If discussing EUSPA, the source wording is "a minimum yearly turnover of EUR 8,750,000 in the last three years". An answer marked "broader search" is a longer quotation from a wider search, so check the cited page before saying it is right. |
+| 8:00-9:00 | Replace the question with `Which company won the EUROHPC/2026/OP/0004 contract?`, search and generate. The expected response is abstention: the available source does not establish a winner. |
+| 9:00-10:00 | **Reranking** is on by default, so the table already shows the fused order. For the comparison, untick **Reranking**, search again, then tick it and search again. EUROHPC page 17 stays first in both: with reranking off the pages are 17, 16, 12, 23, 49; with fused reranking they are 17, 16, 31, 20, 13. Explain that the reranker's rank is fused with the search rank, and that the table's score is the fused score. |
+| 10:00-11:00 | In the prompt control, compare **Advanced (citations and uncertainty)** with **Baseline**. The comparison shows the baseline model gave a correct value, but the source check withheld its answer. This demonstrates that a plausible value alone is not enough to display it. |
+| 11:00-12:00 | Open **Notices**. The live request starts on this page when you click **Search TED**; to persist returned notices click **Save these notices to the database**. The launcher permits the network request, so report success or connection failure accurately. |
+| 12:00-15:00 | Open **Requirement extraction**. From **Example (real specification excerpts)** choose the EC_OP_2024_OP_0024 excerpt on page 20 about average yearly turnover of at least EUR 12,000,000 during the past two financial years. Check `ec_f1` under **Details · excerpt source**. Under **Model settings**, turn on **Compare with base model** and **Two-stage + schema (F, experimental)**. The recorded tuned result is `turnover_average >= 12,000,000 EUR`, with a 2-year window. The base result is `turnover_latest_year >= 12,000,000`, without currency or window. |
 
-```bash
-python -m pip install -r requirements.txt
-python -m pip install -r requirements-model.txt  # optional: generation and extraction
-python scripts/bootstrap.py --with-draft-requirements
-```
+### Graded topics
 
-The final bootstrap option imports labelled excerpts as `machine_extracted` drafts. They are machine-extracted, not human-reviewed, and must not be presented as reviewed requirements or used for training. To bootstrap without these excerpts, run `python scripts/bootstrap.py` instead. Bootstrap downloads and ingests nine official PDFs, verifies their recorded SHA-256 hashes, copies the TED sample, builds the local SQLite data and review queue, links sources, imports drafts when requested, and indexes both fixed and section chunks. The first run takes several minutes; allow extra time for network speed and model downloads. Bootstrap preserves local records and stops on a hash mismatch. See [data access notes](DATA_ACCESS.md).
+| Topic | Demo moment |
+|---|---|
+| Data sources | **2. Notice**, source/page; **Notices**, live TED search |
+| Chunking, embedding and retrieval | **Source search**, fixed/section chunks, hybrid toggle and recorded top-five pages |
+| Retrieval and reranking | **5. Question**, English question, citations and rerank table |
+| Prompt engineering | **5. Question**, prompt choice and withheld baseline answer |
+| Fine-tuning | **Requirement extraction (fine-tuned)**, `ec_f1` paired extraction and limitations |
+| Evaluation | Compare the Run 2 retrieval table and paired fine-tuning table in the report; describe metrics and the reused, non-independent excerpts |
+| Interface | Guided **Flow** and the separate **Notices** and extraction pages |
 
-To put Hugging Face downloads on a larger drive, set `HF_HOME` **before** starting the app, for example:
+## Likely professor questions
 
-```bash
-# Linux/macOS
-export HF_HOME=/path/to/hf-cache
+- How was fine-tuning measured? The same 22 inspected development excerpts and settings were used for the base model and V5 adapter: Core F1 rose from 19.35% to 59.09%, exact match from 0% to 27.27%, and schema validity from 27.27% to 77.27%. The later two-stage schema-constrained F inference method reached 71.11% Core F1, so that additional gain comes from inference, not fine-tuning alone. These excerpts were inspected during development and are not an independent test. See [paired comparison](validation/FINE-TUNING-PAIRED-2026-12-19.md) and [V5 F-H experiments](validation/V5-FGH-EXPERIMENTS.md).
+- Why is reranking on by default? On the 19 development questions with the app's settings, the reranker alone ranked the first correct page lower (MRR@5 0.855 without it, 0.741 alone). Fused with the search rank it helped 2 questions, lost 1 and left top-three recall unchanged (0.947). It is kept as a second check, not as proof of better ranking. These questions were used while improving the search. See [app-settings retrieval results](../results/retrieval/app_settings.json) and the [Run 2 retrieval results](../results/run2/README.md), which were recorded on 13 December with earlier search code.
+- Why quotations and a checked short answer? The interface shows source passages/pages and displays a generated short answer only after its checks for numbers, currency, alternatives, periods and names pass. The check supports inspection but does not prove full semantic correctness. See [answer panel](../app/answer_panel.py) and [grounded answer flow](../app/flow_page.py).
+- What is unfinished? Human approval of requirements remains unfinished. Draft-derived comparisons are exploratory; unknown evidence cannot establish eligibility. See [workflow](../app/flow_page.py) and [project status](PROJECT_STATUS.md).
+- Did you test on unseen tenders? Yes, once: on 23 December 2026 we tested ten EU tender documents the project had not used, with 36 questions and 36 clauses. On the first run the app fully answered 16 of 29 answerable questions correctly, gave one wrong answer and invented none; a later fallback search raised the same questions to 19 of 29, but that second number is not independent. An AI assistant wrote and graded the test without human review, so it is a small first check, not an accuracy claim; see [held-out test](../results/heldout/README.md).
 
-# Windows PowerShell
-$env:HF_HOME = 'D:\hf-cache'
-```
-
-If supplied, the fine-tuned adapter belongs in `models/tenderai-adapter/` (the directory should contain `adapter_config.json` and adapter weights). Without it, base Qwen generation still works; extraction uses the base model and shows a missing-adapter warning. Fine-tuned adapter availability/integration is not required for the Akış walkthrough.
-
-## Start the app
-
-```bash
-streamlit run app/main.py
-```
-
-Open the local URL printed by Streamlit, then choose **Akış** from the left **Modül** menu. For the live answer part, use a Linux/Windows machine whose PyTorch install detects its NVIDIA GPU (`torch.cuda.is_available()`); Windows CPU and CUDA generation are supported by the current Transformers model loader. The Mac CPU path is slower.
-
-## Five-to-seven-minute Akış walkthrough
-
-Before presenting, make sure bootstrap completed and the EuroHPC source PDF and procedure are present. Choose **Akış** and move through its five tabs:
-
-1. **1. Şirket** (about 45 seconds): choose **Yeni şirket** in **Profil seçin veya oluşturun**. Enter a name such as `Demo SME`, leave **Temsili şirket** checked, and fill the form: **Ortalama yıllık ciro (son 2 yıl)** `500000`, **Son yıl cirosu** `600000`, **Para birimi** `EUR`. Click **Profil kaydet**. These are invented demonstration facts. The form writes the same facts the decision engine reads (`turnover_average` and `turnover_latest_year`, each `{"value": ..., "currency": "EUR"}`); the two-year window is part of the extracted criterion. Facts the form does not cover can be added under **Gelişmiş: tüm bilgileri JSON olarak düzenle**; for the same result you can paste:
-
-   ```json
-   {
-     "turnover_average": {"value": 500000, "currency": "EUR"},
-     "turnover_latest_year": {"value": 600000, "currency": "EUR"}
-   }
-   ```
-
-2. **2. İlan** (about 30 seconds): type `EUROHPC/2026/OP/0004` into **İlanlarda ara**, then select the matching **Belgeli ve şartlı ihaleler** entry in **Prosedür seçin**.
-
-3. **3. Şartlar** (about 45 seconds): the counts show 🟢 / 🔴 / ⚪ per status and a warning if criteria are unreviewed drafts. Open the turnover criterion from EuroHPC_admin page 17 under **Ayrıntılar**: it shows the quote, page, review status, the condition in words and why it has this status. It requires average yearly turnover over the last two financial years **above EUR 650,000, or** latest-year turnover **above EUR 650,000**. The demo facts (EUR 500,000 and EUR 600,000) make that examined criterion **🔴 Karşılanmıyor** (`not_satisfied`). Other criteria should remain **⚪ Bilinmiyor** (`unknown`) when their source, expression, or matching company facts are absent; unknown evidence is not presented as satisfied. Draft rows remain visibly unreviewed.
-
-4. **4. Senaryo** (about 60 seconds): set **Senaryo adı** to `Turnover increase` and fill only **Son yıl cirosu** with `700000` (empty fields do not change; the JSON equivalent under **Gelişmiş** is `{"turnover_latest_year": {"value": 700000, "currency": "EUR"}}`). Click **Senaryoyu kaydet**, select `Turnover increase` in **Karşılaştırılacak senaryolar**, and click **Karşılaştır senaryoları**. The table under **Seçilen prosedür** shows every examined criterion with **Mevcut durum** and the scenario's status; the turnover criterion moves from 🔴 Karşılanmıyor to 🟢 Karşılanıyor ⬆ because the latest-year alternative is above EUR 650,000. The counts **Yeni karşılanan şartlar**, **Hâlâ karşılanmayan** and **Bilinmeyen** follow. With two or more scenarios a **Birleşik senaryo** column is added. The page warns that scenario facts are hypothetical; the result concerns examined criteria only.
-
-5. **5. Soru** (about 2–3 minutes): enter `What is the minimum annual turnover required?` in **Sorunuz**, leave **Parça stratejisi** at **Sabit**, and click **Kaynakları ara**. The scoped search should return EuroHPC_admin page 17. If model dependencies are installed, enable **Bu kaynaklardan yanıt üret**, leave **Prompt** at **Gelişmiş (atıf ve belirsizlik)**, and click **Yanıt üret**. Show the answer and its source citation; read the cited page because model output is not automatically verified. Then replace the question with `Which company won the EUROHPC/2026/OP/0004 contract?`, click **Kaynakları ara**, enable generation if needed, and click **Yanıt üret**. The available examined tender documents do not identify a winner, so the expected response is **Yetersiz kanıt** or the unsupported-answer notice, not a named company.
-
-**Optional:** In **Kaynaklı arama**, compare **Sabit** and **Bölüm** chunking; in **Şart çıkarma (fine-tuned)**, demonstrate extraction only if the adapter is present. These pages are outside the timed flow.
-
-## Troubleshooting
-
-- **`database is locked`:** close any other TenderAI/Streamlit process using this clone and restart the app. Keep the SQLite database on a local disk, not a synchronized/network folder.
-- **Reranker non-finite warning:** this can occur on some CPU/model combinations. Continue if results render; disable **Yeniden sıralama** in Akış’s search question controls if retrieval is delayed or fails.
-- **PDF missing or hash mismatch:** check network access and retry bootstrap. A mismatch means the downloaded/source file differs from the recorded version; do not overwrite or manually mark it verified. Check [data access notes](DATA_ACCESS.md).
-- **Model too slow or GPU unavailable:** leave **Bu kaynaklardan yanıt üret** unchecked. Scoped search and examined-criteria comparisons work without generation. On Mac CPU, allow 10–60 seconds per answer and about 7 GB RAM.
-- **Port already in use:** start on another port with `streamlit run app/main.py --server.port 8502` and open the URL Streamlit prints.
-- **Adapter missing:** base-model generation still works. For fine-tuned extraction, place the supplied adapter files under `models/tenderai-adapter/`; otherwise skip the extraction demo.
+Do not claim complete eligibility, a probability of winning, or a verified result from draft requirements. Do not present results on 22 previously inspected excerpts as independent accuracy evidence. If the adapter/model fails, skip extraction and discuss the saved evaluation evidence honestly.

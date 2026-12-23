@@ -1,0 +1,189 @@
+[
+  {
+    "procedure_id": "EUSPA/OP/04/25",
+    "document_id": "12e49df2b1c4b6ab3517dee1710af6dd4fe201d44865ddf702b8d07f4cc2a831",
+    "page": 40,
+    "lot_id": null,
+    "text_sha256": "a756f5d318efcc39d89b1acc903124ebf89c4f6ca424d44a1de21fff655d47f5",
+    "source_row_id": "draft:euspa_t5",
+    "expression": {
+      "op": "or",
+      "args": [
+        {
+          "op": "contains",
+          "field": "certifications",
+          "value": "ISO 27001",
+          "equivalent_accepted": true
+        },
+        {
+          "op": "eq",
+          "field": "iso27001_equivalent_accepted",
+          "value": true
+        },
+        {
+          "op": "eq",
+          "field": "iso27001_compliant",
+          "value": true
+        }
+      ]
+    },
+    "note": "The source accepts a certificate, an equivalent, or ISO 27001 compliance as alternatives. Equivalence requires authorized review; certification and a policy summary are requested as evidence.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "EUSPA/OP/04/25",
+    "document_id": "12e49df2b1c4b6ab3517dee1710af6dd4fe201d44865ddf702b8d07f4cc2a831",
+    "page": 41,
+    "lot_id": null,
+    "text_sha256": "76332be42a2028175fd5657848d291afed88b607ca16cf8e71fd0d0bb2fae765",
+    "source_row_id": "draft:euspa_t6",
+    "expression": {
+      "op": "eq",
+      "field": "submitted_project_references",
+      "value": 2,
+      "domain": "software_development",
+      "leading_role": true,
+      "window_years": 3,
+      "criterion": "successfully_executed_in_production"
+    },
+    "note": "Exactly two references are submitted; this is not the company's total number of projects. The page also requires technology, architecture, a reference letter, and documentation. These additional conditions are not calculated in this expression and must be reviewed separately.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "EUROHPC/2026/OP/0004",
+    "document_id": "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729",
+    "page": 17,
+    "lot_id": null,
+    "text_sha256": "d5e865aa510a560995c64267f682a1eb57ff94249181be47b15c225dcfd5c1e3",
+    "source_row_id": "draft:hpc_f1",
+    "expression": {
+      "op": "or",
+      "args": [
+        {
+          "op": "gt",
+          "field": "turnover_average",
+          "value": 650000,
+          "currency": "EUR",
+          "window_years": 2
+        },
+        {
+          "op": "gt",
+          "field": "turnover_latest_year",
+          "value": 650000,
+          "currency": "EUR"
+        }
+      ]
+    },
+    "note": "The two-year average or the latest-year turnover must be above EUR 650,000. Evidence conditions, including consolidated assessment and the closing date of the accounts, must be reviewed separately.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "EUROHPC/2026/OP/0004",
+    "document_id": "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729",
+    "page": 19,
+    "lot_id": null,
+    "text_sha256": "1dd5f67fe07ee028b3e6bf5382c3d99fd0009324f60fa21b2b7464d60e19c8b1",
+    "source_row_id": "draft:hpc_p2",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "ge",
+          "field": "frontend_developer_count",
+          "value": 1
+        },
+        {
+          "op": "ge",
+          "field": "backend_developer_count",
+          "value": 1
+        },
+        {
+          "op": "ge",
+          "field": "frontend_related_project_management_years",
+          "value": 5,
+          "domain": "related_projects_eu_efta"
+        },
+        {
+          "op": "ge",
+          "field": "backend_related_project_management_years",
+          "value": 5,
+          "domain": "related_projects_eu_efta"
+        }
+      ]
+    },
+    "note": "P2 requires at least one frontend and one backend developer, with five years of experience in managing related projects. A role-based proposal was prepared because the criterion applies to individuals; CVs and scope require human review.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "EUROHPC/2026/OP/0004",
+    "document_id": "522a82f6adc499d03ec00c1d97845a30c3cc9f4d84bf077f5dceb4f4191eb6cc",
+    "page": 36,
+    "lot_id": null,
+    "text_sha256": "ee276ec409c519bf96999cd936590469dc422a0374e789a6aee9e9060e177571",
+    "source_row_id": "draft:hpc_sv1",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "field": "data_location",
+          "value": "EU"
+        },
+        {
+          "op": "ge",
+          "field": "separate_hosting_environments",
+          "value": 2
+        },
+        {
+          "op": "eq",
+          "field": "quick_failover",
+          "value": true
+        }
+      ]
+    },
+    "note": "Separate main and backup environments must be located in EU cloud zones, with quick failover if a zone is unavailable. The source does not quantify quick failover.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "EUROHPC/2026/OP/0004",
+    "document_id": "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729",
+    "page": 18,
+    "lot_id": null,
+    "text_sha256": "e6a31777386c6d3b9c0fe02a3931f6bfc1af9495226f0e54d9a5753aa10d32ce",
+    "source_row_id": "draft:hpc_t1",
+    "expression": {
+      "op": "ge",
+      "field": "similar_projects",
+      "value": 1,
+      "domain": "european_supercomputing_peer_review_platforms",
+      "criterion": "similar_scope_complexity_and_operational",
+      "window_years": 3
+    },
+    "note": "T1 requires a project of similar scope and complexity that was operational in the last three years. The period is relative to the tender submission deadline; the project list and other evidence must be reviewed separately.",
+    "status": "technical_proposal",
+    "version": null
+  },
+  {
+    "procedure_id": "210901/8077",
+    "document_id": "c56d399dc64e5f09a2b449eef232e56010ed07a6b72ad57f9aa7009965d95713",
+    "page": 31,
+    "lot_id": null,
+    "text_sha256": "4887bca403355bbdcb64ef7bc698955535bd3547ad4d71c1b773a460e6c8ea73",
+    "source_row_id": "draft:eurofound_b2",
+    "expression": {
+      "op": "ge",
+      "field": "experience_years",
+      "value": 3,
+      "role": "data_engineer",
+      "domain": "data_pipelines"
+    },
+    "note": "The B2 excerpt requires three years of data pipeline development experience for the data engineer. The cloud, Python, SQL, version control, and English conditions that follow in B2 require separate review.",
+    "status": "technical_proposal",
+    "version": null
+  }
+]

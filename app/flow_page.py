@@ -3,13 +3,14 @@ import json
 
 from core.growth.compare import compare_growth
 from core.decision_engine.validated import assess_requirement
-from app.flow_ui import (CURRENCIES, describe_expression, facts_from_form, form_defaults, is_draft,
-                         reason_label, review_label, scenario_rows, status_label)
+from core.decision_engine.source_groups import group_source_rows
+from app.flow_ui import (CURRENCIES, describe_expression, facts_from_form, form_defaults, preview_label,
+                         reason_label, review_label, render_criteria, render_scenarios, status_label)
 
 
 def _requirements(conn, procedure_id):
     rows = conn.execute(
-        """select r.*,d.source_url,d.version from requirements r
+        """select r.*,d.source_url,d.version,d.procedure_id as document_procedure_id,d.lot_id as document_lot_id from requirements r
            left join documents d on d.id=r.document_id
            where r.procedure_id=? order by coalesce(r.lot_id,''),r.id""",
         (procedure_id,),
@@ -23,7 +24,7 @@ def _requirements(conn, procedure_id):
             item['expression'] = None
         item['document_name'] = item.get('source_url') or item.get('document_id')
         items.append(item)
-    return items
+    return group_source_rows(items)
 
 
 def _notice_text(row):
@@ -60,12 +61,17 @@ def _procedure_options(conn, query):
     for option in options:
         ns = option.get('notices', [])
         option['notice'] = ns[0] if ns else None
-        title = option.get('title') or (option.get('notice') or {}).get('notice_title') or 'başlık yok'
+        title = option.get('title') or (option.get('notice') or {}).get('notice_title') or 'Untitled'
         if option['priority']:
-            option['label'] = f"Belgeli ve şartlı ihaleler · {option['id']} · {title} · {option['document_count']} belge · {option['requirement_count']} şart"
+            documents = int(option['document_count'])
+            criteria = int(option['requirement_count'])
+            document_word = 'document' if documents == 1 else 'documents'
+            criterion_word = 'criterion' if criteria == 1 else 'criteria'
+            ref = title if title == option['id'] else f"{option['id']} · {title}"
+            option['label'] = f"Notices with documents and criteria · {ref} · {documents} {document_word} · {criteria} {criterion_word}"
         elif option['notice']:
             n = option['notice']
-            option['label'] = f"TED ilanı · {option['id']} · {title} · {n.get('published') or 'tarih yok'} · {n.get('form_type') or 'tür yok'}"
+            option['label'] = f"TED notice · {option['id']} · {title} · {n.get('published') or 'date unknown'} · {n.get('form_type') or 'type unknown'}"
         else:
             option['label'] = f"{option['id']} · {title}"
         searchable = [option['id'], title, option.get('country')]
@@ -75,72 +81,73 @@ def _procedure_options(conn, query):
     return [p for p in options if not query or query in p['_search']], len(notices)
 
 
-def _fact_inputs(st, defaults, key, help_suffix=''):
+def _fact_inputs(st, defaults, key, help_suffix='', fields=('turnover', 'capacity')):
     """Common company facts as form fields; returns the values (None = empty)."""
-    c1, c2, c3 = st.columns([2, 2, 1])
     values = {}
-    values['turnover_average'] = c1.number_input('Ortalama yıllık ciro (son 2 yıl)', min_value=0.0, step=10000.0, format='%.0f',
-                                                 value=defaults.get('turnover_average'), key=f'{key}_tavg', help='Boş bırakılırsa bilinmiyor sayılır.' + help_suffix)
-    values['turnover_latest_year'] = c2.number_input('Son yıl cirosu', min_value=0.0, step=10000.0, format='%.0f',
-                                                     value=defaults.get('turnover_latest_year'), key=f'{key}_tlast', help='Boş bırakılırsa bilinmiyor sayılır.' + help_suffix)
-    currency = defaults.get('currency') or 'EUR'
-    options = list(CURRENCIES) + ([currency] if currency not in CURRENCIES else [])
-    values['currency'] = c3.selectbox('Para birimi', options, index=options.index(currency), key=f'{key}_cur')
-    c4, c5, c6 = st.columns([2, 1, 1])
-    values['certifications'] = c4.text_input('Sertifikalar (virgülle)', value=defaults.get('certifications') or '', key=f'{key}_certs',
-                                             placeholder='ISO 27001, ISO 9001')
-    values['similar_projects'] = c5.number_input('Benzer proje sayısı', min_value=0, step=1, value=defaults.get('similar_projects'), key=f'{key}_proj')
-    values['staff_count'] = c6.number_input('Personel sayısı', min_value=0, step=1, value=defaults.get('staff_count'), key=f'{key}_staff')
+    if 'turnover' in fields:
+        c1, c2, c3 = st.columns([2, 2, 1])
+        values['turnover_average'] = c1.number_input('Average annual turnover (last 2 years)', min_value=0.0, step=10000.0, format='%.0f',
+                                                     value=defaults.get('turnover_average'), key=f'{key}_tavg', help='Leave blank to treat as Unknown.' + help_suffix)
+        values['turnover_latest_year'] = c2.number_input('Latest-year turnover', min_value=0.0, step=10000.0, format='%.0f',
+                                                         value=defaults.get('turnover_latest_year'), key=f'{key}_tlast', help='Leave blank to treat as Unknown.' + help_suffix)
+        currency = defaults.get('currency') or 'EUR'
+        options = list(CURRENCIES) + ([currency] if currency not in CURRENCIES else [])
+        values['currency'] = c3.selectbox('Currency', options, index=options.index(currency), key=f'{key}_cur')
+    if 'capacity' in fields:
+        c4, c5, c6 = st.columns([2, 1, 1])
+        values['certifications'] = c4.text_input('Certifications (comma-separated)', value=defaults.get('certifications') or '', key=f'{key}_certs', placeholder='ISO 27001, ISO 9001')
+        values['similar_projects'] = c5.number_input('Number of similar projects', min_value=0, step=1, value=defaults.get('similar_projects'), key=f'{key}_proj')
+        values['staff_count'] = c6.number_input('Staff count', min_value=0, step=1, value=defaults.get('staff_count'), key=f'{key}_staff')
     return values
 
 
 def _parse_json_object(text, what):
     value = json.loads(text or '{}')
     if not isinstance(value, dict):
-        raise ValueError(f'{what} JSON nesnesi olmalı')
+        raise ValueError(f'{what} JSON must be an object')
     return value
 
 
 def render(st, conn):
-    st.header('Akış')
-    st.caption('Şirket profilinden incelenen şartlara, senaryolara ve kaynaklı sorulara tek akışta ilerleyin. '
-               'Sonuçlar yalnızca incelenen şartları anlatır; uygunluk ya da kazanma olasılığı değildir.')
+    from app.theme import page_header
+    page_header(st, 'Live demo', 'Examined criteria only; this does not establish eligibility or predict winning.')
     company_tab, notice_tab, requirements_tab, scenario_tab, question_tab = st.tabs(
-        ['1. Şirket', '2. İlan', '3. Şartlar', '4. Senaryo', '5. Soru']
+        ['1. Company', '2. Notice', '3. Requirements', '4. Scenario', '5. Question']
     )
 
     with company_tab:
-        st.subheader('Şirket profili')
-        st.caption('Şirketin bildiği bilgileri girin. Boş bırakılan bilgi, ilgili şartta "Bilinmiyor" sonucunu verir; asla karşılandı sayılmaz.')
+      with st.container(width=1080, gap='small'):
         companies = [dict(r) for r in conn.execute('select * from companies order by name,id')]
-        options = [{'id': '__new__', 'name': 'Yeni şirket', 'profile_json': '{}', 'synthetic': 1}, *companies]
-        selected = st.selectbox('Profil seçin veya oluşturun', options,
-                                format_func=lambda x: x['name'] if x['id'] == '__new__' else x['name'] + (' (temsili)' if x['synthetic'] else ''),
+        options = [{'id': '__new__', 'name': 'New company', 'profile_json': '{}', 'synthetic': 1}, *companies]
+        first, second = st.columns([1, 1])
+        selected = first.selectbox('Select or create a profile', options,
+                                format_func=lambda x: x['name'] if x['id'] == '__new__' else x['name'] + (' (synthetic)' if x['synthetic'] else ''),
                                 key='flow_company')
         default_name = '' if selected['id'] == '__new__' else selected['name']
         default_facts = selected['profile_json'] if selected['id'] != '__new__' else '{}'
         try: saved_facts = json.loads(default_facts)
         except (ValueError, TypeError): saved_facts = {}
-        name = st.text_input('Şirket adı', value=default_name, key=f"flow_name_{selected['id']}")
-        synthetic = st.checkbox('Temsili şirket (gerçek şirket verisi değil)', value=bool(selected['synthetic']), key=f"flow_synthetic_{selected['id']}")
+        name = second.text_input('Company name', value=default_name, key=f"flow_name_{selected['id']}")
+        synthetic = st.checkbox('Synthetic company (not real company data)', value=bool(selected['synthetic']), key=f"flow_synthetic_{selected['id']}")
         defaults = form_defaults(saved_facts if isinstance(saved_facts, dict) else {})
-        form_values = _fact_inputs(st, defaults, f"flow_form_{selected['id']}")
-        with st.expander('Gelişmiş: tüm bilgileri JSON olarak düzenle'):
-            facts = st.text_area('Şirket bilgileri JSON', value=default_facts, key=f"flow_facts_{selected['id']}")
-            st.caption('Formda olmayan bilgiler (ör. dil seviyesi, GDPR uyumu) buradan girilir. Örnek: '
-                       '{"gdpr_compliance": {"value": true}, "turnover_average": {"value": 700000, "currency": "EUR"}}. '
-                       'Formda değiştirilen alanlar JSON değerinin üstüne yazılır.')
-        if st.button('Profil kaydet', key='flow_save_company', type='primary'):
+        form_values = _fact_inputs(st, defaults, f"flow_form_{selected['id']}", fields=('turnover',))
+        form_values.update(_fact_inputs(st, defaults, f"flow_form_{selected['id']}", fields=('capacity',)))
+        st.caption('A blank fact leaves a criterion Unknown and is never counted as satisfied.')
+        save_action, advanced = st.columns([1, 3])
+        with advanced.expander('Details · edit all facts as JSON', expanded=False):
+            facts = st.text_area('Company facts JSON', value=default_facts, key=f"flow_facts_{selected['id']}")
+            st.caption('Enter facts not covered by the form here, such as language level or GDPR compliance. Values changed in the form override the JSON values.')
+        if save_action.button('Save profile', key='flow_save_company', type='primary'):
             try:
-                profile = facts_from_form(_parse_json_object(facts, 'Şirket bilgileri'), form_values, defaults)
+                profile = facts_from_form(_parse_json_object(facts, 'Company facts'), form_values, defaults)
                 if not name.strip():
-                    raise ValueError('Şirket adı gerekli')
+                    raise ValueError('Company name is required')
                 ident = selected['id'] if selected['id'] != '__new__' else name.strip()
                 conn.execute('insert into companies(id,name,profile_json,synthetic) values(?,?,?,?) on conflict(id) do update set name=excluded.name,profile_json=excluded.profile_json,synthetic=excluded.synthetic',
                              (ident, name.strip(), json.dumps(profile, ensure_ascii=False), int(synthetic)))
                 conn.commit()
                 st.session_state['flow_company_id'] = ident
-                st.success('Profil kaydedildi.')
+                st.success('Profile saved.')
                 st.rerun()
             except (ValueError, TypeError) as exc:
                 st.error(str(exc))
@@ -148,28 +155,29 @@ def render(st, conn):
             st.session_state['flow_company_id'] = selected['id']
 
     with notice_tab:
-        st.subheader('Prosedür seçin')
-        st.caption('Belgesi ve şartı olan ihaleler listenin başında. TED ilan numarası, ihale kodu ya da başlıkla arayabilirsiniz.')
-        query = st.text_input('İlanlarda ara', key='flow_notice_filter').strip().lower()
+        search_col, page_col = st.columns([4, 1])
+
+        query = search_col.text_input('Search notices', key='flow_notice_filter', help='Notices with documents and criteria appear first. Search by TED notice number, procedure ID, or title.').strip().lower()
         filtered, notice_total = _procedure_options(conn, query)
-        st.caption(f'{notice_total} TED ilanı · {len(filtered)} / {len(_procedure_options(conn, "")[0])} prosedür gösteriliyor.')
+        st.caption(f'{notice_total} TED notices · {len(filtered)} / {len(_procedure_options(conn, "")[0])} procedures shown.')
         page_size = 25
         pages = max(1, (len(filtered) + page_size - 1) // page_size)
         if int(st.session_state.get('flow_notice_page', 1)) > pages:
             st.session_state['flow_notice_page'] = 1
-        page_num = st.number_input('Sayfa', 1, pages, 1, key='flow_notice_page')
+        page_num = page_col.number_input('Page', 1, pages, 1, key='flow_notice_page')
         shown = filtered[(int(page_num)-1)*page_size:int(page_num)*page_size]
         if not shown:
-            st.info('Bu filtreyle prosedür bulunamadı.')
+            st.info('No procedures match this filter.')
             st.session_state.pop('flow_procedure_id', None)
         else:
             prior = st.session_state.get('flow_procedure_id')
             default_index = next((i for i, row in enumerate(shown) if row['id'] == prior), 0)
-            procedure = st.selectbox('Prosedür seçin', shown, index=default_index, format_func=_notice_text, key='flow_notice_choice')
+            procedure = st.selectbox('Select a procedure', shown, index=default_index, format_func=_notice_text, key='flow_notice_choice')
             previous_procedure = st.session_state.get('flow_procedure_id')
             if previous_procedure != procedure['id']:
                 st.session_state.pop('flow_hits', None)
                 st.session_state.pop('flow_hits_query', None)
+                st.session_state.pop('flow_pre_rerank', None)
                 st.session_state.pop('flow_scope_skipped', None)
             st.session_state['flow_procedure_id'] = procedure['id']
             notice = procedure.get('notice')
@@ -177,29 +185,52 @@ def render(st, conn):
             if notice:
                 try: raw = json.loads(notice.get('raw_json') or '{}')
                 except (ValueError, TypeError): raw = {}
-            with st.container(border=True):
-                title = procedure.get('title') or raw.get('title') or 'Başlık yok'
-                st.markdown(f"**{title}**")
-                st.caption(f"Prosedür: {procedure['id'] if not str(procedure['id']).startswith('__notice__') else 'bilinmiyor'}")
-                m1, m2, m3 = st.columns(3)
-                m1.metric('Belge', procedure.get('document_count') or 0)
-                m2.metric('Yapılandırılmış şart', procedure.get('requirement_count') or 0)
-                m3.metric('Ülke', procedure.get('country') or raw.get('buyer-country') or '—')
-                details = {'TED ilanı': raw.get('publication-number') or (notice or {}).get('id'),
-                           'Yayın tarihi': raw.get('publication-date') or (notice or {}).get('published'),
-                           'İlan türü': raw.get('form-type') or (notice or {}).get('form_type'),
-                           'Alıcı': raw.get('buyer-name'), 'Son teslim': raw.get('deadline-date'),
-                           'Tahmini değer': ' '.join(str(x) for x in (raw.get('estimated-value') or raw.get('tender-value'), raw.get('currency')) if x)}
-                lines = [f'{k}: {v}' for k, v in details.items() if v]
-                if lines:
-                    st.caption(' · '.join(lines))
+            from core.api.ted import first_text
+            from core.generation.answer import document_names
+
+            def fact(value):
+                value = first_text(value)
+                if isinstance(value, list):
+                    value = ', '.join(map(str, value))
+                return 'Unknown' if value is None or value == '' else str(value)
+
+            title = procedure.get('title') or raw.get('title') or raw.get('notice-title') or 'Untitled'
+            st.subheader(fact(title))
+            amount = raw.get('estimated-value')
+            if amount is None:
+                amount = raw.get('tender-value')
+            value = ' '.join(fact(x) for x in (amount, raw.get('currency')) if x is not None)
+            fields = [
+                ('TED notice', raw.get('publication-number') or (notice or {}).get('id'),
+                 'Published', raw.get('publication-date') or (notice or {}).get('published')),
+                ('Buyer', raw.get('buyer-name'), 'Deadline', raw.get('deadline-date')),
+                ('Value', value, 'Documents', procedure['document_count']),
+                ('Criteria', procedure['requirement_count'], 'Country', procedure.get('country') or raw.get('buyer-country')),
+            ]
+            from html import escape
+            st.html('<table class="tenderai-table"><tbody>' + ''.join(
+                f'<tr><th style="width:17%">{a}</th><td style="width:33%">{escape(fact(b))}</td>'
+                f'<th style="width:17%">{c}</th><td>{escape(fact(d))}</td></tr>'
+                for a, b, c, d in fields) + '</tbody></table>')
             documents = [dict(r) for r in conn.execute('select id,source_url,pages,version,verification_status,lot_id from documents where procedure_id=? order by id', (procedure['id'],)).fetchall()]
             if documents:
-                dash = lambda v: '—' if v in (None, '') else v
-                st.dataframe([{'kaynak URL': d['source_url'], 'sayfa sayısı': dash(d['pages']), 'sürüm': dash(d['version']), 'durum': review_label(d['verification_status']), 'lot': dash(d['lot_id']), 'belge': d['id']} for d in documents],
-                             width='stretch', hide_index=True)
+                names = document_names()
+                st.markdown('**Linked documents**')
+                st.dataframe([{'Document': names.get(d['id'], 'Document'), 'Pages': fact(d['pages']),
+                               'Version': fact(d['version']), 'Lot': fact(d['lot_id']),
+                               'Review status': review_label(d['verification_status']),
+                               'Source': d['source_url'] if str(d['source_url']).startswith(('https://', 'http://')) else None}
+                              for d in documents], width='stretch', hide_index=True,
+                             column_config={'Source': st.column_config.LinkColumn('Source', display_text='Open', width='small'),
+                                            'Review status': st.column_config.TextColumn(width='large'),
+                                            'Pages': 'Pages'})
             else:
-                st.info('Bu prosedüre bağlı belge veya şart bağlantısı yok.')
+                st.info('No documents or criteria are linked to this procedure.')
+            with st.expander('Details · procedure and document references'):
+                st.text('Procedure: ' + ('Unknown' if procedure['id'].startswith('__notice__') else procedure['id']))
+                st.text('Notice type: ' + fact(raw.get('form-type') or (notice or {}).get('form_type')))
+                for doc in documents:
+                    st.text(f"{doc['id']} · {doc['source_url'] or 'Unknown'}")
 
     procedure_id = st.session_state.get('flow_procedure_id')
     company_id = st.session_state.get('flow_company_id')
@@ -209,77 +240,91 @@ def render(st, conn):
         try: profile = json.loads(company['profile_json'])
         except (ValueError, TypeError): profile = {}
 
+    context_signature = json.dumps([company_id, procedure_id, profile], sort_keys=True, ensure_ascii=False)
+    if st.session_state.get('flow_growth_context') != context_signature:
+        st.session_state.pop('flow_growth_outputs', None)
+        st.session_state['flow_growth_context'] = context_signature
+
     with requirements_tab:
-        st.subheader('İncelenen şartlar')
-        st.caption('Her şart, seçilen şirketin bilgileriyle deterministik karar motorunda karşılaştırılır. Dil modeli karar vermez.')
+        st.subheader('Examined requirements')
+        st.caption('Fixed rules compare each criterion with company facts. The language model does not make the decision.')
         if not procedure_id:
-            st.info('Önce İlan adımında bir prosedür seçin.')
+                st.info('Select a procedure in step 2, Notice.')
         else:
             if company:
-                st.caption(f"Şirket: {company['name']}" + (' (temsili)' if company['synthetic'] else ''))
+                st.caption(f"Company: {company['name']}" + (' (synthetic)' if company['synthetic'] else ''))
             else:
-                st.warning('Şirket profili seçilmedi; tüm şartlar "Bilinmiyor" görünür.')
+                st.warning('No company profile is selected; all criteria appear as "Unknown."')
             reqs = _requirements(conn, procedure_id)
             if not reqs:
-                st.info("Bu prosedür için yapılandırılmış şart yok. Aday şartların insan incelemesi için 'İnceleme' sayfasına gidin.")
+                st.info("No structured criteria are available for this procedure. Go to the 'Review' page for human review of candidate criteria.")
             else:
                 evaluated = []
                 for req in reqs:
                     result = assess_requirement(req, profile)
                     evaluated.append((req, result))
-                counts = {s: sum(1 for _, r in evaluated if r['status'] == s) for s in ('satisfied', 'not_satisfied', 'unknown')}
-                c1, c2, c3 = st.columns(3)
-                c1.metric(status_label('satisfied'), counts['satisfied'])
-                c2.metric(status_label('not_satisfied'), counts['not_satisfied'])
-                c3.metric(status_label('unknown'), counts['unknown'])
-                drafts = sum(1 for req, _ in evaluated if is_draft(req.get('verification_status')))
-                if drafts:
-                    st.warning(f'{drafts} / {len(evaluated)} şart insan onayından geçmedi (taslak). Bu şartlardaki sonuçlar geçicidir.')
-                st.dataframe([{'şart': req['original_text'], 'durum': status_label(r['status']), 'sayfa': req.get('page') or 'bilinmiyor',
-                               'inceleme': review_label(req.get('verification_status'))} for req, r in evaluated],
-                             width='stretch', hide_index=True,
-                             column_config={'şart': st.column_config.TextColumn('şart', width='large')})
-                st.markdown('**Ayrıntılar**')
-                for req, result in evaluated:
-                    text = req['original_text'] or ''
-                    short = text if len(text) <= 90 else text[:87] + '…'
-                    with st.expander(f"{status_label(result['status'])} · {short}"):
-                        st.markdown(f"> {text}")
-                        doc = req.get('source_url') or req.get('document_id') or 'bilinmiyor'
-                        st.caption(f"Kaynak: {doc} · sayfa {req.get('page') or 'bilinmiyor'} · {review_label(req.get('verification_status'))}")
-                        st.write('Koşul: ' + describe_expression(req.get('expression')))
-                        st.write(reason_label(result, req, profile))
-                st.caption('Eksik kaynak, ifade veya şirket bilgisi sonucu bilinmiyor olarak kalır; bilinmeyen şart karşılandı gösterilmez.')
+                render_criteria(st, evaluated)
+                with st.expander('Details for each criterion', expanded=False):
+                    for req, result in evaluated:
+                        text = req['original_text'] or ''
+                        short = text if len(text) <= 90 else text[:87] + '…'
+                        with st.expander(f"{status_label(result['status'])} · {short}"):
+                            st.text(text)
+                            doc = req.get('source_url') or req.get('document_id') or 'Unknown'
+                            st.caption(f"Source: {doc} · p.{req.get('page') or 'Unknown'} · {review_label(req.get('verification_status'))}")
+                            if req.get('source_row_ids'):
+                                st.caption('Records linked to the same source: ' + ', '.join(req['source_row_ids']))
+                            if req.get('source_variants'):
+                                for variant in req['source_variants']:
+                                    st.caption(str(variant.get('id')) + ' · ' + review_label(variant.get('verification_status')))
+                                    st.write(describe_expression(variant.get('expression')))
+                            if req.get('source_proposal'):
+                                proposal = req['source_proposal']
+                                st.markdown('**Technical correction proposal · awaiting human review**')
+                                st.write(proposal['note'])
+                                st.json(proposal['expression'])
+                            if result.get('preview_status'):
+                                label = 'Technical proposal preview: ' if req.get('source_proposal') else 'Draft expression preview: '
+                                st.caption(label + preview_label(result['preview_status']) +
+                                           ' · Not all source conditions have been verified.')
+                            st.write('Criterion: ' + describe_expression(req.get('expression')))
+                            st.write(reason_label(result, req, profile))
+                st.caption('Missing sources, expressions, or company facts leave the result Unknown; an unknown criterion is never shown as satisfied.')
 
     with scenario_tab:
-        st.subheader('Yatırım senaryosu')
-        st.caption('Varsayımsal bir değişikliğin (ör. ciro artışı, yeni sertifika) hangi incelenen şartların durumunu değiştirdiğini görün.')
+        st.caption('See which examined criteria change status after a hypothetical change, such as increased turnover or a new certification.')
         if not company:
-            st.info('Önce Şirket adımında bir profil kaydedin.')
+            st.info('Save a profile in step 1, Company, first.')
         else:
-            scenario_name = st.text_input('Senaryo adı', 'Senaryo 1', key='flow_scenario_name')
-            st.markdown('Değişecek bilgiler (yalnız doldurulan alanlar değişir):')
+            name_col, cost_col, currency_col = st.columns([2, 2, 1])
+            scenario_name = name_col.text_input('Scenario name', 'Scenario 1', key='flow_scenario_name')
+            st.caption('Only populated fields will change.')
             empty = {'currency': form_defaults(profile).get('currency', 'EUR')}
             scenario_values = _fact_inputs(st, empty, 'flow_scenario_form')
-            with st.expander('Gelişmiş: değişiklikleri JSON olarak gir'):
-                changes_text = st.text_area('Varsayımsal değişiklik JSON', '{}', key='flow_scenario_changes')
-            c1, c2 = st.columns([2, 1])
-            cost = c1.number_input('Varsayımsal yatırım maliyeti', min_value=0.0, key='flow_scenario_cost')
-            currency = c2.text_input('Maliyet para birimi', 'EUR', key='flow_scenario_currency')
-            if st.button('Senaryoyu kaydet', key='flow_save_scenario'):
+            cost = cost_col.number_input('Hypothetical investment cost', min_value=0.0, key='flow_scenario_cost')
+            currency = currency_col.text_input('Cost currency', 'EUR', key='flow_scenario_currency')
+            save, advanced = st.columns([1, 3])
+            with advanced.expander('Details · enter changes as JSON'):
+                changes_text = st.text_area('Hypothetical changes JSON', '{}', key='flow_scenario_changes')
+            if save.button('Save scenario', key='flow_save_scenario'):
                 try:
-                    changes = facts_from_form(_parse_json_object(changes_text, 'Değişiklikler'), scenario_values, empty)
-                    if not scenario_name.strip(): raise ValueError('Senaryo adı gerekli')
-                    if not changes: raise ValueError('En az bir değişiklik girin')
+                    changes = facts_from_form(_parse_json_object(changes_text, 'Changes'), scenario_values, empty)
+                    if not scenario_name.strip(): raise ValueError('Scenario name is required')
+                    if not changes: raise ValueError('Enter at least one change')
                     ident = company['id'] + ':' + scenario_name.strip()
                     conn.execute('insert into scenarios(id,company_id,name,changes_json,cost_amount,cost_currency) values(?,?,?,?,?,?) on conflict(id) do update set changes_json=excluded.changes_json,cost_amount=excluded.cost_amount,cost_currency=excluded.cost_currency', (ident, company['id'], scenario_name.strip(), json.dumps(changes, ensure_ascii=False), cost, currency))
-                    conn.commit(); st.success('Senaryo kaydedildi.'); st.rerun()
+                    conn.commit(); st.success('Scenario saved.'); st.rerun()
                 except (ValueError, TypeError) as exc: st.error(str(exc))
             saved = [dict(r) for r in conn.execute('select * from scenarios where company_id=? order by name,id', (company['id'],))]
-            selected_scenarios = st.multiselect('Karşılaştırılacak senaryolar', saved, format_func=lambda x:x['name'], key='flow_selected_scenarios')
-            if st.button('Karşılaştır senaryoları', key='flow_compare', type='primary'):
+            choices, action = st.columns([3, 1], vertical_alignment='bottom')
+            selected_scenarios = choices.multiselect('Scenarios to compare', saved, format_func=lambda x:x['name'], key='flow_selected_scenarios')
+            selection_signature = json.dumps([(x['id'], x['changes_json']) for x in selected_scenarios], ensure_ascii=False)
+            if st.session_state.get('flow_growth_selection') != selection_signature:
+                st.session_state.pop('flow_growth_outputs', None)
+                st.session_state['flow_growth_selection'] = selection_signature
+            if action.button('Compare scenarios', key='flow_compare', type='primary'):
                 try:
-                    rows = conn.execute('select r.*,d.source_url,d.version from requirements r left join documents d on d.id=r.document_id').fetchall()
+                    rows = conn.execute('select r.*,d.source_url,d.version,d.procedure_id as document_procedure_id,d.lot_id as document_lot_id from requirements r left join documents d on d.id=r.document_id').fetchall()
                     requirements = []
                     for row in rows:
                         item = dict(row)
@@ -291,110 +336,143 @@ def render(st, conn):
                     output = compare_growth(requirements, profile, scenarios)
                     selected_requirements = [item for item in requirements if item.get('procedure_id') == procedure_id]
                     st.session_state['flow_growth_outputs'] = {
-                        'Seçilen prosedür': compare_growth(selected_requirements, profile, scenarios),
-                        'Tüm incelenen prosedürler': output,
+                        'Selected procedure': compare_growth(selected_requirements, profile, scenarios),
+                        'All examined procedures': output,
                     }
                     st.session_state['flow_growth_scenario_names'] = [x['name'] for x in selected_scenarios]
                 except (ValueError, TypeError) as exc: st.error(str(exc))
             outputs = st.session_state.get('flow_growth_outputs')
             if outputs:
-                st.warning('Senaryo değerleri varsayımsaldır; sonuçlar yalnızca incelenen şartlara dayanır.')
-                for scope_label, output in outputs.items():
-                    container = st.container() if scope_label == 'Seçilen prosedür' else st.expander(scope_label + ' (ayrıntı)')
-                    with container:
-                        st.markdown('### ' + scope_label)
-                        rows = scenario_rows(output)
-                        if rows:
-                            st.dataframe(rows, width='stretch', hide_index=True,
-                                         column_config={'şart': st.column_config.TextColumn('şart', width='large')})
-                        single = len(output['results']) <= 3  # Baseline + one scenario + its identical combination
-                        for label, result in output['results'].items():
-                            if single and label == 'Combined scenario':
-                                continue
-                            title = {'Baseline': 'Mevcut durum (Baseline)', 'Combined scenario': 'Birleşik senaryo (Combined scenario)'}.get(label, label)
-                            counts = {}
-                            for op in result['opportunities']:
-                                for state, n in op['counts'].items(): counts[state] = counts.get(state, 0) + n
-                            line = ' · '.join(f"{status_label(s)}: {counts.get(s, 0)}" for s in ('satisfied', 'not_satisfied', 'unknown'))
-                            st.markdown(f'#### {title}')
-                            st.caption(f"{result['opportunity_count']} prosedür/lot · {line}")
-                            if label in output['deltas']:
-                                delta = output['deltas'][label]
-                                st.markdown(f"**Yeni karşılanan şartlar:** {len(delta['criteria_newly_met'])} · **Hâlâ karşılanmayan:** {len(delta['criteria_still_unmet'])} · **Bilinmeyen:** {len(delta['criteria_still_unknown'])}")
-                        conflicts = output['results'].get('Combined scenario', {}).get('conflicts', [])
-                        for conflict in conflicts: st.warning(f"Birleşik senaryoda {conflict['field']} alanı çakışıyor: {', '.join(conflict['scenario_names'])}. Son senaryonun değeri kullanıldı.")
+                st.caption('Scenario values are hypothetical; results are based only on examined criteria.')
+                st.markdown('### Selected procedure')
+                render_scenarios(st, outputs['Selected procedure'])
+                with st.expander('All examined procedures'):
+                    render_scenarios(st, outputs['All examined procedures'])
+
     with question_tab:
-        st.subheader('Prosedüre bağlı kaynaklı soru')
-        st.caption('Arama yalnız seçilen prosedürün belgelerinde yapılır. Yanıt üretimi isteğe bağlıdır; her atıf getirilen sayfalarla karşılaştırılır.')
-        question = st.text_input('Sorunuz', key='flow_question', placeholder='What is the minimum annual turnover required?')
-        with st.expander('Gelişmiş arama ayarları'):
-            strategy = st.selectbox('Parça stratejisi', ['fixed','section'], format_func=lambda x:'Sabit' if x=='fixed' else 'Bölüm', key='flow_strategy')
-            hybrid = st.checkbox('Hibrit arama', True, key='flow_hybrid')
-            parent = st.checkbox('Üst sayfa bağlamı', True, key='flow_parent')
-            rerank = st.checkbox('Yeniden sıralama', True, key='flow_rerank')
-        if st.button('Kaynakları ara', key='flow_search', type='primary'):
+        entry, action = st.columns([4, 1], vertical_alignment='bottom')
+        st.caption('Search covers the selected procedure only. Answers are optional. Citations are checked against retrieved pages.')
+        question = entry.text_input('Your question', key='flow_question', placeholder='What is the minimum annual turnover required?')
+        with st.expander('Advanced search settings'):
+            strategy = st.selectbox('Chunking strategy', ['fixed','section'], format_func=lambda x:'Fixed' if x=='fixed' else 'Section', key='flow_strategy')
+            hybrid = st.checkbox('Hybrid search', True, key='flow_hybrid')
+            parent = st.checkbox('Parent page context', True, key='flow_parent')
+            focus = st.checkbox('Criterion and page focus', True, key='flow_focus', disabled=not parent)
+            rerank = st.checkbox('Reranking', True, key='flow_rerank',
+                                 help='A cross-encoder re-scores the candidates; its rank is fused with the search rank.')
+        search_signature = json.dumps([procedure_id, question.strip(), strategy, hybrid, parent, rerank, focus], ensure_ascii=False)
+        if st.session_state.get('flow_search_signature') != search_signature:
+            for key in ('flow_hits', 'flow_hits_query', 'flow_pre_rerank', 'flow_scope_skipped', 'flow_answer', 'flow_search_signature'):
+                st.session_state.pop(key, None)
+        if action.button('Search sources', key='flow_search', type='primary'):
             if not procedure_id:
-                st.error('Önce İlan adımında bir prosedür seçin.')
-            elif not question.strip(): st.error('Bir soru yazın.')
+                st.error('Select a procedure in step 2, Notice, first.')
+            elif not question.strip(): st.error('Enter a question.')
             else:
                 try:
                     from app.search_cache import get_search
-                    with st.spinner('Kaynaklar aranıyor…'):
-                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, procedure_ids=[procedure_id])
+                    with st.spinner('Searching sources…'):
+                        hits = get_search().search(question, strategy=strategy, hybrid=hybrid, parent=parent, rerank=rerank, rerank_mode='fuse', focus=focus, procedure_ids=[procedure_id])
                     st.session_state['flow_hits'] = hits
+                    st.session_state['flow_pre_rerank'] = getattr(hits, 'pre_rerank', None)
                     st.session_state['flow_hits_query'] = question
+                    st.session_state['flow_search_signature'] = search_signature
                     st.session_state['flow_scope_skipped'] = getattr(hits, 'scope_unknown_documents_skipped', 0)
                     st.session_state.pop('flow_answer', None)
-                except (ImportError, OSError, RuntimeError) as exc: st.error(f'Arama kullanılamıyor: {exc}')
+                except (ImportError, OSError, RuntimeError) as exc: st.error(f'Search is unavailable: {exc}')
         hits = st.session_state.get('flow_hits', [])
         skipped = st.session_state.get('flow_scope_skipped', 0)
-        if skipped: st.info(f'Kapsam metaverisi bilinmeyen {skipped} belge atlandı.')
+        if skipped:
+            unit = 'document' if skipped == 1 else 'documents'
+            st.caption(f'Skipped {skipped} {unit} with unknown scope metadata.')
         if hits:
             from core.generation.answer import document_names
             names = document_names()
-            st.markdown(f'**{len(hits)} kaynak bulundu**')
-            for i, hit in enumerate(hits):
-                doc = hit.get('document_name') or names.get(hit['document_id'], hit['document_id'][:12])
-                with st.expander(f"{i+1}. {doc} · sayfa {hit['page']}", expanded=(i == 0)):
-                    st.text(hit.get('context') or hit.get('text') or '')
-            st.caption('Kaynaklar seçilen prosedür kapsamındaki arama sonuçlarıdır; şart kararı değildir.')
+            from app.flow_ui import render_rerank_comparison
+            answered = False
             try:
-                from core.models.local_model import DEFAULT_ADAPTER, DEFAULT_BASE
-                from app.model_cache import get_model
+                from core.models.local_model import DEFAULT_BASE
+                from app.model_cache import demo_nf4, get_answer_model, get_model
                 available = True
             except ImportError:
                 available = False
             if not available:
-                st.info('Yerel model bağımlılıkları yok; yalnızca kaynaklar gösteriliyor.')
+                st.info('Local model dependencies are unavailable; showing sources only.')
             else:
-                generate = st.checkbox('Bu kaynaklardan yanıt üret', key='flow_generate_answer')
+                toggle, generate_action = st.columns([3, 1], vertical_alignment='center')
+                generate = toggle.checkbox('Generate an answer from these sources', key='flow_generate_answer')
                 if not generate:
-                    st.caption('Yanıt üretimi isteğe bağlıdır; model yalnızca üretim düğmesine tıklanınca yüklenir.')
+                    st.caption('Answer generation is optional; the model loads only when you click Generate answer.')
                 else:
-                    prompt = st.radio('Prompt', ['advanced','baseline'], format_func=lambda value: {'advanced':'Gelişmiş (atıf ve belirsizlik)', 'baseline':'Temel'}[value], key='flow_prompt', horizontal=True)
-                    if st.button('Yanıt üret', key='flow_generate'):
+                    import os
+                    scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
+                    with st.expander('Answer settings'):
+                        direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4(), key='flow_direct_generator')
+                        short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4(), key='flow_short_answer')
+                        combined = st.checkbox('Experimental combined source answer (C+)', key='flow_combined')
+                        prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Advanced (citations and uncertainty)', 'advanced_v3':'Condition-focused (experimental)', 'baseline':'Baseline'}[value], key='flow_prompt', horizontal=True))
+                    if generate_action.button('Generate answer', key='flow_generate', type='primary'):
                         try:
-                            with st.spinner('Model yükleniyor ve yanıt üretiliyor. İlk çalıştırmada CPU üzerinde 1–3 dakika sürebilir…'):
-                                model = get_model(DEFAULT_BASE, DEFAULT_ADAPTER)
-                                from core.generation.answer import generate_answer
-                                result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
+                            with st.spinner('Checking the retrieved sources…'):
+                                from app.live_scoped_qa import live_answer, display_result
+                                scoped = None if direct else live_answer(conn, st.session_state.get('flow_hits_query', question), hits)
+                                named_hits = [dict(h, document_name=h.get('document_name') or names.get(h['document_id'])) for h in hits]
+                                result = display_result(scoped, named_hits) if scoped is not None else None
+                                generator_used = result is None
+                                if result is None and combined:
+                                    from app.grounded_qa import combined_base, generate_combined_answer
+                                    model = get_model(combined_base(DEFAULT_BASE), None, 'cuda', True)
+                                    result = generate_combined_answer(model, st.session_state.get('flow_hits_query', question), hits[:5])
+                                elif result is None:
+                                    generator_used = True
+                                    model = get_answer_model()
+                                    from core.generation.answer import generate_answer
+                                    result = generate_answer(model, st.session_state.get('flow_hits_query', question), hits[:5], prompt)
+                                if short and generator_used:
+                                    from core.generation.short_answer import generate_short_answer
+                                    result = dict(result, short_answer=generate_short_answer(
+                                        model, st.session_state.get('flow_hits_query', question), result))
+                            answered = True
+                            if result.get('unsupported') or result.get('insufficient'):
+                                st.subheader('Answer')
                             if result.get('unsupported'):
-                                st.warning('⛔ Kaynaklarda doğrulanamadı. Model çıktısı yanıt olarak gösterilmiyor: yanıttaki sayı veya adlar atıf yapılan sayfalarda geçmiyor.')
+                                st.warning('Could not verify this in the sources. The model output is not shown as an answer. Review the source pages.')
+                                for passage in result.get('candidate_passages', []):
+                                    st.caption(f"Relevant source candidate · {passage['document']} p.{passage['page']} · review required")
+                                    st.text(passage['text'])
                             if result.get('insufficient'):
-                                st.info('Yetersiz kanıt: getirilen sayfalar bu soruyu yanıtlamıyor.')
+                                from app.answer_panel import INSUFFICIENT_EVIDENCE
+                                st.write(INSUFFICIENT_EVIDENCE)
+                                if not generator_used:
+                                    from app.answer_panel import review_passage, render_excerpt
+                                    passage = review_passage(question, hits, names)
+                                    if passage:
+                                        st.caption('Retrieved passage for review only. No answer was verified.')
+                                        render_excerpt(st, passage)
                             if not result.get('unsupported') and not result.get('insufficient'):
-                                st.subheader('Yanıt'); st.write(result['answer'] or '(boş)')
-                            if result['uncertainty']: st.caption('Belirsizlik: ' + result['uncertainty'])
+                                from app.answer_panel import render_supported_answer
+                                render_supported_answer(st, result, combined)
+                            if not combined:
+                                from app.answer_panel import _answer_source_label
+                                st.caption(_answer_source_label(generator_used))
+                            if result['uncertainty']: st.caption('Uncertainty: ' + result['uncertainty'])
                             if result['valid_citations']:
-                                st.success('Kaynakla eşleşen atıflar: ' + ', '.join(f'{d} s.{p}' for d,p in result['valid_citations']))
+                                st.caption('Citations matching sources: ' + ', '.join(f'{d} p.{p}' for d,p in result['valid_citations']))
                                 if not result.get('unsupported'):
                                     for d, p in result['valid_citations']:
                                         match = next((h for h in hits[:5] if h.get('page') == p and (h.get('document_name') or names.get(h['document_id'], h['document_id'][:12])) == d), None)
                                         if match:
-                                            with st.expander(f'Atıf yapılan sayfa: {d} s.{p}'):
+                                            with st.expander(f'Cited page: {d}, p. {p}'):
                                                 st.text(match.get('context') or match.get('text') or '')
-                            if result['invalid_citations']: st.error('Getirilen kaynaklarla eşleşmeyen atıflar: ' + ', '.join(f'{d or "?"} s.{p}' for d,p in result['invalid_citations']))
-                            st.caption('Model yanıtı otomatik doğrulanmış değildir; atıf yapılan sayfayı okuyun.')
-                        except (ImportError, OSError) as exc: st.error(f'Yerel model yüklenemedi: {exc}')
+                            if result['invalid_citations']: st.error('Citations not matching retrieved sources: ' + ', '.join(f'{d or "?"} p.{p}' for d,p in result['invalid_citations']))
+                            st.caption('The model answer is not automatically verified; read the cited page.')
+                        except (ImportError, OSError, ValueError, RuntimeError) as exc: st.error(f'Local model loading failed: {exc}')
+            st.markdown(f'**{len(hits)} sources found**')
+            for i, hit in enumerate(hits):
+                doc = hit.get('document_name') or names.get(hit['document_id'], 'Document')
+                with st.expander(f"{i+1}. {doc}, p. {hit['page']}", expanded=(not answered and i == 0)):
+                    st.text(hit.get('context') or hit.get('text') or '')
+            st.caption('Sources are search results within the selected procedure scope; they are not criterion decisions.')
+            render_rerank_comparison(st, st.session_state.get('flow_pre_rerank'), hits, names)
         elif st.session_state.get('flow_hits_query'):
-            st.info('Bu prosedür kapsamında kaynak bulunamadı.')
+            st.info('No sources found within this procedure.')

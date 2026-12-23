@@ -1,0 +1,189 @@
+{
+  "scope": "real reviewed excerpts supplied directly; retrieval excluded",
+  "rows": [
+    {
+      "id": "D02",
+      "model": "base",
+      "raw": "```json\n{\n  \"answer\": \"The minimum turnover required by EUROHPC/2026/OP/0004 is above EUR 650,000.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_admin\",\n      \"page\": 17\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "expected": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+      "answer_points": [
+        "EUR 650,000",
+        "average of last two financial years",
+        "or latest financial year",
+        "above (strictly greater)"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.2631578947368421,
+      "seconds": 15.97
+    },
+    {
+      "id": "D02",
+      "model": "adapter",
+      "raw": "{\"answer\": \"EUROHPC/2026/OP/0004 requires average yearly turnover of the last two financial years above EUR 650,000, or the turnover of the latest financial year above EUR 650,000.\", \"citations\": [{\"document\": \"EuroHPC_admin\", \"page\": 17}], \"uncertainty\": \"\"}",
+      "expected": "Either an average yearly turnover above EUR 650,000 over the last two financial years, or an annual turnover above EUR 650,000 in the latest financial year.",
+      "answer_points": [
+        "EUR 650,000",
+        "average of last two financial years",
+        "or latest financial year",
+        "above (strictly greater)"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.7368421052631579,
+      "seconds": 20.48
+    },
+    {
+      "id": "D05",
+      "model": "base",
+      "raw": "```json\n{\n  \"answer\": \"A tenderer must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production within the last 3 years.\",\n  \"citations\": [\n    {\n      \"document\": \"EUSPA_OP_04_25\",\n      \"page\": 41\n    }\n  ]\n}\n```",
+      "expected": "Exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+      "answer_points": [
+        "exactly 2",
+        "leading role",
+        "implemented in production",
+        "past 3 years"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.9444444444444444,
+      "seconds": 16.21
+    },
+    {
+      "id": "D05",
+      "model": "adapter",
+      "raw": "{\"answer\": \"Tenderers must provide a reference to exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.\", \"citations\": [{\"document\": \"EUSPA_OP_04_25\", \"page\": 41}], \"uncertainty\": \"\"}",
+      "expected": "Exactly 2 software development projects in the leading role, successfully executed and implemented in production within the past 3 years.",
+      "answer_points": [
+        "exactly 2",
+        "leading role",
+        "implemented in production",
+        "past 3 years"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 1.0,
+      "seconds": 15.53
+    },
+    {
+      "id": "D06",
+      "model": "base",
+      "raw": "```json\n{\n  \"answer\": \"BUDG/2026/OP/0013 requires an average yearly turnover of at least EUR 70,000,000.00 for tenderers.\",\n  \"citations\": [\n    {\n      \"document\": \"BUDG_2026_OP_0013\",\n      \"page\": 21\n    }\n  ]\n}\n```",
+      "expected": "An average yearly turnover above EUR 70,000,000 over the last two financial years.",
+      "answer_points": [
+        "EUR 70,000,000",
+        "average of last two financial years",
+        "above (strictly greater)"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.46153846153846156,
+      "seconds": 18.55
+    },
+    {
+      "id": "D06",
+      "model": "adapter",
+      "raw": "{\"answer\": \"BUDG/2026/OP/0013 requires average yearly turnover of the last two financial years above EUR 70,000,000.00 (seventy million euro).\", \"citations\": [{\"document\": \"BUDG_2026_OP_0013\", \"page\": 21}], \"uncertainty\": \"\"}",
+      "expected": "An average yearly turnover above EUR 70,000,000 over the last two financial years.",
+      "answer_points": [
+        "EUR 70,000,000",
+        "average of last two financial years",
+        "above (strictly greater)"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.8461538461538461,
+      "seconds": 18.48
+    },
+    {
+      "id": "D10",
+      "model": "base",
+      "raw": "```json\n{\n  \"answer\": \"The EuroHPC peer-review platform must be hosted in at least two separate environments (main and backup) in respective number of cloud zones located in the European Union.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_tech\",\n      \"page\": 36\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "expected": "In at least two separate environments (main and backup) in cloud zones located in the European Union, with quick failover (mandatory requirement SV1).",
+      "answer_points": [
+        "at least two environments",
+        "main and backup",
+        "cloud zones in the EU",
+        "failover"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.7142857142857143,
+      "seconds": 15.5
+    },
+    {
+      "id": "D10",
+      "model": "adapter",
+      "raw": "{\"answer\": \"EuroHPC requires separate main and backup environments in EU cloud zones with quick failover in case of zone unavailability.\", \"citations\": [{\"document\": \"EuroHPC_tech\", \"page\": 36}], \"uncertainty\": \"\"}",
+      "expected": "In at least two separate environments (main and backup) in cloud zones located in the European Union, with quick failover (mandatory requirement SV1).",
+      "answer_points": [
+        "at least two environments",
+        "main and backup",
+        "cloud zones in the EU",
+        "failover"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.5238095238095238,
+      "seconds": 14.24
+    },
+    {
+      "id": "X02",
+      "model": "base",
+      "raw": "```json\n{\n  \"answer\": \"EUROHPC/2026/OP/0004 requires an average yearly turnover of at least EUR 650,000 for the last two financial years, while BUDG/2026/OP/0013 requires an average yearly turnover of at least EUR 70,000,000.\",\n  \"citations\": [\n    {\n      \"document\": \"EuroHPC_admin\",\n      \"page\": 17\n    },\n    {\n      \"document\": \"BUDG_2026_OP_0013\",\n      \"page\": 21\n    }\n  ],\n  \"uncertainty\": \"\"\n}\n```",
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "answer_points": [
+        "EuroHPC: EUR 650,000, average or latest year",
+        "BUDG: EUR 70,000,000, average only",
+        "no mixing between tenders"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.46153846153846156,
+      "seconds": 29.17
+    },
+    {
+      "id": "X02",
+      "model": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No turnover requirements are explicitly stated in the supplied evidence for EUROHPC/2026/OP/0004 and BUDG/2026/OP/0013.\"}",
+      "expected": "EUROHPC/2026/OP/0004: average yearly turnover of the last two financial years above EUR 650,000, or latest-year turnover above EUR 650,000. BUDG/2026/OP/0013: average yearly turnover of the last two financial years above EUR 70,000,000, with no latest-year alternative. The wording is almost identical, so each threshold must be attributed to its own tender.",
+      "answer_points": [
+        "EuroHPC: EUR 650,000, average or latest year",
+        "BUDG: EUR 70,000,000, average only",
+        "no mixing between tenders"
+      ],
+      "json_valid": true,
+      "citations_exact": false,
+      "answer_token_recall": 0.0,
+      "seconds": 13.89
+    },
+    {
+      "id": "I01",
+      "model": "base",
+      "raw": "{\n  \"answer\": \"Insufficient evidence\",\n  \"citations\": [],\n  \"uncertainty\": \"\"\n}",
+      "expected": "Insufficient evidence: the tender specification predates the award and the TED snapshot contains no award notice for this procedure.",
+      "answer_points": [
+        "insufficient evidence",
+        "no invented winner"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.125,
+      "seconds": 5.4
+    },
+    {
+      "id": "I01",
+      "model": "adapter",
+      "raw": "{\"answer\": \"Insufficient evidence\", \"citations\": [], \"uncertainty\": \"No evidence supplied\"}",
+      "expected": "Insufficient evidence: the tender specification predates the award and the TED snapshot contains no award notice for this procedure.",
+      "answer_points": [
+        "insufficient evidence",
+        "no invented winner"
+      ],
+      "json_valid": true,
+      "citations_exact": true,
+      "answer_token_recall": 0.125,
+      "seconds": 5.72
+    }
+  ]
+}

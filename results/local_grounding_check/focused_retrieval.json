@@ -1,0 +1,2166 @@
+{
+  "focus=False,rerank=False": {
+    "n": 19,
+    "hit@5": 0.6842105263157895,
+    "mrr@5": 0.5701754385964912,
+    "recall@5": 0.6578947368421053,
+    "seconds_per_query": 0.06836842105263158,
+    "cases": [
+      {
+        "id": "D01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.231,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            61
+          ],
+          [
+            "EUSPA_OP_04_25",
+            16
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ]
+        ]
+      },
+      {
+        "id": "D02",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.06,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D03",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.06,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ]
+        ]
+      },
+      {
+        "id": "D04",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.043,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            32
+          ],
+          [
+            "Eurofound_210901_8077",
+            33
+          ],
+          [
+            "Eurofound_210901_8077",
+            12
+          ]
+        ]
+      },
+      {
+        "id": "D05",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.05,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ]
+        ]
+      },
+      {
+        "id": "X01",
+        "first_rank": 3,
+        "recall": 0.5,
+        "seconds": 0.075,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            11
+          ],
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "M01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.066,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_tech",
+            40
+          ],
+          [
+            "EuroHPC_tech",
+            69
+          ]
+        ]
+      },
+      {
+        "id": "M02",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.051,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            64
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            31
+          ],
+          [
+            "EUSPA_OP_04_25",
+            7
+          ]
+        ]
+      },
+      {
+        "id": "M03",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.044,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            18
+          ],
+          [
+            "Eurofound_210901_8077",
+            24
+          ],
+          [
+            "Eurofound_210901_8077",
+            12
+          ]
+        ]
+      },
+      {
+        "id": "M04",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.06,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_admin",
+            36
+          ]
+        ]
+      },
+      {
+        "id": "D06",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.042,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            20
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            1
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            30
+          ]
+        ]
+      },
+      {
+        "id": "D07",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.071,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            6
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            34
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            144
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            11
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            16
+          ]
+        ]
+      },
+      {
+        "id": "D08",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.071,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            22
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            31
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            156
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            14
+          ]
+        ]
+      },
+      {
+        "id": "D09",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.061,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            19
+          ],
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ]
+        ]
+      },
+      {
+        "id": "D10",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.06,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            5
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ],
+          [
+            "EuroHPC_tech",
+            57
+          ],
+          [
+            "EuroHPC_tech",
+            10
+          ],
+          [
+            "EuroHPC_tech",
+            43
+          ]
+        ]
+      },
+      {
+        "id": "D11",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.069,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            15
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            16
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            40
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            3
+          ]
+        ]
+      },
+      {
+        "id": "D12",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.045,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            21
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            28
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            38
+          ]
+        ]
+      },
+      {
+        "id": "D13",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.07,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            10
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            98
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            87
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            99
+          ]
+        ]
+      },
+      {
+        "id": "X02",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.07,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            1
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ]
+        ]
+      }
+    ]
+  },
+  "focus=True,rerank=False": {
+    "n": 19,
+    "hit@5": 0.7368421052631579,
+    "mrr@5": 0.6052631578947368,
+    "recall@5": 0.7105263157894737,
+    "seconds_per_query": 0.08989473684210528,
+    "cases": [
+      {
+        "id": "D01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.067,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            16
+          ],
+          [
+            "EUSPA_OP_04_25",
+            33
+          ],
+          [
+            "EUSPA_OP_04_25",
+            20
+          ]
+        ]
+      },
+      {
+        "id": "D02",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.091,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D03",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.094,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ]
+        ]
+      },
+      {
+        "id": "D04",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.056,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            32
+          ],
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            33
+          ],
+          [
+            "Eurofound_210901_8077",
+            12
+          ]
+        ]
+      },
+      {
+        "id": "D05",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.069,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            7
+          ]
+        ]
+      },
+      {
+        "id": "X01",
+        "first_rank": 3,
+        "recall": 0.5,
+        "seconds": 0.13,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            11
+          ],
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "M01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.097,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            31
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ]
+        ]
+      },
+      {
+        "id": "M02",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.072,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            64
+          ],
+          [
+            "EUSPA_OP_04_25",
+            29
+          ],
+          [
+            "EUSPA_OP_04_25",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "M03",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.053,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            32
+          ],
+          [
+            "Eurofound_210901_8077",
+            18
+          ],
+          [
+            "Eurofound_210901_8077",
+            12
+          ]
+        ]
+      },
+      {
+        "id": "M04",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.093,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D06",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.058,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            1
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            20
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            30
+          ]
+        ]
+      },
+      {
+        "id": "D07",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.119,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            6
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            144
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            16
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            19
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            135
+          ]
+        ]
+      },
+      {
+        "id": "D08",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.121,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            22
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            133
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            31
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            131
+          ]
+        ]
+      },
+      {
+        "id": "D09",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.093,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            19
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ]
+        ]
+      },
+      {
+        "id": "D10",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.091,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            5
+          ],
+          [
+            "EuroHPC_tech",
+            10
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ],
+          [
+            "EuroHPC_tech",
+            43
+          ]
+        ]
+      },
+      {
+        "id": "D11",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.116,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            16
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            15
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            39
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            131
+          ]
+        ]
+      },
+      {
+        "id": "D12",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.059,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            38
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            28
+          ]
+        ]
+      },
+      {
+        "id": "D13",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.114,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            98
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            10
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            133
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            74
+          ]
+        ]
+      },
+      {
+        "id": "X02",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.115,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "focus=False,rerank=True": {
+    "n": 19,
+    "hit@5": 0.7368421052631579,
+    "mrr@5": 0.5394736842105263,
+    "recall@5": 0.7105263157894737,
+    "seconds_per_query": 0.3181052631578947,
+    "cases": [
+      {
+        "id": "D01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.385,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            47
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            33
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ]
+        ]
+      },
+      {
+        "id": "D02",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.239,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            45
+          ]
+        ]
+      },
+      {
+        "id": "D03",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.202,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            45
+          ],
+          [
+            "EuroHPC_admin",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "D04",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.178,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            32
+          ],
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            14
+          ],
+          [
+            "Eurofound_210901_8077",
+            17
+          ]
+        ]
+      },
+      {
+        "id": "D05",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.206,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ]
+        ]
+      },
+      {
+        "id": "X01",
+        "first_rank": 1,
+        "recall": 0.5,
+        "seconds": 0.291,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            52
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "M01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.216,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            26
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ],
+          [
+            "EuroHPC_tech",
+            3
+          ],
+          [
+            "EuroHPC_admin",
+            3
+          ]
+        ]
+      },
+      {
+        "id": "M02",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.243,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            37
+          ],
+          [
+            "EUSPA_OP_04_25",
+            64
+          ],
+          [
+            "EUSPA_OP_04_25",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "M03",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.214,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            15
+          ],
+          [
+            "Eurofound_210901_8077",
+            14
+          ],
+          [
+            "Eurofound_210901_8077",
+            33
+          ]
+        ]
+      },
+      {
+        "id": "M04",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.254,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ]
+        ]
+      },
+      {
+        "id": "D06",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.222,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            26
+          ]
+        ]
+      },
+      {
+        "id": "D07",
+        "first_rank": 4,
+        "recall": 1.0,
+        "seconds": 0.231,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            49
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            92
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            59
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            20
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            6
+          ]
+        ]
+      },
+      {
+        "id": "D08",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.305,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            143
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            108
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            22
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            38
+          ]
+        ]
+      },
+      {
+        "id": "D09",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.307,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            19
+          ],
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D10",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.214,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            10
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ],
+          [
+            "EuroHPC_tech",
+            5
+          ],
+          [
+            "EuroHPC_tech",
+            32
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D11",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.298,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            16
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            46
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            47
+          ]
+        ]
+      },
+      {
+        "id": "D12",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.606,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            28
+          ]
+        ]
+      },
+      {
+        "id": "D13",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.45,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            85
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            59
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            87
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            99
+          ]
+        ]
+      },
+      {
+        "id": "X02",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.983,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ]
+        ]
+      }
+    ]
+  },
+  "focus=True,rerank=True": {
+    "n": 19,
+    "hit@5": 0.7368421052631579,
+    "mrr@5": 0.4903508771929824,
+    "recall@5": 0.7105263157894737,
+    "seconds_per_query": 0.681421052631579,
+    "cases": [
+      {
+        "id": "D01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.767,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            47
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            33
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ]
+        ]
+      },
+      {
+        "id": "D02",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 1.07,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            45
+          ]
+        ]
+      },
+      {
+        "id": "D03",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.86,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            45
+          ],
+          [
+            "EuroHPC_admin",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "D04",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.424,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            32
+          ],
+          [
+            "Eurofound_210901_8077",
+            31
+          ],
+          [
+            "Eurofound_210901_8077",
+            14
+          ],
+          [
+            "Eurofound_210901_8077",
+            17
+          ]
+        ]
+      },
+      {
+        "id": "D05",
+        "first_rank": 3,
+        "recall": 1.0,
+        "seconds": 0.668,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            39
+          ],
+          [
+            "EUSPA_OP_04_25",
+            55
+          ]
+        ]
+      },
+      {
+        "id": "X01",
+        "first_rank": 1,
+        "recall": 0.5,
+        "seconds": 0.914,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            41
+          ],
+          [
+            "EUSPA_OP_04_25",
+            51
+          ],
+          [
+            "EUSPA_OP_04_25",
+            52
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "M01",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.551,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            17
+          ],
+          [
+            "EuroHPC_admin",
+            26
+          ],
+          [
+            "EuroHPC_tech",
+            3
+          ],
+          [
+            "EuroHPC_tech",
+            4
+          ],
+          [
+            "EuroHPC_admin",
+            37
+          ]
+        ]
+      },
+      {
+        "id": "M02",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.638,
+        "pages": [
+          [
+            "EUSPA_OP_04_25",
+            40
+          ],
+          [
+            "EUSPA_OP_04_25",
+            37
+          ],
+          [
+            "EUSPA_OP_04_25",
+            50
+          ],
+          [
+            "EUSPA_OP_04_25",
+            64
+          ],
+          [
+            "EUSPA_OP_04_25",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "M03",
+        "first_rank": 5,
+        "recall": 1.0,
+        "seconds": 0.594,
+        "pages": [
+          [
+            "Eurofound_210901_8077",
+            19
+          ],
+          [
+            "Eurofound_210901_8077",
+            15
+          ],
+          [
+            "Eurofound_210901_8077",
+            14
+          ],
+          [
+            "Eurofound_210901_8077",
+            33
+          ],
+          [
+            "Eurofound_210901_8077",
+            31
+          ]
+        ]
+      },
+      {
+        "id": "M04",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.584,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "EuroHPC_admin",
+            45
+          ]
+        ]
+      },
+      {
+        "id": "D06",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.738,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            26
+          ]
+        ]
+      },
+      {
+        "id": "D07",
+        "first_rank": 4,
+        "recall": 1.0,
+        "seconds": 0.519,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            49
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            92
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            59
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            20
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            6
+          ]
+        ]
+      },
+      {
+        "id": "D08",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.858,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            21
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            143
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            108
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            22
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            38
+          ]
+        ]
+      },
+      {
+        "id": "D09",
+        "first_rank": 5,
+        "recall": 1.0,
+        "seconds": 0.534,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            20
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            18
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            19
+          ]
+        ]
+      },
+      {
+        "id": "D10",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.466,
+        "pages": [
+          [
+            "EuroHPC_tech",
+            10
+          ],
+          [
+            "EuroHPC_tech",
+            6
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_tech",
+            32
+          ],
+          [
+            "EuroHPC_admin",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "D11",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.586,
+        "pages": [
+          [
+            "EACEA_2024_OP_0003",
+            130
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            37
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            46
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            47
+          ],
+          [
+            "EACEA_2024_OP_0003",
+            48
+          ]
+        ]
+      },
+      {
+        "id": "D12",
+        "first_rank": 2,
+        "recall": 1.0,
+        "seconds": 0.758,
+        "pages": [
+          [
+            "BUDG_2026_OP_0013",
+            29
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            24
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            28
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            22
+          ]
+        ]
+      },
+      {
+        "id": "D13",
+        "first_rank": 1,
+        "recall": 1.0,
+        "seconds": 0.582,
+        "pages": [
+          [
+            "EC_OP_2024_OP_0024",
+            52
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            59
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            87
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            99
+          ],
+          [
+            "EC_OP_2024_OP_0024",
+            53
+          ]
+        ]
+      },
+      {
+        "id": "X02",
+        "first_rank": null,
+        "recall": 0.0,
+        "seconds": 0.836,
+        "pages": [
+          [
+            "EuroHPC_admin",
+            49
+          ],
+          [
+            "EuroHPC_tech",
+            1
+          ],
+          [
+            "EuroHPC_admin",
+            48
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            42
+          ],
+          [
+            "BUDG_2026_OP_0013",
+            23
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-23",
+  "test": "Ten EU tender documents not used before. 36 questions (29 answerable, 7 without an answer) and 36 extraction clauses.",
+  "annotation": "Questions, labels and grades were made by an AI assistant without human review.",
+  "locked_before_model_ran": true,
+  "questions": {
+    "total": 36,
+    "answerable": 29,
+    "without_answer": 7,
+    "by_difficulty": {
+      "easy": {
+        "questions": 10,
+        "answerable": 10,
+        "before_fully_correct": 6,
+        "after_fully_correct": 8
+      },
+      "medium": {
+        "questions": 18,
+        "answerable": 11,
+        "before_fully_correct": 6,
+        "after_fully_correct": 7
+      },
+      "hard": {
+        "questions": 8,
+        "answerable": 8,
+        "before_fully_correct": 4,
+        "after_fully_correct": 4
+      }
+    }
+  },
+  "grades": {
+    "before": {
+      "fully_correct": 16,
+      "partly_correct": 3,
+      "wrong": 1,
+      "no_answer": 9,
+      "correct_refusal": 7,
+      "invented": 0
+    },
+    "after": {
+      "fully_correct": 19,
+      "partly_correct": 3,
+      "wrong": 1,
+      "no_answer": 6,
+      "correct_refusal": 7,
+      "invented": 0
+    }
+  },
+  "answerable_fully_correct": {
+    "before": 16,
+    "after": 19,
+    "before_share": 0.5517,
+    "after_share": 0.6552,
+    "before_wilson95": [
+      0.375,
+      0.716
+    ],
+    "after_wilson95": [
+      0.473,
+      0.801
+    ],
+    "note": "Wilson score interval. The after value is not independent: the fix was designed from these questions."
+  },
+  "wrong": {
+    "before": 1,
+    "after": 1
+  },
+  "fabrication": {
+    "before": 0,
+    "after": 0
+  },
+  "page_hits": {
+    "answerable": 29,
+    "evidence_page_in_top1": 26,
+    "evidence_page_in_top5": 29
+  },
+  "cited_pages": {
+    "before": {
+      "answered": 20,
+      "cites_evidence_page": 20
+    },
+    "after": {
+      "answered": 23,
+      "cites_evidence_page": 23
+    }
+  },
+  "fallback": {
+    "answers_added": 3,
+    "question_ids": [
+      "q04",
+      "q13",
+      "q29"
+    ],
+    "margin_rule": "A passage is shown only if its margin is above FALLBACK_MARGIN = 0.0"
+  },
+  "items": {
+    "n": 36,
+    "base": {
+      "core_f1": 0.1584,
+      "core_precision": 0.1311,
+      "core_recall": 0.2,
+      "exact": 0.0,
+      "schema_valid": 0.4167,
+      "n": 36
+    },
+    "fine_tuned": {
+      "core_f1": 0.8116,
+      "core_precision": 0.9655,
+      "core_recall": 0.7,
+      "exact": 0.3889,
+      "schema_valid": 0.9444,
+      "n": 36
+    },
+    "two_step_enforced": {
+      "core_f1": 0.7714,
+      "core_precision": 0.9,
+      "core_recall": 0.675,
+      "exact": 0.3889,
+      "schema_valid": 1.0,
+      "n": 36
+    },
+    "award_weight_items": {
+      "n": 6,
+      "core_tp": {
+        "base": 0,
+        "finetuned": 0,
+        "f": 0
+      }
+    }
+  },
+  "probes": {
+    "n": 20,
+    "answered": 0,
+    "fallback": 0,
+    "highest_margin": -2.875
+  },
+  "sources": [
+    "questions.jsonl",
+    "items.jsonl",
+    "question_results.jsonl",
+    "probes.jsonl",
+    "item_results.jsonl",
+    "manifest.json",
+    "SCORING.md"
+  ]
+}
