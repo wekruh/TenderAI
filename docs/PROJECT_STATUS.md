@@ -322,3 +322,7 @@ first with reranking on and off.
 **Not verified.** Human grading of the questions and answers. The effect on other new tenders. Whether every fallback quotation is right. The rehearsal ran once.
 
 **Still open.** Human review of the held-out grades and of the fallback answers, and PR review of this branch. The fallback stays on by default until that review. If reviewers reject it, set `fallback=False`.
+
+## Teammate Windows demo setup — 2026-12-23
+
+Added `scripts/setup_demo.ps1` (one-command installer, checks, idempotent steps), `START_DEMO_SETUP.bat` and `START_DEMO.bat`, exact pins in `requirements-demo/`, an assets zip builder, `docs/TEAMMATE_SETUP.md` and `tests/test_demo_setup.py`. The offline checks pass. A test install into a separate folder on the reference PC completed steps 1 to 5 and the small model downloads, then was stopped during the Qwen download. It showed a parallel-download error on Windows without symlink rights (fixed and retested) and a dropped PyTorch download (one retry added). Steps 7 and 8 and the demo from a new install have not run.
