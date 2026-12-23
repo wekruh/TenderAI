@@ -1,4 +1,5 @@
 """Offline checks for the saved-results presenter page."""
+import importlib.util
 import json
 import pathlib
 import os
@@ -48,6 +49,7 @@ class ResultsDataTests(unittest.TestCase):
                 self.assertTrue(any(re.search(r"\|[^\n|]*\|\s*" + r"\s*\|\s*".join(map(str, counts)) + r"\s*\|", line)
                                     for line in text.splitlines()), f"{row['name']} counts not found in {source}")
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_answer_quality_tab_renders_without_exception(self):
         from app import results_page
         with patch.object(results_page, "st") as ui:
@@ -107,6 +109,7 @@ class ResultsDataTests(unittest.TestCase):
             for marker in ("emmim", "C:\\", "Users", "TenderAI-heldout"):
                 self.assertNotIn(marker, text, path.name)
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_heldout_loader_returns_none_when_summary_is_missing(self):
         from app import results_page
         original_root = results_page.ROOT
@@ -117,6 +120,7 @@ class ResultsDataTests(unittest.TestCase):
             finally:
                 results_page.ROOT = original_root
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_examples_show_four_outcomes_and_keep_all_eight_in_details(self):
         # Layout change: four chosen rows are visible; the full table with "Why" and the sources are in Details.
         import html as html_lib
@@ -303,6 +307,7 @@ class ResultsDataTests(unittest.TestCase):
             self.assertEqual(examples[row["id"]]["question"], row["question"])
             self.assertFalse(read(local / "TenderAI-stage20/references-private.json")[row["id"]]["answerable"])
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_prompt_pair_and_ranked_pages_match_the_evaluation(self):
         from app.results_page import _document_names
         def read_lines(path):
@@ -326,6 +331,7 @@ class ResultsDataTests(unittest.TestCase):
         self.assertIn([ref["document"], ref["page"]], pair["advanced"]["citations"])
         self.assertFalse(pair["baseline"]["citations"])
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_architecture_geometry_and_color_groups(self):
         from app.results_page import _architecture_svg
 
@@ -355,6 +361,7 @@ class ResultsDataTests(unittest.TestCase):
             self.assertRegex(path, r"^M[\d.]+ \d+ H[\d.]+$")
         self.assertNotIn("rule-based", svg)
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_prompt_values_are_derived_from_saved_records(self):
         from app.results_page import _prompt_values
 

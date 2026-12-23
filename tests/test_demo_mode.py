@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,9 @@ import subprocess
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
+
+if not all(importlib.util.find_spec(name) for name in ('streamlit',)):
+    raise unittest.SkipTest('Optional packages are not installed: streamlit')
 
 from app import answer_panel, model_cache
 from core.models import local_model

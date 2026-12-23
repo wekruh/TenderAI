@@ -1,4 +1,5 @@
 """Reranking modes: 'replace' (default, recorded experiments) and 'fuse' (app default)."""
+import importlib.util
 import math
 import sqlite3
 import unittest
@@ -201,6 +202,7 @@ class AppSettingsArtifactTests(unittest.TestCase):
             self.assertEqual(rows[key]['n'], 19)
         self.assertEqual(self.summary['questions'], 19)
 
+    @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
     def test_fused_moves_match_the_text_on_the_page(self):
         from app.results_page import _app_moves
         up, down, same = _app_moves(self.cases)

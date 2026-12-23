@@ -1,4 +1,5 @@
 """Keep the runpy offline launcher patches stable across Streamlit reruns."""
+import importlib.util
 import inspect
 import os
 import pathlib
@@ -11,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class OfflineDemoPatchTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('sentence_transformers'), 'sentence_transformers is not installed')
     def test_launcher_patches_once_and_preserves_initialize_signature(self):
         import database.store as store
         import core.retrieval.search as search
