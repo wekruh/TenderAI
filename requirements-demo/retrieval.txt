@@ -1,0 +1,10 @@
+# Exact pins installed on the reference Windows PC (CPython 3.11.15, win_amd64).
+# Installed with --no-deps; see scripts/setup_demo.ps1.
+cloudpickle==3.1.3
+joblib==1.6.0
+narwhals==2.31.0
+pillow==13.0.0
+scikit-learn==1.9.1
+scipy==1.17.1
+sentence-transformers==3.4.1
+threadpoolctl==3.8.0
