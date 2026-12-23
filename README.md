@@ -4,7 +4,7 @@ TenderAI is an academic prototype that helps software SMEs inspect public tender
 
 ## Demo
 
-For the live demo setup, Flow walkthrough, and troubleshooting, see [Demo instructions](docs/DEMO.md).
+For the live demo setup, Flow walkthrough, and troubleshooting, see [Demo instructions](docs/DEMO.md). To install the Windows demo on a new PC, see [Teammate setup](docs/TEAMMATE_SETUP.md) (also in Turkish at the end).
 
 ## Windows V5 / F extraction
 
