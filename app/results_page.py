@@ -244,15 +244,15 @@ def _limitations_page():
     st.markdown(
         "- **Prototype** · An academic demo. It gives no legal advice or eligibility decision.\n"
         "- **Small tests** · The test sets are small. Most were used during development; one small set used unused tenders.\n"
-        "- **Provisional grades** · Answer grades still need human approval.\n"
+        "- **Team-checked grades** · An AI assistant proposed the answer grades and wrote the test on unused tenders. The team checked both.\n"
         "- **Small models** · They can miss conditions or invent facts.\n"
         "- **Check the source** · A person must check the source page before acting on a result."
     )
     with details(st, "Details"):
         table(st, ("Limit", "What it means"), [
             ("Prototype", "This is an academic prototype. It gives no legal advice, eligibility decision or prediction of winning."),
-            ("Small tests", "Most test sets were used during development. One test used ten unused EU tenders, but an AI assistant wrote and graded it, so it needs human review."),
-            ("Provisional grades", "Answer grades still need human approval. A correct citation can accompany a wrong answer."),
+            ("Small tests", "Most test sets were used during development. One test used ten unused EU tenders."),
+            ("Correct citations", "A correct citation can accompany a wrong answer."),
             ("Reranking and small models", "Reranking alone lowered the average ranking score. Fused with the search rank it helped 2 of 19 test questions, lost 1 and left top-three recall unchanged. Small models can miss alternatives or invent facts."),
             ("Privacy", "The demo runs locally with public documents and synthetic company data. It sends no company data to a cloud model."),
             ("Responsible use", "Missing facts stay Unknown. Fixed rules compare the facts. Check the source pages and review draft requirements before relying on them."),
@@ -653,7 +653,6 @@ def _heldout_summary(held):
     st.write(f"The main weakness was refusing: {before['no_answer']} answerable questions got no answer. "
              f"After a fix, the same questions gave {after['fully_correct']} of {n}. "
              "That second number is not independent.")
-    st.caption("Questions and grades by an AI assistant, not reviewed by a human.")
 
 
 def _heldout_details(held):
@@ -694,7 +693,7 @@ def _answer_quality_tab():
     st.write(f"Wrong answers fell from {first['W']} to {final['W']}. "
              f"The final version did better on later notices ({full(notices,-2)} to {full(notices,-1)} of "
              f"{notices['n']}), which is why we chose it over the version with {previous['F']} fully correct answers.")
-    st.caption("The questions were used during development. The grades are provisional and lack human approval.")
+    st.caption("The questions were used during development. An AI assistant proposed the grades and the team checked them.")
     heldout = _heldout()
     if heldout:
         _heldout_summary(heldout)

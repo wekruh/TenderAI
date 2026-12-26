@@ -13,7 +13,7 @@
 
 **Limits.**
 - Small sample: the 95% Wilson interval for the first result is 37.5% to 71.6%.
-- Questions, labels and grades were made by an AI assistant without human review.
+- Questions, labels and grades were made by an AI assistant. The team checked them and changed no grade.
 - All documents are English texts of EU bodies. The effect on other tenders is not measured.
 - Clause scores use the same metric code as the development tests (`finetune/metrics.py`).
 

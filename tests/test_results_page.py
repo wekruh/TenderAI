@@ -516,8 +516,7 @@ class ResultsPageTests(unittest.TestCase):
             details = tab.expander[0]
             self.assertFalse(details.proto.expanded, tab.label)
             self.assertEqual(len(details.expander), 0, tab.label)
-            # Answer quality also shows the held-out caption outside Details.
-            self.assertEqual(len(tab.caption) - len(details.caption), 2 if tab.label == "Answer quality" else 1, tab.label)
+            self.assertEqual(len(tab.caption) - len(details.caption), 1, tab.label)
             visible = visible_html(tab, details)
             if tab.label == "Examples":
                 self.assertEqual(len(visible), 1, tab.label)
@@ -575,7 +574,7 @@ class ResultsPageTests(unittest.TestCase):
         text = " ".join(m.value for m in tab.markdown)
         self.assertIn(f"{before['no_answer']} answerable questions got no answer", text)
         self.assertIn(f"the same questions gave {after['fully_correct']} of {n}", text)
-        self.assertIn("Questions and grades by an AI assistant, not reviewed by a human.",
+        self.assertIn("The questions were used during development. An AI assistant proposed the grades and the team checked them.",
                       [c.value for c in tab.caption])
         table_html = " ".join(x.proto.body for x in tab.expander[0].get("html"))
         self.assertIn(f"<td>{before['fully_correct']} ({round(100 * before['fully_correct'] / n)}%)</td>", table_html)
