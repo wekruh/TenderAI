@@ -1,4 +1,4 @@
-"""Render docs/SUBMISSION_REPORT.md as the A4 project report PDF.
+"""Render the local report text file, which is not stored in Git, as an A4 PDF.
 
 The Markdown uses headings, bold spans, paragraphs, pipe tables, and figures
 written as ![Caption](docs/figures/name.ext). Two figures on one line are
@@ -33,7 +33,7 @@ from reportlab.platypus import (CondPageBreak, Image, KeepTogether, PageBreak, P
                                 Spacer, Table, TableStyle)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'docs/SUBMISSION_REPORT.md'
+SOURCE = ROOT / 'outputs/report/SUBMISSION_REPORT.md'
 OUTPUT = ROOT / 'output/pdf/TenderAI-submission-report.pdf'
 PLACEHOLDER = '[names and student numbers]'
 
@@ -232,6 +232,8 @@ def story_from_markdown(markdown, team, usable):
 
 
 def main():
+    if not SOURCE.is_file():
+        raise SystemExit(f"Report text file is missing: {SOURCE}")
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--team', metavar='FILE', help='text file with the team line, PDF only')
     args = parser.parse_args()

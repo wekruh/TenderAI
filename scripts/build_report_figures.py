@@ -1,4 +1,4 @@
-"""Draw the figures used in docs/SUBMISSION_REPORT.md as reportlab vector drawings.
+"""Draw the figures used in the local submission report text as reportlab vector drawings.
 
 Every number is read from a saved JSON file in results/. The architecture figure
 follows the three lanes of _architecture_svg() in app/results_page.py.

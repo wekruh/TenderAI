@@ -34,8 +34,7 @@ See [live TED and evaluation](LIVE-TED-AND-EVALUATION-2026-12-19.md),
 [browser flow](BROWSER-FLOW-CHECK.md), [CPU retrieval](CPU-RAG-RETRIEVAL.md),
 [V5 training](V5-WINDOWS-TRAINING-2026-12-17.md),
 [V5 experiments](V5-FGH-EXPERIMENTS.md),
-[V9 pilot](V9-RESUMED-PILOT-2026-12-19.md), and
-[submission report](../SUBMISSION_REPORT.md). The original assignment PDF
+[V9 pilot](V9-RESUMED-PILOT-2026-12-19.md). The report is submitted separately and is not in the repository. The original assignment PDF
 is local and is not redistributed.
 
 ## Decision

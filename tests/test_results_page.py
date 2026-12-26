@@ -194,10 +194,12 @@ class ResultsDataTests(unittest.TestCase):
                 self.assertIn(f"| {config} · {prompt} | {value:.3f} |", run)
         self.assertIn("| Core condition F1 | " + " | ".join(
             f"{v:.3f}" for v in facts["earlier"]) + " |", run.replace("**", ""))
-        report = (ROOT / "docs/SUBMISSION_REPORT.md").read_text(encoding="utf-8")
-        for field in ("embedding", "reranker", "small_model"):
-            self.assertIn(facts[field], report)
-        self.assertIn(f"{facts['bits']}-bit loading", report)
+        report_path = ROOT / "outputs/report/SUBMISSION_REPORT.md"
+        if report_path.is_file():
+            report = report_path.read_text(encoding="utf-8")
+            for field in ("embedding", "reranker", "small_model"):
+                self.assertIn(facts[field], report)
+            self.assertIn(f"{facts['bits']}-bit loading", report)
         self.assertIn(f"{facts['few_shot']}-shot", run)
         self.assertIn(f"{facts['question_step']}. Question",
                       (ROOT / "app/flow_page.py").read_text(encoding="utf-8"))

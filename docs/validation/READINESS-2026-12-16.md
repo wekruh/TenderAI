@@ -28,7 +28,7 @@ substitute for the independent `VAL-PHASE-*` reports and `VAL-FINAL`.
 - `python scripts/validate_tasks.py` reported 38 tasks, 14 requirements and 0 errors.
 - `python scripts/compare_prompt_smoke.py` compared two prompts on one real question.
 - `python scripts/build_submission_report.py` builds the six-page PDF from
-  `docs/SUBMISSION_REPORT.md` and requires ReportLab.
+  local report text that is submitted separately and is not in the repository; it requires ReportLab.
 
 The saved-answer review and its limitations are in [EVAL-004 evidence](EVAL-004-evidence.md).
 

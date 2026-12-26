@@ -21,7 +21,6 @@ APP = "results/retrieval/app_settings.json"
 APP_CASES = "results/retrieval/app_settings_per_case.jsonl"
 NO_RERANKER, RERANKER_ALONE, FUSED = "focus_no_reranker", "reranker_replaces_order", "app_default_fused"
 CASES = "data/eval/eval_cases.jsonl"
-REPORT = "docs/SUBMISSION_REPORT.md"
 RUN = "results/run2/README.md"
 ARCH = "docs/TECHNICAL_ARCHITECTURE.md"
 SCOPE = "hybrid_parent_fixed_scoped"
@@ -157,7 +156,7 @@ def _problem_page():
                 ("Company profile and scenarios", "Entered by the user. The demo uses synthetic facts.",
                  "Compare current facts with a possible change."),
             ], widths=(26, 36, 38))
-        _sources("docs/PRD.md", REPORT, "results/run2/documents.json", "data/samples/ted_notices.json")
+        _sources("docs/PRD.md", "results/run2/documents.json", "data/samples/ted_notices.json")
 
 
 def _architecture_svg():
@@ -236,7 +235,7 @@ def _architecture_page():
                 ("Decision engine", "Fixed rules", "Applies the same checks to current and proposed facts.",
                  "It cannot verify that a source is true."),
             ], widths=(17, 24, 29, 30))
-        _sources(REPORT, ARCH)
+        _sources(ARCH)
 
 
 def _limitations_page():
@@ -257,7 +256,7 @@ def _limitations_page():
             ("Privacy", "The demo runs locally with public documents and synthetic company data. It sends no company data to a cloud model."),
             ("Responsible use", "Missing facts stay Unknown. Fixed rules compare the facts. Check the source pages and review draft requirements before relying on them."),
         ], widths=(26, 74))
-        _sources(REPORT, "docs/PRD.md", ARCH, RUN, "docs/validation/STAGE22-QA.md",
+        _sources("docs/PRD.md", ARCH, RUN, "docs/validation/STAGE22-QA.md",
                  "docs/validation/FINE-TUNING-PAIRED-2026-12-19.md")
 
 
@@ -428,7 +427,7 @@ def _retrieval_tab():
                          and r["prompt"] == "advanced")
             st.write(f"**{wrong['id']} · EuroHPC turnover** · Without the filter, the model used another tender’s "
                      f"{wrong['answer']}. This example used a reranked list.")
-        _sources(RAG + "retrieval_summary.json", RAG + "generation_predictions.jsonl", RUN, REPORT)
+        _sources(RAG + "retrieval_summary.json", RAG + "generation_predictions.jsonl", RUN)
 
 
 def _prompt_values(data, config=SCOPE):
@@ -605,7 +604,7 @@ def _fine_tuning_tab():
         _alternatives(data)
         _sources("E: Evidence first · G: Evidence reminder · H: Reminder and format check · "
                  "V7-A: New model · V7-B: More training",
-                 paired["source"], method["source"], t["source"], data["retraining"]["source"], REPORT, RUN,
+                 paired["source"], method["source"], t["source"], data["retraining"]["source"], RUN,
                  "results/v5/training_history.json · training_log.json, excluding the final reloaded checkpoint",
                  "training_spec.json · run_info.json · results/v5/summary.json",
                  f"Training loss {t['training_loss']:.7f}. Best validation loss {t['best_validation_loss']:.8f}.")

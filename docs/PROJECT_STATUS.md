@@ -20,7 +20,7 @@ Project objective, user workflow and exclusions: [PRD.md](PRD.md). Sources and r
 
 ## Submission preparation
 
-On 2026-12-16, strict evaluation validation found 30 human-verified cases and 22 matching PDF quotes. A live TED search returned five notices. The source-context display and prompt smoke comparison are documented in [PROMPT-local](validation/PROMPT-local.md). The six-page [report](SUBMISSION_REPORT.md) and [readiness inventory](validation/READINESS-2026-12-16.md) await independent review and submission approval.
+On 2026-12-16, strict evaluation validation found 30 human-verified cases and 22 matching PDF quotes. A live TED search returned five notices. The source-context display and prompt smoke comparison are documented in [PROMPT-local](validation/PROMPT-local.md). The six-page report is submitted separately and is not in the repository; the [readiness inventory](validation/READINESS-2026-12-16.md) awaits independent review and submission approval.
 
 ## Decision safety recheck — 2026-12-16
 
