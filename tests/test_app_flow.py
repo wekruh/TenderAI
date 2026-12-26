@@ -1,5 +1,6 @@
 """Fast, offline AppTest coverage for the guided user flow."""
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -90,6 +91,10 @@ class AppFlowTests(unittest.TestCase):
         button.click().run()
 
     def test_integrated_flow_profile_notice_requirements_scenario_question(self):
+        mode = patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'})
+        mode.start()
+        self.addCleanup(mode.stop)
+        self.app.run()
         self.assertIn('Live demo', [heading.value for heading in self.app.title])
         # Create a company.
         self.app.text_input[0].set_value('FlowCo')
@@ -178,8 +183,8 @@ class AppFlowTests(unittest.TestCase):
         self.assertIn('Unknown</span></td>', frames)
         self.assertNotIn('⚪', frames)
         self.assertNotIn('not_satisfied', frames)
-        self.assertEqual(sum('Draft (not human reviewed)' in str(x.value) for x in self.app.caption), 1)
-        self.assertTrue(any('average annual turnover > 650,000 EUR (2 years) OR latest-year turnover > 650,000 EUR' in str(x.value) for x in self.app.markdown))
+        self.assertEqual(sum('criteria await full rule review' in str(x.value) for x in self.app.caption), 1)
+        self.assertIn('Average yearly turnover of the last two financial years above EUR 650,000', self._criterion_table())
         # Scenario through the form: latest-year turnover 700,000 EUR.
         next(x for x in self.app.text_input if x.label == 'Scenario name').set_value('Turnover increase')
         next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(700000.0)
@@ -189,8 +194,8 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(changes, {'turnover_latest_year': {'value': 700000.0, 'currency': 'EUR'}})
         next(x for x in self.app.multiselect if x.label == 'Scenarios to compare').select('Turnover increase').run()
         next(x for x in self.app.button if x.label == 'Compare scenarios').click().run()
-        frames = self._frames()
-        self.assertTrue(any('Turnover increase · draft preview' in x.value.columns for x in self.app.dataframe))
+        frames = self._frames() + ' '.join(x.proto.body for x in self.app.get('html'))
+        self.assertIn('Draft check:', frames)
         self.assertIn('Satisfied (not verified)', frames)
         self.assertNotIn('🟢 Karşılanıyor ⬆', frames)
         # Changing the selection clears the previous comparison.
@@ -201,6 +206,35 @@ class AppFlowTests(unittest.TestCase):
         next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tlast').set_value(None)
         next(x for x in self.app.button if x.label == 'Save scenario').click().run()
         self.assertTrue(any('Enter at least one change' in x.value for x in self.app.error))
+        next(x for x in self.app.text_input if x.label == 'Your question').set_value('What is the source?').run()
+        self._click('Search sources')
+        self.assertTrue(any('Tender text excerpt' in x.value for x in self.app.text))
+        next(x for x in self.app.checkbox if x.key == 'flow_generate_answer').check().run()
+        next(x for x in self.app.button if x.key == 'flow_generate').click().run()
+        self.assertTrue(any('Citations matching sources: doc-1 p.3' in x.value for x in self.app.caption))
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+
+    def test_normal_mode_preserves_existing_mixed_numeric_facts(self):
+        mode = patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0'})
+        mode.start()
+        self.addCleanup(mode.stop)
+        facts = {f'extra_{i}': {'value': i if i % 2 else float(i)} for i in range(33)}
+        facts.update(turnover_average={'value': 500000, 'currency': 'EUR'},
+                     turnover_latest_year={'value': 600000.0, 'currency': 'EUR'},
+                     similar_projects={'value': 2.0}, staff_count={'value': 8})
+        self.conn.execute('insert into companies(id,name,profile_json,synthetic) values(?,?,?,1)',
+                          ('Mixed', 'Mixed', json.dumps(facts)))
+        self.conn.commit()
+        self.app.run()
+        next(x for x in self.app.selectbox if x.label == 'Select or create a profile').select('Mixed (synthetic)').run()
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+        self.assertFalse(any(x.label.lower().startswith('details') for x in self.app.expander))
+        self.assertFalse(any(x.label == 'Company facts JSON' for x in self.app.text_area))
+        self._click('Save profile')
+        self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
+        saved = json.loads(self.conn.execute("select profile_json from companies where id='Mixed'").fetchone()[0])
+        self.assertEqual(len(saved), 37)
+        self.assertEqual(saved, facts)
 
 
 if __name__ == '__main__':

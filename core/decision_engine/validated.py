@@ -2,6 +2,9 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+CEFR_LEVELS = ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')
+
+
 def evaluate(expr, facts, as_of=None, scope=None):
     op=expr['op']
     if op in ('and','or'):
@@ -18,6 +21,10 @@ def evaluate(expr, facts, as_of=None, scope=None):
     if applicability is None and 'applicable' in expr:return 'unknown'
     fact=facts.get(expr.get('field'))
     if not isinstance(fact,dict) or fact.get('value') is None:return 'unknown'
+    if expr.get('requires_reviewed_evidence') and (
+            fact.get('evidence_reviewed') is not True or not isinstance(fact.get('evidence'), str)
+            or not fact['evidence'].strip()):
+        return 'unknown'
     for key in ('unit','currency','target','role','language','domain','window_years',
                 'priority','insurance_type','criterion','leading_role'):
         if expr.get(key) is not None and fact.get(key)!=expr[key]:return 'unknown'
@@ -34,6 +41,10 @@ def evaluate(expr, facts, as_of=None, scope=None):
         if not isinstance(val,(list,tuple,set)):return 'unknown'
         result=target in val
         if not result and expr.get('equivalent_accepted'):return 'unknown'
+    elif op == 'cefr_ge':
+        if val not in CEFR_LEVELS or target not in CEFR_LEVELS:
+            return 'unknown'
+        result = CEFR_LEVELS.index(val) >= CEFR_LEVELS.index(target)
     elif op in ('ge','gt','le','lt'):
         if isinstance(val,bool):return 'unknown'
         try:
@@ -46,6 +57,8 @@ def evaluate(expr, facts, as_of=None, scope=None):
 
 def assess_requirement(requirement, facts, as_of=None, scope=None):
     """Assess reviewed evidence. Draft expressions can only provide a preview."""
+    if requirement.get('verification_status') == 'summary_reviewed':
+        return {'status':'unknown','provisional':True,'reason':'reviewed summary; structured rule pending'}
     if requirement.get('source_conflict'):
         response = {'status':'unknown','provisional':True,'reason':'conflicting source expressions'}
         proposal = requirement.get('source_proposal')

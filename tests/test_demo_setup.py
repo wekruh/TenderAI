@@ -108,7 +108,15 @@ class DemoSetupTests(unittest.TestCase):
         self.assertIn('-ExecutionPolicy Bypass', setup_bat)
         self.assertIn('scripts\\start_demo.ps1', start_bat)
         self.assertIn('http://127.0.0.1:8501', start_bat)
-        for name in ('START_DEMO_SETUP.bat', 'START_DEMO.bat'):
+        tools_bat = _read(ROOT / 'START_DEMO_TOOLS.bat')
+        self.assertIn('scripts\\start_demo.ps1', tools_bat)
+        self.assertIn('-AdditionalTools %*', tools_bat)
+        self.assertNotIn('-AdditionalTools', start_bat)
+        start_script = _read(START)
+        self.assertIn('[switch]$AdditionalTools', start_script)
+        self.assertIn("TENDERAI_ADDITIONAL_TOOLS = $(if ($AdditionalTools) { '1' } else { '0' })", start_script)
+        self.assertIn('SetEnvironmentVariable($key, $previous[$key]', start_script)
+        for name in ('START_DEMO_SETUP.bat', 'START_DEMO.bat', 'START_DEMO_TOOLS.bat'):
             self.assertTrue((ROOT / name).read_bytes().isascii(), name)
 
 

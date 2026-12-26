@@ -121,6 +121,7 @@ class ResultsDataTests(unittest.TestCase):
                 results_page.ROOT = original_root
 
     @unittest.skipUnless(importlib.util.find_spec('altair'), 'altair is not installed')
+    @patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'})
     def test_examples_show_four_outcomes_and_keep_all_eight_in_details(self):
         # Layout change: four chosen rows are visible; the full table with "Why" and the sources are in Details.
         import html as html_lib
@@ -398,6 +399,11 @@ class ResultsDataTests(unittest.TestCase):
 
 @unittest.skipIf(AppTest is None, "Streamlit or Altair is not installed")
 class ResultsPageTests(unittest.TestCase):
+    def setUp(self):
+        mode = patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'})
+        mode.start()
+        self.addCleanup(mode.stop)
+
     def test_comparison_charts_share_scales_and_label_positions(self):
         from app import results_page as results
 
@@ -452,16 +458,36 @@ class ResultsPageTests(unittest.TestCase):
     def test_navigation_pages_open_without_exception(self):
         import database.store as store
 
-        with patch.object(store, "seed", lambda connection: None):
+        with patch.object(store, "seed", lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0'}):
             app = AppTest.from_file(str(ROOT / "app/main.py"), default_timeout=30).run()
         self.assertFalse(app.exception, [error.message for error in app.exception])
-        self.assertTrue(any("Which tender conditions does a small company miss?" == item.value for item in app.title))
+        self.assertTrue(any("TenderAI – AI-Powered Tender Intelligence" == item.value for item in app.title))
+        self.assertFalse(any(item.proto.label == 'Additional tools' for item in app.expander))
+        self.assertEqual(
+            [item.proto.page for item in app.get('page_link')],
+            ['', 'architecture', 'live-demo', 'results', 'limitations', 'source-search', 'notices',
+             'requirement-extraction'],
+        )
         source = (ROOT / "app/main.py").read_text(encoding="utf-8")
         for route in ("problem-value", "architecture", "live-demo", "results", "limitations", "review", "notices", "company-scenario",
                       "requirement-extraction", "source-search", "upload-document"):
             self.assertIn(f"url_path='{route}'", source)
         self.assertIn("'Presentation': [_pages[name] for name in ('Problem & value', 'Architecture', 'Live demo', 'Results', 'Limitations')]", source)
-        self.assertIn("'Tools': [_pages[name] for name in ('Review', 'Notices', 'Company and scenario', 'Requirement extraction', 'Source search', 'Upload document')]", source)
+        self.assertIn("'Tools': [_pages[name] for name in ('Source search', 'Notices', 'Requirement extraction')]", source)
+        self.assertIn("'Additional tools': [_pages[name] for name in ('Review', 'Company and scenario', 'Upload document')]", source)
+
+    def test_tools_launcher_shows_additional_navigation(self):
+        import database.store as store
+
+        with patch.object(store, 'seed', lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'}):
+            app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=30).run()
+        self.assertFalse(app.exception, [error.message for error in app.exception])
+        self.assertEqual(
+            [item.proto.page for item in app.get('page_link')],
+            ['', 'architecture', 'live-demo', 'results', 'limitations', 'source-search', 'notices',
+             'requirement-extraction', 'review', 'company-scenario', 'upload-document'],
+        )
+        self.assertTrue(any(item.value == '**Additional tools**' for item in app.markdown))
 
     def test_every_navigation_page_body_renders_without_exception(self):
         import database.store as store
@@ -527,6 +553,20 @@ class ResultsPageTests(unittest.TestCase):
                 self.assertEqual([h for h in visible if "<table" in h], [], tab.label)
             self.assertTrue(any("<table" in h for h in (x.proto.body for x in details.get("html"))), tab.label)
 
+    @patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0'})
+    def test_presentation_mode_hides_details_and_keeps_results(self):
+        for page in ('Problem & value', 'Architecture', 'Results', 'Limitations'):
+            with self.subTest(page=page):
+                app = AppTest.from_string(
+                    'import streamlit as st\nfrom app.results_page import render\n'
+                    f'render(st, {page!r})'
+                ).run()
+                self.assertFalse(app.exception, [error.message for error in app.exception])
+                self.assertFalse(any(item.label.lower().startswith('details') for item in app.expander))
+                self.assertTrue(app.title)
+                if page == 'Results':
+                    self.assertTrue(app.tabs)
+
     def test_chunking_chart_shows_only_the_hybrid_pair(self):
         from app import results_page as results
         with patch.object(results, "st") as ui:
@@ -540,7 +580,8 @@ class ResultsPageTests(unittest.TestCase):
         fixed = {r["label"]: r["value"] for r in rows if r["series"] == "Fixed chunks"}
         self.assertEqual(fixed[labels[0]], summary[results.RERANK]["mrr@5"])
         self.assertEqual(fixed[labels[1]], summary[results.RERANK]["recall@5"])
-        self.assertIn("We kept fixed chunks because they find more correct pages.",
+        self.assertIn("We selected fixed-size chunking because it retrieved more relevant evidence pages "
+                      "in the earlier full-pipeline experiment.",
                       [c.args[0] for c in ui.write.call_args_list])
 
     def test_problem_architecture_and_limitations_keep_tables_in_details(self):

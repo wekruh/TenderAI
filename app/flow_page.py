@@ -1,11 +1,13 @@
 """Guided company-to-tender workflow for the Streamlit prototype."""
+from app.presentation_mode import show_details
 import json
 
 from core.growth.compare import compare_growth
 from core.decision_engine.validated import assess_requirement
 from core.decision_engine.source_groups import group_source_rows
-from app.flow_ui import (CURRENCIES, describe_expression, facts_from_form, form_defaults, preview_label,
-                         reason_label, review_label, render_criteria, render_scenarios, status_label)
+from database.requirement_reviews import apply_linked_reviews
+from app.flow_ui import (CURRENCIES, describe_expression, fact_template, facts_from_form, form_defaults, preview_label,
+                         reason_label, review_label, render_criteria, render_review_context, render_scenarios, status_label)
 
 
 def _requirements(conn, procedure_id):
@@ -24,7 +26,7 @@ def _requirements(conn, procedure_id):
             item['expression'] = None
         item['document_name'] = item.get('source_url') or item.get('document_id')
         items.append(item)
-    return group_source_rows(items)
+    return group_source_rows(apply_linked_reviews(conn, items))
 
 
 def _notice_text(row):
@@ -32,15 +34,19 @@ def _notice_text(row):
 
 
 def _procedure_options(conn, query):
+    from database.demo_notices import demo_notice_metadata
+    metadata = demo_notice_metadata(conn)
     procedures = [dict(r) for r in conn.execute(
         """select p.id,p.title,p.country,
                   (select count(*) from documents d where d.procedure_id=p.id) document_count,
-                  (select count(*) from requirements r where r.procedure_id=p.id) requirement_count
+                  (select count(*) from (select distinct document_id,page,lot_id,original_text
+                    from requirements r where r.procedure_id=p.id)) requirement_count
            from procedures p
            where exists(select 1 from documents d where d.procedure_id=p.id)
               or exists(select 1 from requirements r where r.procedure_id=p.id)
            order by p.id""").fetchall()]
-    by_id = {p['id']: {**p, 'priority': True} for p in procedures}
+    by_id = {p['id']: {**p, 'priority': True, 'demo_metadata': metadata.get(p['id'])}
+             for p in procedures}
     notices = [dict(r) for r in conn.execute(
         """select n.*,p.title,p.country from notices n
            left join procedures p on p.id=n.procedure_id
@@ -61,7 +67,8 @@ def _procedure_options(conn, query):
     for option in options:
         ns = option.get('notices', [])
         option['notice'] = ns[0] if ns else None
-        title = option.get('title') or (option.get('notice') or {}).get('notice_title') or 'Untitled'
+        title = ((option.get('demo_metadata') or {}).get('title') or option.get('title')
+                 or (option.get('notice') or {}).get('notice_title') or 'Untitled')
         if option['priority']:
             documents = int(option['document_count'])
             criteria = int(option['requirement_count'])
@@ -74,7 +81,9 @@ def _procedure_options(conn, query):
             option['label'] = f"TED notice · {option['id']} · {title} · {n.get('published') or 'date unknown'} · {n.get('form_type') or 'type unknown'}"
         else:
             option['label'] = f"{option['id']} · {title}"
-        searchable = [option['id'], title, option.get('country')]
+        searchable = [option['id'], title, option.get('country'),
+                      (option.get('demo_metadata') or {}).get('official_reference'),
+                      (option.get('demo_metadata') or {}).get('notice_number')]
         for n in ns:
             searchable.extend(n.get(k) for k in ('id','procedure_id','published','form_type','source_url','raw_json','notice_title'))
         option['_search'] = ' '.join(str(x or '') for x in searchable).lower()
@@ -116,6 +125,7 @@ def render(st, conn):
     )
 
     with company_tab:
+      st.caption('Create a company profile with its financial and technical capabilities.')
       with st.container(width=1080, gap='small'):
         companies = [dict(r) for r in conn.execute('select * from companies order by name,id')]
         options = [{'id': '__new__', 'name': 'New company', 'profile_json': '{}', 'synthetic': 1}, *companies]
@@ -134,9 +144,11 @@ def render(st, conn):
         form_values.update(_fact_inputs(st, defaults, f"flow_form_{selected['id']}", fields=('capacity',)))
         st.caption('A blank fact leaves a criterion Unknown and is never counted as satisfied.')
         save_action, advanced = st.columns([1, 3])
-        with advanced.expander('Details · edit all facts as JSON', expanded=False):
-            facts = st.text_area('Company facts JSON', value=default_facts, key=f"flow_facts_{selected['id']}")
-            st.caption('Enter facts not covered by the form here, such as language level or GDPR compliance. Values changed in the form override the JSON values.')
+        facts = default_facts
+        if show_details():
+            with advanced.expander('Details · edit all facts as JSON', expanded=False):
+                facts = st.text_area('Company facts JSON', value=default_facts, key=f"flow_facts_{selected['id']}")
+                st.caption('Enter facts not covered by the form here, such as language level or GDPR compliance. Values changed in the form override the JSON values.')
         if save_action.button('Save profile', key='flow_save_company', type='primary'):
             try:
                 profile = facts_from_form(_parse_json_object(facts, 'Company facts'), form_values, defaults)
@@ -155,6 +167,7 @@ def render(st, conn):
             st.session_state['flow_company_id'] = selected['id']
 
     with notice_tab:
+        st.caption('Select a public tender and inspect its associated documents.')
         search_col, page_col = st.columns([4, 1])
 
         query = search_col.text_input('Search notices', key='flow_notice_filter', help='Notices with documents and criteria appear first. Search by TED notice number, procedure ID, or title.').strip().lower()
@@ -185,52 +198,9 @@ def render(st, conn):
             if notice:
                 try: raw = json.loads(notice.get('raw_json') or '{}')
                 except (ValueError, TypeError): raw = {}
-            from core.api.ted import first_text
-            from core.generation.answer import document_names
-
-            def fact(value):
-                value = first_text(value)
-                if isinstance(value, list):
-                    value = ', '.join(map(str, value))
-                return 'Unknown' if value is None or value == '' else str(value)
-
-            title = procedure.get('title') or raw.get('title') or raw.get('notice-title') or 'Untitled'
-            st.subheader(fact(title))
-            amount = raw.get('estimated-value')
-            if amount is None:
-                amount = raw.get('tender-value')
-            value = ' '.join(fact(x) for x in (amount, raw.get('currency')) if x is not None)
-            fields = [
-                ('TED notice', raw.get('publication-number') or (notice or {}).get('id'),
-                 'Published', raw.get('publication-date') or (notice or {}).get('published')),
-                ('Buyer', raw.get('buyer-name'), 'Deadline', raw.get('deadline-date')),
-                ('Value', value, 'Documents', procedure['document_count']),
-                ('Criteria', procedure['requirement_count'], 'Country', procedure.get('country') or raw.get('buyer-country')),
-            ]
-            from html import escape
-            st.html('<table class="tenderai-table"><tbody>' + ''.join(
-                f'<tr><th style="width:17%">{a}</th><td style="width:33%">{escape(fact(b))}</td>'
-                f'<th style="width:17%">{c}</th><td>{escape(fact(d))}</td></tr>'
-                for a, b, c, d in fields) + '</tbody></table>')
+            from app.notice_details import render_notice
             documents = [dict(r) for r in conn.execute('select id,source_url,pages,version,verification_status,lot_id from documents where procedure_id=? order by id', (procedure['id'],)).fetchall()]
-            if documents:
-                names = document_names()
-                st.markdown('**Linked documents**')
-                st.dataframe([{'Document': names.get(d['id'], 'Document'), 'Pages': fact(d['pages']),
-                               'Version': fact(d['version']), 'Lot': fact(d['lot_id']),
-                               'Review status': review_label(d['verification_status']),
-                               'Source': d['source_url'] if str(d['source_url']).startswith(('https://', 'http://')) else None}
-                              for d in documents], width='stretch', hide_index=True,
-                             column_config={'Source': st.column_config.LinkColumn('Source', display_text='Open', width='small'),
-                                            'Review status': st.column_config.TextColumn(width='large'),
-                                            'Pages': 'Pages'})
-            else:
-                st.info('No documents or criteria are linked to this procedure.')
-            with st.expander('Details · procedure and document references'):
-                st.text('Procedure: ' + ('Unknown' if procedure['id'].startswith('__notice__') else procedure['id']))
-                st.text('Notice type: ' + fact(raw.get('form-type') or (notice or {}).get('form_type')))
-                for doc in documents:
-                    st.text(f"{doc['id']} · {doc['source_url'] or 'Unknown'}")
+            render_notice(st, procedure, raw, notice, documents, len(_requirements(conn, procedure['id'])))
 
     procedure_id = st.session_state.get('flow_procedure_id')
     company_id = st.session_state.get('flow_company_id')
@@ -240,12 +210,15 @@ def render(st, conn):
         try: profile = json.loads(company['profile_json'])
         except (ValueError, TypeError): profile = {}
 
-    context_signature = json.dumps([company_id, procedure_id, profile], sort_keys=True, ensure_ascii=False)
+    review_revision = conn.execute('select coalesce(max(event_id), 0) from requirement_review_links').fetchone()[0]
+    context_signature = json.dumps([company_id, procedure_id, profile, review_revision],
+                                   sort_keys=True, ensure_ascii=False)
     if st.session_state.get('flow_growth_context') != context_signature:
         st.session_state.pop('flow_growth_outputs', None)
         st.session_state['flow_growth_context'] = context_signature
 
     with requirements_tab:
+        st.caption('Compare extracted tender requirements with company facts. Drafts require human review.')
         st.subheader('Examined requirements')
         st.caption('Fixed rules compare each criterion with company facts. The language model does not make the decision.')
         if not procedure_id:
@@ -264,35 +237,45 @@ def render(st, conn):
                     result = assess_requirement(req, profile)
                     evaluated.append((req, result))
                 render_criteria(st, evaluated)
-                with st.expander('Details for each criterion', expanded=False):
-                    for req, result in evaluated:
-                        text = req['original_text'] or ''
-                        short = text if len(text) <= 90 else text[:87] + '…'
-                        with st.expander(f"{status_label(result['status'])} · {short}"):
-                            st.text(text)
-                            doc = req.get('source_url') or req.get('document_id') or 'Unknown'
-                            st.caption(f"Source: {doc} · p.{req.get('page') or 'Unknown'} · {review_label(req.get('verification_status'))}")
-                            if req.get('source_row_ids'):
-                                st.caption('Records linked to the same source: ' + ', '.join(req['source_row_ids']))
-                            if req.get('source_variants'):
-                                for variant in req['source_variants']:
-                                    st.caption(str(variant.get('id')) + ' · ' + review_label(variant.get('verification_status')))
-                                    st.write(describe_expression(variant.get('expression')))
-                            if req.get('source_proposal'):
-                                proposal = req['source_proposal']
-                                st.markdown('**Technical correction proposal · awaiting human review**')
-                                st.write(proposal['note'])
-                                st.json(proposal['expression'])
-                            if result.get('preview_status'):
-                                label = 'Technical proposal preview: ' if req.get('source_proposal') else 'Draft expression preview: '
-                                st.caption(label + preview_label(result['preview_status']) +
-                                           ' · Not all source conditions have been verified.')
-                            st.write('Criterion: ' + describe_expression(req.get('expression')))
-                            st.write(reason_label(result, req, profile))
+                if show_details():
+                    with st.expander('Details for each criterion', expanded=False):
+                        for req, result in evaluated:
+                            text = req['original_text'] or ''
+                            short = text if len(text) <= 90 else text[:87] + '…'
+                            with st.expander(f"{status_label(result['status'])} · {short}"):
+                                st.text(text)
+                                doc = req.get('source_url') or req.get('document_id') or 'Unknown'
+                                st.caption(f"Source: {doc} · p.{req.get('page') or 'Unknown'} · {review_label(req.get('verification_status'))}")
+                                if req.get('source_row_ids'):
+                                    st.caption('Records linked to the same source: ' + ', '.join(req['source_row_ids']))
+                                if req.get('source_variants'):
+                                    for variant in req['source_variants']:
+                                        st.caption(str(variant.get('id')) + ' · ' + review_label(variant.get('verification_status')))
+                                        st.write(describe_expression(variant.get('expression')))
+                                render_review_context(st, req)
+                                if req.get('source_proposal') and not req.get('human_review'):
+                                    proposal = req['source_proposal']
+                                    st.markdown('**Technical correction proposal · awaiting human review**')
+                                    st.write(proposal['note'])
+                                    st.json(proposal['expression'])
+                                if result.get('preview_status'):
+                                    label = 'Technical proposal preview: ' if req.get('source_proposal') else 'Draft expression preview: '
+                                    st.caption(label + preview_label(result['preview_status']) +
+                                               ' · Not all source conditions have been verified.')
+                                label = ('Unreviewed structured expression: ' if req.get('summary_review')
+                                         else 'Criterion: ')
+                                st.write(label + describe_expression(req.get('expression')))
+                                if req.get('verification_status') == 'human_verified':
+                                    template = fact_template(req.get('expression'))
+                                    if template:
+                                        st.caption('Company facts input shape. Enter facts in the profile JSON. '
+                                                   'Set evidence_reviewed only after separately reviewing the evidence.')
+                                        st.code(json.dumps(template, indent=2, ensure_ascii=False), language='json')
+                                st.write(reason_label(result, req, profile))
                 st.caption('Missing sources, expressions, or company facts leave the result Unknown; an unknown criterion is never shown as satisfied.')
 
     with scenario_tab:
-        st.caption('See which examined criteria change status after a hypothetical change, such as increased turnover or a new certification.')
+        st.caption('Explore how a hypothetical investment affects examined requirements, such as turnover or certification.')
         if not company:
             st.info('Save a profile in step 1, Company, first.')
         else:
@@ -304,8 +287,10 @@ def render(st, conn):
             cost = cost_col.number_input('Hypothetical investment cost', min_value=0.0, key='flow_scenario_cost')
             currency = currency_col.text_input('Cost currency', 'EUR', key='flow_scenario_currency')
             save, advanced = st.columns([1, 3])
-            with advanced.expander('Details · enter changes as JSON'):
-                changes_text = st.text_area('Hypothetical changes JSON', '{}', key='flow_scenario_changes')
+            changes_text = '{}'
+            if show_details():
+                with advanced.expander('Details · enter changes as JSON'):
+                    changes_text = st.text_area('Hypothetical changes JSON', '{}', key='flow_scenario_changes')
             if save.button('Save scenario', key='flow_save_scenario'):
                 try:
                     changes = facts_from_form(_parse_json_object(changes_text, 'Changes'), scenario_values, empty)
@@ -332,6 +317,7 @@ def render(st, conn):
                         except (ValueError, TypeError): item['expression'] = None
                         item['document_name'] = item.get('source_url') or item.get('document_id')
                         requirements.append(item)
+                    requirements = apply_linked_reviews(conn, requirements)
                     scenarios = [{'id': item['id'], 'name': item['name'], 'changes': json.loads(item['changes_json'])} for item in selected_scenarios]
                     output = compare_growth(requirements, profile, scenarios)
                     selected_requirements = [item for item in requirements if item.get('procedure_id') == procedure_id]
@@ -351,6 +337,7 @@ def render(st, conn):
 
     with question_tab:
         entry, action = st.columns([4, 1], vertical_alignment='bottom')
+        st.caption('Ask a question and inspect the evidence behind the answer.')
         st.caption('Search covers the selected procedure only. Answers are optional. Citations are checked against retrieved pages.')
         question = entry.text_input('Your question', key='flow_question', placeholder='What is the minimum annual turnover required?')
         with st.expander('Advanced search settings'):

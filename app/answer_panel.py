@@ -1,4 +1,5 @@
 """Grounded answer from retrieved pages, on any platform (replaces the macOS-only MLX call)."""
+from app.presentation_mode import show_details
 import os
 
 from core.generation.answer import generate_answer
@@ -167,6 +168,7 @@ def _render_result(st, result, combined, prompt):
     if not result['citations'] and not result['insufficient']:
         st.warning('The answer contains no citations.')
     if not result.get('unsupported'):
-        with st.expander('Details · raw model output'):
-            st.code(result['raw'])
+        if show_details():
+            with st.expander('Details · raw model output'):
+                st.code(result['raw'])
     st.warning('The model output is not automatically verified. Check the source pages. This is not an eligibility decision.')

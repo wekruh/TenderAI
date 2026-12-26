@@ -20,6 +20,7 @@ def initialize(path=DB):
   c.rollback();c.close();raise
 def seed(c):
  try:
+  from database.demo_notices import seed_demo_notices
   notices=json.loads((ROOT/'data/processed/notices.json').read_text())
   for n in notices:
    pid=n.get('procedure-identifier')
@@ -27,6 +28,7 @@ def seed(c):
    c.execute('INSERT OR IGNORE INTO notices(id,procedure_id,published,form_type,source_url,raw_json) VALUES(?,?,?,?,?,?)',(n['publication-number'],pid,n.get('publication-date'),n.get('form-type'),n.get('links',{}).get('html',{}).get('ENG'),json.dumps(n,ensure_ascii=False)))
   with (ROOT/'data/annotations/review_queue.csv').open(encoding='utf8',newline='') as f:
    for x in csv.DictReader(f):c.execute('INSERT OR IGNORE INTO review_candidates(id,document,page,original_text) VALUES(?,?,?,?)',(x['id'],x['document'],x['page'],x['original_text']))
+  seed_demo_notices(c)
   c.commit()
  except Exception:
   c.rollback();raise

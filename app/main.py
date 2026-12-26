@@ -1,7 +1,9 @@
+from app.presentation_mode import show_details
 import sys,pathlib,json,csv,io,subprocess,os,shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import streamlit as st
 from database.store import initialize,seed,record_review,import_reviews
+from database.requirement_reviews import linked_requirements, record_linked_review, apply_linked_reviews
 from core.growth.compare import compare_growth
 from app.flow_ui import review_label, status_label
 from app.theme import page_header, apply_styles
@@ -32,13 +34,19 @@ def _render_workflow(page):
      from app.flow_page import render
      render(st,c)
     elif page=='Review':
-     page_header(st, 'Review', 'Only genuine human review counts as approval. Edit candidates and check their source context first.')
+     page_header(st, 'Review', 'Review extracted requirements against their original sources. Only genuine human review counts as approval.')
+     from app.requirement_review import render_source_review
+     render_source_review(st, c)
      stats=c.execute('select status,count(*) n from review_candidates group by status').fetchall()
-     status_labels={'unreviewed':'Draft (not human reviewed)','approved':'Approved','rejected':'Rejected','uncertain':'Uncertain'}
+     status_labels={'unreviewed':'Draft (not human reviewed)','approved':'Approved','rejected':'Rejected',
+                    'uncertain':'Uncertain','summary_reviewed':'Human-reviewed summary · rule pending'}
      st.write(' · '.join(f"{status_labels.get(r['status'],r['status'])} {r['n']}" for r in stats) or 'No review candidates.')
      filters, candidates = st.columns([1, 2])
      status = filters.selectbox('Status', list(status_labels), format_func=status_labels.get)
-     rows = [dict(r) for r in c.execute('select * from review_candidates where status=? limit 500', (status,)).fetchall()]
+     query = st.text_input('Find candidate by document or source text').strip()
+     rows = [dict(r) for r in c.execute(
+         'select * from review_candidates where status=? and (document like ? or original_text like ?) limit 500',
+         (status, '%' + query + '%', '%' + query + '%')).fetchall()]
      if rows:
       order = {r['id']: i for i, r in enumerate(rows, 1)}
       def candidate_label(row):
@@ -53,16 +61,41 @@ def _render_workflow(page):
        if context:
         with st.expander('Page context'):
          st.text(context[0])
-      with st.expander('Details · source and structured JSON'):
+      with (st.expander('Details · source and structured JSON') if show_details() else st.container()):
        st.text(f"{item['id']} · {item['document']}, p. {item['page']}")
        structured = st.text_area('Structured JSON (type, scope, obligation, condition)', item['structured_json'] or '{}')
+      linked = linked_requirements(c, item)
+      linked_id = None
+      expression = None
+      source_review = c.execute('''select 1 from requirement_review_links l join review_events e
+                                   on e.id=l.event_id where e.candidate_id=? limit 1''',
+                                (item['id'],)).fetchone()
+      if source_review and not linked:
+       st.info('Update this decision in Review source-backed requirements.')
+      if linked:
+       from core.decision_engine.source_proposals import proposal_for
+       linked_id = st.selectbox('Link decision to requirement', [r['id'] for r in linked])
+       selected = next(r for r in linked if r['id'] == linked_id)
+       proposal = proposal_for(selected)
+       st.caption('Check the source, scope and expression before approving this requirement.')
+       expression_text = st.text_area(
+           'Reviewed expression JSON',
+           json.dumps(proposal['expression'] if proposal else {}, ensure_ascii=False, indent=2),
+           key='review_expression_' + item['id'] + '_' + linked_id)
       review_col, notes_col = st.columns([1, 2])
       reviewer = review_col.text_input('Reviewer name')
       notes = notes_col.text_input('Notes')
       a,b,d=st.columns(3)
       for col,label,value in [(a,'Approve','approved'),(b,'Reject','rejected'),(d,'Uncertain','uncertain')]:
        if col.button(label, type='primary' if value == 'approved' else 'secondary'):
-        try:record_review(c,item['id'],reviewer,value,structured,notes);st.rerun()
+        try:
+         if source_review and not linked_id:
+          raise ValueError('Update this decision in Review source-backed requirements.')
+         if linked_id:
+          expression = json.loads(expression_text) if value == 'approved' else None
+          record_linked_review(c,item['id'],linked_id,reviewer,value,expression,notes)
+         else: record_review(c,item['id'],reviewer,value,structured,notes)
+         st.rerun()
         except (ValueError,json.JSONDecodeError) as e:st.error(str(e))
       st.caption('Skip: select another record from the list. Edit: change the JSON field and save the status.')
      export=[dict(x) for x in c.execute('select * from review_candidates')]
@@ -81,18 +114,18 @@ def _render_workflow(page):
        st.write(' · '.join(f"{name.replace('_', ' ').capitalize()} {count}" for name, count in counts.items()))
       except (ValueError,TypeError,UnicodeError,csv.Error) as e:st.error(str(e))
     elif page=='Notices':
-     page_header(st, 'Notices', 'Notices and specification records are not automatically matched.')
+     page_header(st, 'Notices', 'Retrieve live public procurement notices through the TED API and store them in SQLite. Notices and specifications are not automatically matched.')
      from app.ted_panel import render_live_search
      render_live_search(st,c)
      from app.ted_panel import render_saved_notices
      render_saved_notices(st, c)
     elif page=='Company and scenario':
-     page_header(st, 'Company and scenario', 'Only locally stored, human reviewed or extracted criteria are used; each record shows its review status.')
+     page_header(st, 'Company and scenario', 'Compare current capabilities with hypothetical company improvements. Results use locally stored examined criteria and show their review status.')
      st.subheader('Company profile')
      company_name, company_type = st.columns([2, 1], vertical_alignment='bottom')
      name = company_name.text_input('Company name')
      synthetic = company_type.checkbox('Synthetic company', value=True)
-     with st.expander('Details · company facts'):
+     with (st.expander('Details · company facts') if show_details() else st.container()):
       facts = st.text_area('Company facts JSON', value='{}', key='growth_facts')
       st.caption('Example: {"iso27001_certificate": {"value": true}}')
      if st.button('Save company profile', type='primary'):
@@ -107,7 +140,7 @@ def _render_workflow(page):
      scenario_name = scenario.text_input('Investment scenario name', value='Scenario 1')
      cost = costs.number_input('Hypothetical investment cost', min_value=0.0)
      currency = currencies.text_input('Currency', value='EUR')
-     with st.expander('Details · hypothetical changes'):
+     with (st.expander('Details · hypothetical changes') if show_details() else st.container()):
       changes = st.text_area('Hypothetical changes JSON', value='{}', key='growth_changes')
      companies=[dict(r) for r in c.execute('select * from companies order by name,id')]
      if companies:
@@ -136,6 +169,7 @@ def _render_workflow(page):
           except (ValueError,TypeError):item['expression']=None
          item['document_name']=item.get('source_url') or item.get('document_id')
          reqs.append(item)
+        reqs=apply_linked_reviews(c, reqs)
         scenarios=[{'id':s['id'],'name':s['name'],'changes':json.loads(s['changes_json'])} for s in selected]
         output=compare_growth(reqs,profile,scenarios)
         conflicts=output['results'].get('Combined scenario',{}).get('conflicts',[])
@@ -156,8 +190,9 @@ def _render_workflow(page):
            if label=='Baseline' or before!=criterion['status'] or criterion['hypothetical']:
             details.append({'Procedure':key[0],'Lot':key[1] or 'General','Criterion':criterion['text'],'Baseline status':status_label(before) if label!='Baseline' else '—','Status':status_label(criterion['status']),'Hypothetical':criterion['hypothetical'],'Scenario(s)':', '.join(criterion['scenario_names']),'Document':criterion['provenance']['document'],'Page':criterion['provenance']['page'],'Version':criterion['provenance']['version'],'Review status':review_label(criterion['provenance']['review_status'])})
          if details:
-          with st.expander('Details · criteria and sources'):
-           st.dataframe(details, width='stretch', hide_index=True)
+          if show_details():
+              with st.expander('Details · criteria and sources'):
+               st.dataframe(details, width='stretch', hide_index=True)
          if label in output['deltas']:
           delta=output['deltas'][label]
           for title, key in [('Opportunities newly satisfying all examined criteria', 'opportunities_moved_to_all_examined_satisfied'),
@@ -171,15 +206,15 @@ def _render_workflow(page):
      else:st.info('Save a company profile first.')
      st.caption('This comparison uses only local, source-backed criteria and displayed review statuses. Unknown or missing facts are never counted as satisfied; results do not establish complete eligibility or predict winning.')
     elif page=='Requirement extraction (fine-tuned)':
-        page_header(st, 'Requirement extraction', 'The model suggests a condition. Fixed rules compare it with company facts.')
+        page_header(st, 'Requirement extraction', 'Compare base and fine-tuned model outputs on real tender requirements. Extracted conditions require human review.')
         from app.extraction_page import render
         render(st)
     elif page=='Upload document':
-     page_header(st, 'Upload document', 'PDF files are stored locally. Their content and scope are not considered human verified.')
+     page_header(st, 'Upload document', 'Upload, process and index new tender documents locally. Their content and scope require human review.')
      from app.upload_page import render
      render(st,c)
     elif page=='Source search':
-     page_header(st, 'Source search', 'Search results are source chunks that have not been human reviewed.')
+     page_header(st, 'Source search', 'Compare retrieval configurations and inspect relevant source passages. Search results require human review.')
      from app.search_cache import get_search
      procedures=[r[0] for r in c.execute('select distinct procedure_id from documents where procedure_id is not null and trim(procedure_id)!=? order by procedure_id',('',)).fetchall()]
      procedure_col, lot_col = st.columns([3, 1])
@@ -250,8 +285,14 @@ _pages = {
     'Source search': st.Page(lambda: _render_selected('Source search'), title='Source search', url_path='source-search'),
     'Upload document': st.Page(lambda: _render_selected('Upload document'), title='Upload document', url_path='upload-document'),
 }
-nav = st.navigation({
+_sections = {
     'Presentation': [_pages[name] for name in ('Problem & value', 'Architecture', 'Live demo', 'Results', 'Limitations')],
-    'Tools': [_pages[name] for name in ('Review', 'Notices', 'Company and scenario', 'Requirement extraction', 'Source search', 'Upload document')],
-})
+    'Tools': [_pages[name] for name in ('Source search', 'Notices', 'Requirement extraction')],
+    'Additional tools': [_pages[name] for name in ('Review', 'Company and scenario', 'Upload document')],
+}
+# Register every page for routing and deep links. Show the extra sidebar links
+# only when the tools launcher is selected.
+nav = st.navigation([page for pages in _sections.values() for page in pages], position='hidden')
+from app.sidebar_navigation import render_sidebar
+render_sidebar(st, _sections, show_additional=os.environ.get('TENDERAI_ADDITIONAL_TOOLS') == '1')
 nav.run()

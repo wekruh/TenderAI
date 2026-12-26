@@ -20,7 +20,11 @@ if not getattr(store, "_offline_demo_patched", False):
 
     @functools.wraps(initialize)
     def _offline_initialize(path=store.DB):
-        return initialize(state / "data/processed/tenderai.sqlite")
+        from database.demo_notices import seed_demo_notices
+        connection = initialize(state / "data/processed/tenderai.sqlite")
+        with connection:
+            seed_demo_notices(connection)
+        return connection
 
     store.connect = _offline_connect
     store.initialize = _offline_initialize

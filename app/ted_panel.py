@@ -1,4 +1,5 @@
 """Live TED API search inside the notices page."""
+from app.presentation_mode import show_details
 import datetime as dt
 import json
 
@@ -35,9 +36,10 @@ def render_saved_notices(st, conn):
         display.append((row['id'], (row['published'] or 'Unknown')[:10],
                         labels.get(kind, kind.capitalize()), _procedure(title)))
     table(st, ('Notice', 'Published', 'Type', 'Procedure'), display, widths=(17, 17, 19, 47))
-    with st.expander('Details · procedure IDs and publication dates'):
-        st.dataframe([{'Notice': r['id'], 'Published': r['published'], 'Type': r['form_type'],
-                       'Procedure': r['procedure_id']} for r in rows], hide_index=True, width='stretch')
+    if show_details():
+        with st.expander('Details · procedure IDs and publication dates'):
+            st.dataframe([{'Notice': r['id'], 'Published': r['published'], 'Type': r['form_type'],
+                           'Procedure': r['procedure_id']} for r in rows], hide_index=True, width='stretch')
 
 
 def render_live_search(st, conn):
@@ -68,10 +70,11 @@ def render_live_search(st, conn):
                      column_config={'publication_number': 'Notice', 'date': 'Published',
                                     'form_type': 'Type', 'procedure': 'Procedure',
                                     'link': st.column_config.LinkColumn('TED link', display_text='Open')})
-        with st.expander('Details · titles, buyers and CPV codes'):
-            st.dataframe([{'Notice': row['publication_number'], 'Title': row['title'],
-                           'Buyer': row['buyer'], 'CPV': row['cpv'], 'Procedure ID': row['procedure_id']} for row in summaries],
-                         width='stretch', hide_index=True)
+        if show_details():
+            with st.expander('Details · titles, buyers and CPV codes'):
+                st.dataframe([{'Notice': row['publication_number'], 'Title': row['title'],
+                               'Buyer': row['buyer'], 'CPV': row['cpv'], 'Procedure ID': row['procedure_id']} for row in summaries],
+                             width='stretch', hide_index=True)
         if notices and st.button('Save these notices to the database', type='primary'):
             new, updated = store(conn, notices)
             st.success(f'{new} new notices added, {updated} notices updated.')

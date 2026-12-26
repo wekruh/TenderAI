@@ -26,7 +26,7 @@ This guide sets up the offline TenderAI demo on a Windows PC. It is written so t
 - Windows 10 or 11, 64-bit.
 - An NVIDIA GPU with 8 GB of memory (recommended). 6 GB is the minimum and is untested.
 - NVIDIA driver that supports CUDA 12.8 or newer. The check tells you if it does not.
-- 16 GB of RAM (the demo needs at least 5 GiB free to start).
+- 16 GB of RAM recommended.
 - About 60 GiB of free disk space on the drive that holds `%LOCALAPPDATA%`. The demo itself stops below 35 GiB free.
 - About 10 GB of download.
 - Access to the repository and to the release `demo-assets-v1`.
@@ -89,8 +89,7 @@ Draft requirements are not human-approved. Do not present the counts as verified
 | `does not match manifest.json` | Damaged file after unpacking | Delete the zip, download it again, and run the installer again. |
 | `exists and does not match the assets` or `was not created by this setup` | A folder with the same name exists and is not from this setup | Rename or move that folder, then run the installer again. Nothing was deleted. |
 | `Total RAM is ... 16 GB is recommended` | Less RAM than recommended | Close other programs. The demo has only been run on a 16 GB PC; a smaller PC is untested. |
-| `Free RAM is ... The demo needs 5 GiB to start` | Too little free memory | Close browsers and other programs. |
-| The launcher stops during use: RAM at 80% or free RAM below 3 GiB | Resource guard | Close other programs and start the demo again. This is a protection, not a bug. |
+| The launcher stops during use: free RAM below 1 GiB | Resource guard | Close other programs and start the demo again. This is a protection, not a bug. |
 | `Free disk ... GiB; ... GiB are needed` | Disk reserve | Free disk space. The demo stops when less than 35 GiB is free. |
 | `Port 8501 is already in use` | Another Streamlit app is running | Stop it, or start the demo on another port: `scripts\start_demo.ps1 -Port 8502`. |
 | Blank first page for 1 to 2 minutes | The model is loading | Wait. Then ask the first sample question. |

@@ -1,4 +1,5 @@
 """Local, unreviewed PDF ingestion and index refresh."""
+from app.presentation_mode import show_details
 import os
 from pathlib import Path
 
@@ -23,8 +24,9 @@ def render(st, db):
                                                       procedure, lot, version)
                 st.success(f'{file.name}: {pages} pages · ' +
                            ('processed' if added else 'already exists'))
-                with st.expander('Details · document ID'):
-                    st.text(digest)
+                if show_details():
+                    with st.expander('Details · document ID'):
+                        st.text(digest)
             except Exception as exc:
                 st.error(f'{file.name} processing failed: {exc}')
         _index(st)

@@ -229,8 +229,7 @@ function Invoke-Check {
     $freeGiB = [double]$os.FreePhysicalMemory / 1048576
     if ($totalGiB -lt 15) { Add-Problem ("Total RAM is " + [Math]::Round($totalGiB, 1) + " GiB; 16 GB is recommended.") $false }
     else { Write-Ok ("Total RAM " + [Math]::Round($totalGiB, 1) + " GiB") }
-    if ($freeGiB -lt 5) { Add-Problem ("Free RAM is " + [Math]::Round($freeGiB, 1) + " GiB; close other programs. The demo needs 5 GiB to start.") $false }
-    else { Write-Ok ("Free RAM " + [Math]::Round($freeGiB, 1) + " GiB") }
+    Write-Ok ("Free RAM " + [Math]::Round($freeGiB, 1) + " GiB")
 
     # Disk
     $zip = Find-AssetsZip

@@ -48,6 +48,18 @@ class FlowUiTests(unittest.TestCase):
         self.assertEqual(facts['similar_projects'], {'value': 3})
         self.assertEqual(form_defaults(facts)['certifications'], 'ISO 27001, ISO 9001')
 
+    def test_saved_json_numeric_types_match_form_widgets(self):
+        base = {'turnover_average': {'value': 500000, 'currency': 'EUR'},
+                'turnover_latest_year': {'value': 600000.0, 'currency': 'EUR'},
+                'similar_projects': {'value': 1.0, 'domain': 'software_development'},
+                'staff_count': {'value': 8}}
+        defaults = form_defaults(base)
+        self.assertIs(type(defaults['turnover_average']), float)
+        self.assertIs(type(defaults['turnover_latest_year']), float)
+        self.assertIs(type(defaults['similar_projects']), int)
+        self.assertIs(type(defaults['staff_count']), int)
+        self.assertEqual(facts_from_form(base, defaults, defaults), base)
+
     def test_reason_names_the_missing_fact(self):
         result = assess_requirement(REQ, {})
         self.assertEqual(missing_fields(TURNOVER, {}), ['turnover_average', 'turnover_latest_year'])

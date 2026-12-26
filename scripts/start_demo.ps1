@@ -1,7 +1,8 @@
 ﻿param(
     [string]$State = "$env:LOCALAPPDATA\TenderAI-live-demo-state",
     [int]$Port = 8501,
-    [switch]$Cpu
+    [switch]$Cpu,
+    [switch]$AdditionalTools
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +36,7 @@ $settings = @{
     TVM_FFI_DISABLE_TORCH_C_DLPACK = '1'
     TOKENIZERS_PARALLELISM = 'false'
     TENDERAI_UPLOAD_DIR = "$State\uploads"
+    TENDERAI_ADDITIONAL_TOOLS = $(if ($AdditionalTools) { '1' } else { '0' })
 }
 $keys = @($settings.Keys) + @('CUDA_VISIBLE_DEVICES', 'TENDERAI_SCOPED_ONLY', 'TENDERAI_DEMO_NF4')
 $previous = @{}

@@ -1,5 +1,6 @@
 """Presentation pages. The only inputs are saved records and public source files."""
 from __future__ import annotations
+from app.presentation_mode import show_details
 
 from html import escape
 import json
@@ -130,33 +131,38 @@ def _pairs(pairs, series, *, percent=False, chosen=1, x_title=None):
 
 
 def _problem_page():
-    page_header(st, "Which tender conditions does a small company miss?", "")
+    page_header(st, "TenderAI – AI-Powered Tender Intelligence", "")
     left, right = st.columns([.92, 1.08], gap="large")
     with left:
         st.subheader("The problem")
-        st.write("A small software company must check long tender PDFs and notices against its own records. "
-                 "A condition can sit on one page and its exception on another.")
+        st.markdown("- Public tender documents are long and complex.\n"
+                    "- Important requirements are spread across multiple pages.\n"
+                    "- Small companies struggle to identify the requirements they need to meet.")
     with right:
-        st.subheader("What TenderAI does")
-        st.markdown("1. Find the tender notice.\n"
-                    "2. Extract requirements with page numbers.\n"
-                    "3. Compare them with company facts using fixed rules.\n"
-                    "4. Show what changes if the company changes one fact.")
-    st.write("**Limits** · TenderAI does not decide eligibility or predict who will win.")
-    with details(st, "Details"):
-        documents = _load("results/run2/documents.json", "Document list")
-        notices = _load("data/samples/ted_notices.json", "Notice list")
-        st.subheader("Three kinds of sources")
-        if documents and notices:
-            table(st, ("Source", "What we have", "What we use it for"), [
-                ("Official PDFs", f"{len(documents)} documents, {sum(r[2] for r in documents):,} pages",
-                 "Find the wording and page of each condition."),
-                ("TED notices", f"{len(notices):,} saved notices plus live TED API search",
-                 "Find a tender and select its procedure."),
-                ("Company profile and scenarios", "Entered by the user. The demo uses synthetic facts.",
-                 "Compare current facts with a possible change."),
-            ], widths=(26, 36, 38))
-        _sources("docs/PRD.md", "results/run2/documents.json", "data/samples/ted_notices.json")
+        st.subheader("Our Solution")
+        st.markdown("- Discover public tenders through the TED API.\n"
+                    "- Ask questions and receive answers with source citations.\n"
+                    "- Extract structured tender requirements.\n"
+                    "- Compare company profiles with tender requirements.")
+    st.subheader("Business Value")
+    st.write("Help companies identify missing capabilities and explore how potential investments "
+             "could improve their ability to meet examined tender requirements.")
+    st.caption("TenderAI does not decide eligibility or predict who will win.")
+    if show_details():
+        with details(st, "Details"):
+            documents = _load("results/run2/documents.json", "Document list")
+            notices = _load("data/samples/ted_notices.json", "Notice list")
+            st.subheader("Three kinds of sources")
+            if documents and notices:
+                table(st, ("Source", "What we have", "What we use it for"), [
+                    ("Official PDFs", f"{len(documents)} documents, {sum(r[2] for r in documents):,} pages",
+                     "Find the wording and page of each condition."),
+                    ("TED notices", f"{len(notices):,} saved notices plus live TED API search",
+                     "Find a tender and select its procedure."),
+                    ("Company profile and scenarios", "Entered by the user. The demo uses synthetic facts.",
+                     "Compare current facts with a possible change."),
+                ], widths=(26, 36, 38))
+            _sources("docs/PRD.md", "results/run2/documents.json", "data/samples/ted_notices.json")
 
 
 def _architecture_svg():
@@ -210,36 +216,51 @@ def _architecture_svg():
 
 
 def _architecture_page():
-    page_header(st, "Architecture", "Models find passages and draft answers. Fixed rules compare company facts.")
+    page_header(st, "Architecture", "")
+    left, right = st.columns(2, gap="large")
+    with left:
+        st.subheader("Data Sources")
+        st.markdown("- **Documents** · 9 official PDFs containing 721 pages.\n"
+                    "- **External API** · TED, with 300 saved notices and live search.\n"
+                    "- **Structured database** · SQLite for tenders, requirements and company profiles.")
+    with right:
+        st.subheader("AI Pipeline")
+        st.markdown("- **Embedding** · MiniLM converts text into searchable vectors stored in Chroma.\n"
+                    "- **Retrieval** · Hybrid search, parent page retrieval and reranking.\n"
+                    "- **Generation** · Qwen2.5-3B produces answers with source citations.\n"
+                    "- **Fine-tuning** · A trained LoRA adapter extracts structured requirements.")
     _legend((("Model", BLUE), ("Rules, search and storage", GRAY)))
     st.markdown(_architecture_svg(), unsafe_allow_html=True)
-    with details(st, "Details"):
-        st.subheader("Why these parts")
-        f = _load(FACTS, "Model names")
-        summary = _load(SUMMARY, "Training details")
-        if f and summary:
-            model = summary["training"]["base_model"].removesuffix("-Instruct")
-            table(st, ("Part", "What we use", "Why", "Known weakness"), [
-                ("Embedding", f["embedding"], "Small and fast on a local CPU.",
-                 "Weaker on Turkish text and long pages."),
-                ("Search", "BM25 + dense search with rank fusion", "Matches exact terms and similar wording.",
-                 "Similar tenders can get mixed together."),
-                ("Storage", "SQLite + Chroma", "SQLite stores records. Chroma stores vectors for search.",
-                 "The local database has no live sharing."),
-                ("Reranker", f"{f['reranker']}, fused with the search rank", "Checks each passage against the question.",
-                 "Alone it ranked the first match lower. Fused, it is a second check that did not lower top-three recall."),
-                ("Language model", f"{model} in {f['bits']}-bit", "Fits on a local GPU with limited memory.",
-                 "It can miss details or invent them."),
-                ("Fine-tuning", "LoRA adapter", "Teaches the model to extract structured requirements.",
-                 "A valid format can still hide a missed condition."),
-                ("Decision engine", "Fixed rules", "Applies the same checks to current and proposed facts.",
-                 "It cannot verify that a source is true."),
-            ], widths=(17, 24, 29, 30))
-        _sources(ARCH)
+    st.subheader("Decision Engine")
+    st.write("Deterministic rules compare current and hypothetical company facts with examined tender requirements.")
+    if show_details():
+        with details(st, "Details"):
+            st.subheader("Why these parts")
+            f = _load(FACTS, "Model names")
+            summary = _load(SUMMARY, "Training details")
+            if f and summary:
+                model = summary["training"]["base_model"].removesuffix("-Instruct")
+                table(st, ("Part", "What we use", "Why", "Known weakness"), [
+                    ("Embedding", f["embedding"], "Small and fast on a local CPU.",
+                     "Weaker on Turkish text and long pages."),
+                    ("Search", "BM25 + dense search with rank fusion", "Matches exact terms and similar wording.",
+                     "Similar tenders can get mixed together."),
+                    ("Storage", "SQLite + Chroma", "SQLite stores records. Chroma stores vectors for search.",
+                     "The local database has no live sharing."),
+                    ("Reranker", f"{f['reranker']}, fused with the search rank", "Checks each passage against the question.",
+                     "Alone it ranked the first match lower. Fused, it is a second check that did not lower top-three recall."),
+                    ("Language model", f"{model} in {f['bits']}-bit", "Fits on a local GPU with limited memory.",
+                     "It can miss details or invent them."),
+                    ("Fine-tuning", "LoRA adapter", "Teaches the model to extract structured requirements.",
+                     "A valid format can still hide a missed condition."),
+                    ("Decision engine", "Fixed rules", "Applies the same checks to current and proposed facts.",
+                     "It cannot verify that a source is true."),
+                ], widths=(17, 24, 29, 30))
+            _sources(ARCH)
 
 
 def _limitations_page():
-    page_header(st, "Limitations", "")
+    page_header(st, "Limitations", "Responsible AI and Future Improvements")
     st.markdown(
         "- **Prototype** · An academic demo. It gives no legal advice or eligibility decision.\n"
         "- **Small tests** · The test sets are small. Most were used during development; one small set used unused tenders.\n"
@@ -247,17 +268,21 @@ def _limitations_page():
         "- **Small models** · They can miss conditions or invent facts.\n"
         "- **Check the source** · A person must check the source page before acting on a result."
     )
-    with details(st, "Details"):
-        table(st, ("Limit", "What it means"), [
-            ("Prototype", "This is an academic prototype. It gives no legal advice, eligibility decision or prediction of winning."),
-            ("Small tests", "Most test sets were used during development. One test used ten unused EU tenders."),
-            ("Correct citations", "A correct citation can accompany a wrong answer."),
-            ("Reranking and small models", "Reranking alone lowered the average ranking score. Fused with the search rank it helped 2 of 19 test questions, lost 1 and left top-three recall unchanged. Small models can miss alternatives or invent facts."),
-            ("Privacy", "The demo runs locally with public documents and synthetic company data. It sends no company data to a cloud model."),
-            ("Responsible use", "Missing facts stay Unknown. Fixed rules compare the facts. Check the source pages and review draft requirements before relying on them."),
-        ], widths=(26, 74))
-        _sources("docs/PRD.md", ARCH, RUN, "docs/validation/STAGE22-QA.md",
-                 "docs/validation/FINE-TUNING-PAIRED-2026-12-19.md")
+    st.subheader("Final Message")
+    st.write("TenderAI demonstrates how advanced RAG, generative-model fine-tuning and structured data "
+             "can be integrated into a practical tender intelligence application.")
+    if show_details():
+        with details(st, "Details"):
+            table(st, ("Limit", "What it means"), [
+                ("Prototype", "This is an academic prototype. It gives no legal advice, eligibility decision or prediction of winning."),
+                ("Small tests", "Most test sets were used during development. One test used ten unused EU tenders."),
+                ("Correct citations", "A correct citation can accompany a wrong answer."),
+                ("Reranking and small models", "Reranking alone lowered the average ranking score. Fused with the search rank it helped 2 of 19 test questions, lost 1 and left top-three recall unchanged. Small models can miss alternatives or invent facts."),
+                ("Privacy", "The demo runs locally with public documents and synthetic company data. It sends no company data to a cloud model."),
+                ("Responsible use", "Missing facts stay Unknown. Fixed rules compare the facts. Check the source pages and review draft requirements before relying on them."),
+            ], widths=(26, 74))
+            _sources("docs/PRD.md", ARCH, RUN, "docs/validation/STAGE22-QA.md",
+                     "docs/validation/FINE-TUNING-PAIRED-2026-12-19.md")
 
 
 def _retrieval():
@@ -292,27 +317,31 @@ def _chunking_tab():
         return
     groups = [("Dense search", "dense_fixed", "dense_section"),
               ("Hybrid + page + reranking", RERANK, "hybrid_parent_rerank_section")]
-    st.subheader("Sections ranked the first match higher. Fixed chunks found more pages.")
+    st.subheader("Comparing Two Chunking Strategies")
+    st.write("Fixed-size chunks use 900 characters with 150-character overlap. "
+             "Section-based chunks follow the document's paragraph structure.")
     _, fixed, section = groups[1]
     _pairs([("First correct page ranks higher (MRR@5)", data[section]["mrr@5"], data[fixed]["mrr@5"]),
             ("More correct pages found (Recall@5)", data[section]["recall@5"], data[fixed]["recall@5"])],
            ("Sections", "Fixed chunks"), x_title="Higher is better")
-    st.write("We kept fixed chunks because they find more correct pages.")
+    st.write("We selected fixed-size chunking because it retrieved more relevant evidence pages "
+             "in the earlier full-pipeline experiment.")
     _current_app([("dense_fixed", "dense, fixed chunks"), ("dense_section", "dense, section chunks")])
     _sample(data)
-    with details(st, "Details"):
-        finding(st, f"Fixed chunks of {f['fixed']} characters overlap by {f['overlap']}. "
-                f"Sections follow paragraphs up to {f['section']} characters.",
-                "Sections won on rank in both searches. Fixed chunks found more correct pages in the top five.",
-                "We kept fixed chunks for better recall and overlap at the edges. You can still select sections.")
-        st.markdown("**Dense search and hybrid search, all chunk types**")
-        table(st, ("Search", "Chunk type", "Chunks", "MRR@5", "Recall@5"), [
-            (name, kind.title(), f"{f['chunks'][kind]:,}", f"{data[key]['mrr@5']:.3f}",
-             f"{data[key]['recall@5']:.3f}") for name, fixed_key, section_key in groups
-            for kind, key in (("fixed", fixed_key), ("section", section_key))
-        ])
-        st.write("**Trade-off** · We tested the final hybrid search with a procedure filter only on fixed chunks.")
-        _sources(RAG + "retrieval_summary.json", RUN, "core/ingestion/pipeline.py", "app/flow_page.py")
+    if show_details():
+        with details(st, "Details"):
+            finding(st, f"Fixed chunks of {f['fixed']} characters overlap by {f['overlap']}. "
+                    f"Sections follow paragraphs up to {f['section']} characters.",
+                    "Sections won on rank in both searches. Fixed chunks found more correct pages in the top five.",
+                    "We kept fixed chunks for better recall and overlap at the edges. You can still select sections.")
+            st.markdown("**Dense search and hybrid search, all chunk types**")
+            table(st, ("Search", "Chunk type", "Chunks", "MRR@5", "Recall@5"), [
+                (name, kind.title(), f"{f['chunks'][kind]:,}", f"{data[key]['mrr@5']:.3f}",
+                 f"{data[key]['recall@5']:.3f}") for name, fixed_key, section_key in groups
+                for kind, key in (("fixed", fixed_key), ("section", section_key))
+            ])
+            st.write("**Trade-off** · We tested the final hybrid search with a procedure filter only on fixed chunks.")
+            _sources(RAG + "retrieval_summary.json", RUN, "core/ingestion/pipeline.py", "app/flow_page.py")
 
 
 def _document_names(documents):
@@ -366,68 +395,81 @@ def _reranking_tab():
         return
     rows = {row["id"]: row for row in app["rows"]}
     up, down, same = _app_moves(cases)
-    st.subheader(f"Fused reranking helped {len(up)} questions, lost {len(down)} and left top-three recall unchanged")
+    st.subheader("Evaluating Cross-Encoder Reranking")
     choices = ((NO_RERANKER, "No reranker"), (RERANKER_ALONE, "Reranker alone"), (FUSED, "Fused, app default"))
     st.altair_chart(_bar_chart([dict(label=name, value=rows[key]["mrr@5"], chosen=key == FUSED)
                                 for key, name in choices], "MRR@5 (higher is better)"), width="stretch")
-    st.write(f"We keep the fused reranker as a second check: top-three recall stayed at "
-             f"{rows[FUSED]['recall@3']:.3f}. It does not improve results overall, and the reranker alone ranks "
-             "the first correct page lower.")
+    st.write(f"We tested search results with and without a cross-encoder. Reranking alone reduced MRR@5 "
+             f"from {rows[NO_RERANKER]['mrr@5']:.3f} to {rows[RERANKER_ALONE]['mrr@5']:.3f}.")
+    st.write(f"Rank fusion achieved {rows[FUSED]['mrr@5']:.3f} MRR@5 and preserved Recall@3 at "
+             f"{rows[FUSED]['recall@3']:.1%}. It helped {len(up)} questions and worsened {len(down)}.")
+    st.write("We retained fused reranking as an additional relevance check, with mixed experimental results.")
     st.caption(f"{app['questions']} questions with known correct pages, used while improving the search. "
                "This small set cannot show how other tenders will rank.")
-    with details(st, "Details"):
-        finding(st, "A cross-encoder scores each candidate page against the question. We compared it alone and "
-                    "fused with the search rank (reciprocal rank fusion, k=60).",
-                f"Fused: {len(up)} questions improved, {len(down)} got worse and {len(same)} stayed the same. "
-                f"Top-five recall: {rows[NO_RERANKER]['recall@5']:.3f} without the reranker, "
-                f"{rows[FUSED]['recall@5']:.3f} with it.",
-                "The app uses the fused order. The sample is 19 questions used during development, so treat the "
-                "result as a small check, not as proof of better ranking.")
-        table(st, ("Configuration", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
-            (name, f"{rows[key]['recall@3']:.3f}", f"{rows[key]['recall@5']:.3f}",
-             f"{rows[key]['mrr@5']:.3f}", f"{rows[key]['median_seconds']:.2f}")
-            for key, name in choices])
-        st.markdown("**Questions whose order changed**")
-        _app_examples(cases)
-        st.markdown("**Other rerankers tried**")
-        tried = app["tried_models"]
-        table(st, ("Reranker", "How it was used", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
-            (r["model"], r["row"], f"{r['recall@3']:.3f}", f"{r['recall@5']:.3f}", f"{r['mrr@5']:.3f}",
-             f"{r['median_seconds']:.2f}") for r in tried["rows"]])
-        st.caption(f"Checked on the same questions ({tried['model_checked_on']}, {tried['device']}), revision "
-                   f"{tried['rows'][0]['revision'][:7]}. The app does not run these models.")
-        data = _retrieval()
-        if data:
-            st.markdown("**Earlier run, 13 December 2026 (before the current search code)**")
-            _rank_table(data, [(f"No filter · {step}", key) for step, key in (("Before", PARENT), ("After", RERANK))])
-        _sources(APP, APP_CASES, RAG + "retrieval_summary.json", RAG + "retrieval_per_case.jsonl",
-                 "scripts/run_app_retrieval_eval.py", "core/retrieval/search.py", "docs/SOURCE_DOCUMENTS.json")
+    if show_details():
+        with details(st, "Details"):
+            finding(st, "A cross-encoder scores each candidate page against the question. We compared it alone and "
+                        "fused with the search rank (reciprocal rank fusion, k=60).",
+                    f"Fused: {len(up)} questions improved, {len(down)} got worse and {len(same)} stayed the same. "
+                    f"Top-five recall: {rows[NO_RERANKER]['recall@5']:.3f} without the reranker, "
+                    f"{rows[FUSED]['recall@5']:.3f} with it.",
+                    "The app uses the fused order. The sample is 19 questions used during development, so treat the "
+                    "result as a small check, not as proof of better ranking.")
+            table(st, ("Configuration", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
+                (name, f"{rows[key]['recall@3']:.3f}", f"{rows[key]['recall@5']:.3f}",
+                 f"{rows[key]['mrr@5']:.3f}", f"{rows[key]['median_seconds']:.2f}")
+                for key, name in choices])
+            st.markdown("**Questions whose order changed**")
+            _app_examples(cases)
+            st.markdown("**Other rerankers tried**")
+            tried = app["tried_models"]
+            table(st, ("Reranker", "How it was used", "Recall@3", "Recall@5", "MRR@5", "Median seconds"), [
+                (r["model"], r["row"], f"{r['recall@3']:.3f}", f"{r['recall@5']:.3f}", f"{r['mrr@5']:.3f}",
+                 f"{r['median_seconds']:.2f}") for r in tried["rows"]])
+            st.caption(f"Checked on the same questions ({tried['model_checked_on']}, {tried['device']}), revision "
+                       f"{tried['rows'][0]['revision'][:7]}. The app does not run these models.")
+            data = _retrieval()
+            if data:
+                st.markdown("**Earlier run, 13 December 2026 (before the current search code)**")
+                _rank_table(data, [(f"No filter · {step}", key) for step, key in (("Before", PARENT), ("After", RERANK))])
+            _sources(APP, APP_CASES, RAG + "retrieval_summary.json", RAG + "retrieval_per_case.jsonl",
+                     "scripts/run_app_retrieval_eval.py", "core/retrieval/search.py", "docs/SOURCE_DOCUMENTS.json")
 
 
 def _retrieval_tab():
     data = _retrieval()
     if not data:
         return
-    st.subheader("Hybrid search improved ranking. The procedure filter helped further.")
+    st.subheader("Improving Document Retrieval")
+    st.markdown("- Hybrid search combines semantic similarity with exact keyword matching.\n"
+                "- Parent page retrieval provides additional context to the language model.\n"
+                "- Procedure filtering helps keep evidence within the selected tender.")
     configs = [("Dense search", "dense_fixed"), ("+ Hybrid search", "hybrid_fixed"),
                ("+ Parent page context", PARENT), ("+ Procedure filter", SCOPE)]
     st.altair_chart(_bar_chart([dict(label=name, value=data[key]["mrr@5"], chosen=key == SCOPE)
                                 for name, key in configs], "MRR@5 (higher is better)"), width="stretch")
     st.write("We use hybrid search with full pages and a procedure filter.")
+    app = _load(APP, "Current app settings")
+    if app:
+        rows = {r["id"]: r for r in app["rows"]}
+        st.write(f"**Final app settings** · Recall@3 increased from {rows['dense_fixed']['recall@3']:.1%} "
+                 f"to {rows[FUSED]['recall@3']:.1%} on {app['questions']} development questions.")
+    st.write("The chart shows the earlier Run 2 MRR@5 comparison.")
     _current_app([(NO_RERANKER, "hybrid + parent page + criterion focus, no reranker")])
     _sample(data)
-    with details(st, "Details"):
-        finding(st, "Dense search finds similar wording. We added BM25 for exact terms and numbers, then full pages and a procedure filter.",
-                "Hybrid search improved rank. Full pages kept the same order but gave the model conditions split across chunks.",
-                "Use hybrid search with full pages and a filter. Similar wording in another tender can lead to a wrong answer.")
-        _rank_table(data, configs, first=True)
-        predictions = _load(RAG + "generation_predictions.jsonl", "Recorded answers")
-        if predictions:
-            wrong = next(r for r in predictions if r["config"] == RERANK and r["id"] == "D02"
-                         and r["prompt"] == "advanced")
-            st.write(f"**{wrong['id']} · EuroHPC turnover** · Without the filter, the model used another tender’s "
-                     f"{wrong['answer']}. This example used a reranked list.")
-        _sources(RAG + "retrieval_summary.json", RAG + "generation_predictions.jsonl", RUN)
+    if show_details():
+        with details(st, "Details"):
+            finding(st, "Dense search finds similar wording. We added BM25 for exact terms and numbers, then full pages and a procedure filter.",
+                    "Hybrid search improved rank. Full pages kept the same order but gave the model conditions split across chunks.",
+                    "Use hybrid search with full pages and a filter. Similar wording in another tender can lead to a wrong answer.")
+            _rank_table(data, configs, first=True)
+            predictions = _load(RAG + "generation_predictions.jsonl", "Recorded answers")
+            if predictions:
+                wrong = next(r for r in predictions if r["config"] == RERANK and r["id"] == "D02"
+                             and r["prompt"] == "advanced")
+                st.write(f"**{wrong['id']} · EuroHPC turnover** · Without the filter, the model used another tender’s "
+                         f"{wrong['answer']}. This example used a reranked list.")
+            _sources(RAG + "retrieval_summary.json", RAG + "generation_predictions.jsonl", RUN)
 
 
 def _prompt_values(data, config=SCOPE):
@@ -472,39 +514,42 @@ def _prompts_tab():
     if not scoped or not reranked:
         st.info("The prompt comparison is unavailable.")
         return
-    st.subheader("The advanced prompt cited more correct pages but covered fewer answer points")
+    st.subheader("Improving Answer Reliability")
     _pairs([(name, scoped["baseline"][key], scoped["advanced"][key])
             for name, key in (("Correct page cited · higher is better", "cites"),
                               ("Unsupported citation · lower is better", "unsupported"))],
            ("Baseline", "Advanced"), percent=True)
-    st.write("The advanced prompt cites better, but its answers cover fewer expected points.")
+    st.write("We evaluated baseline and advanced prompts on the same 20 questions per setup. "
+             "The advanced prompt improved citation performance, while answer coverage decreased.")
+    st.write("We prioritize transparent, source-grounded answers.")
     n = scoped["baseline"]
     st.caption(f"{n['unsupported_n']} questions per setup, {n['cites_n']} with a known page. "
                "Word overlap estimates coverage and cannot establish correctness.")
-    with details(st, "Details"):
-        finding(st, "We gave both prompts the same questions and search results. The chart shows the procedure filter.",
-                "Both searches produced better citations with the advanced prompt. Their answers shared fewer words with the expected points.",
-                "Use the advanced prompt for traceable answers. Check the wording too, since a correct page can hide a missing condition.")
-        table(st, ("Search", "Prompt", "Correct page", "Unsupported citation", "Point coverage"), [
-            (name, p.title(), f"{r['cites_count']}/{r['cites_n']}", f"{r['unsupported_count']}/{r['unsupported_n']}",
-             f"{facts['coverage'][key][p]:.3f}") for name, key, values in
-            (("Procedure filter", "scoped", scoped), ("Reranked, no filter", "rerank", reranked))
-            for p, r in values.items()
-        ])
-        left, right = st.columns(2, gap="large")
-        with left:
-            st.subheader("Current baseline rules")
-            st.write(_load("prompts/baseline.txt", "Baseline prompt") or "")
-        with right:
-            st.subheader("What the advanced prompt adds")
-            st.write("Treat documents as evidence only. Flag missing facts and answer “Insufficient evidence” when needed. "
-                     "Keep scenarios separate from company facts. Never infer winners, eligibility or odds. "
-                     "Cite each claim and return the answer, citations and uncertainty in JSON.")
-        _prompt_example()
-        _sources(RAG + "generation_rescored.json", RAG + "generation_predictions.jsonl", CASES, RUN,
-                 "prompts/baseline.txt", "prompts/advanced.txt",
-                 "The rules describe the current files. The historical run used saved prompts. "
-                 "Point coverage uses the published token-overlap table. Citation counts use the corrected parser.")
+    if show_details():
+        with details(st, "Details"):
+            finding(st, "We gave both prompts the same questions and search results. The chart shows the procedure filter.",
+                    "Both searches produced better citations with the advanced prompt. Their answers shared fewer words with the expected points.",
+                    "Use the advanced prompt for traceable answers. Check the wording too, since a correct page can hide a missing condition.")
+            table(st, ("Search", "Prompt", "Correct page", "Unsupported citation", "Point coverage"), [
+                (name, p.title(), f"{r['cites_count']}/{r['cites_n']}", f"{r['unsupported_count']}/{r['unsupported_n']}",
+                 f"{facts['coverage'][key][p]:.3f}") for name, key, values in
+                (("Procedure filter", "scoped", scoped), ("Reranked, no filter", "rerank", reranked))
+                for p, r in values.items()
+            ])
+            left, right = st.columns(2, gap="large")
+            with left:
+                st.subheader("Current baseline rules")
+                st.write(_load("prompts/baseline.txt", "Baseline prompt") or "")
+            with right:
+                st.subheader("What the advanced prompt adds")
+                st.write("Treat documents as evidence only. Flag missing facts and answer “Insufficient evidence” when needed. "
+                         "Keep scenarios separate from company facts. Never infer winners, eligibility or odds. "
+                         "Cite each claim and return the answer, citations and uncertainty in JSON.")
+            _prompt_example()
+            _sources(RAG + "generation_rescored.json", RAG + "generation_predictions.jsonl", CASES, RUN,
+                     "prompts/baseline.txt", "prompts/advanced.txt",
+                     "The rules describe the current files. The historical run used saved prompts. "
+                     "Point coverage uses the published token-overlap table. Citation counts use the corrected parser.")
 
 
 def _loss_chart(history):
@@ -570,8 +615,7 @@ def _fine_tuning_tab():
     paired, t, method = data["paired_real_development"], data["training"], data["method_f"]
     models = [("Base model", paired["base"]), ("Fine-tuned", paired["fine_tuned"]),
               ("Fine-tuned + two-step extraction", method)]
-    st.subheader(f"Fine-tuning raised Core F1 from {paired['base']['core_f1']:.0f}% to "
-                 f"{paired['fine_tuned']['core_f1']:.0f}%; two-step extraction reached {method['core_f1']:.0f}%")
+    st.subheader("Training a Domain-Specific Generative Model")
     st.altair_chart(_bar_chart([dict(label=name, value=model["core_f1"] / 100, chosen=model is method)
                                 for name, model in models], percent=True), width="stretch")
     st.write("Core F1 balances correct extracted conditions against the required ones found. Higher is better.")
@@ -580,34 +624,39 @@ def _fine_tuning_tab():
         st.markdown("**Training and validation loss** (lower is better)")
         _legend((("Training", GRAY), ("Validation", BLUE)))
         st.altair_chart(_loss_chart(history), width="stretch")
-    st.write(f"Setup: {t['base_model']} with {t['quantization']}, trained on {t['training_examples']:,} "
-             f"synthetic examples in {round(t['seconds'] / 60)} minutes on an {t['gpu']} {t['gpu_gb']} GB GPU.")
+    st.write(f"Base model: {t['base_model']}. Method: {t['quantization']}. "
+             f"Dataset: {t['training_examples']:,} training and {t['validation_examples']} validation examples, "
+             f"all synthetic. Training: {t['epochs']} epochs on an {t['gpu']} {t['gpu_gb']} GB GPU.")
+    st.write(f"Fine-tuning raised Core F1 from {paired['base']['core_f1']:.2f}% to "
+             f"{paired['fine_tuned']['core_f1']:.2f}% on {paired['n']} development excerpts. "
+             f"Two-step extraction reached {method['core_f1']:.2f}%.")
     st.caption(f"{paired['n']} real excerpts, inspected during development.")
     heldout = _heldout()
     if heldout:
         core = {key: heldout["items"][key]["core_f1"] for key in ("base", "fine_tuned", "two_step_enforced")}
         st.write(f"On 36 clauses from unused tenders (same method): base {core['base']:.1%}, "
                  f"fine-tuned {core['fine_tuned']:.1%}, two-step {core['two_step_enforced']:.1%} Core F1.")
-    with details(st, "Details"):
-        finding(st, "We compared the same model with and without a trained adapter, then changed how it extracts conditions.",
-                "Training improved the score. The next gain came from finding evidence first and enforcing the output format in a second step.",
-                "We chose the two-step method for its higher Core F1 and valid format. It uses the same trained adapter.")
-        fields = ("core_f1", "precision", "recall", "exact_match", "schema_validity", "field_f1")
-        table(st, ("Model", "Core F1", "Precision", "Recall", "Exact match", "Valid format", "Field F1"),
-              [(name, *(f"{model[key]:.2f}%" for key in fields)) for name, model in models], widths=(24, 12, 13, 12, 14, 14, 11))
-        st.caption("Precision counts the share of extracted conditions that were right. Recall counts the share "
-                   "of required conditions found. Field F1 checks which facts the model selected. Exact match requires "
-                   "the whole extraction to agree with the reference. A valid format alone does not show whether the conditions are correct.")
-        if history:
-            st.caption("These examples are synthetic. Low loss does not prove accuracy on real tenders.")
-        _training_setup(t, paired["n"])
-        _alternatives(data)
-        _sources("E: Evidence first · G: Evidence reminder · H: Reminder and format check · "
-                 "V7-A: New model · V7-B: More training",
-                 paired["source"], method["source"], t["source"], data["retraining"]["source"], RUN,
-                 "results/v5/training_history.json · training_log.json, excluding the final reloaded checkpoint",
-                 "training_spec.json · run_info.json · results/v5/summary.json",
-                 f"Training loss {t['training_loss']:.7f}. Best validation loss {t['best_validation_loss']:.8f}.")
+    if show_details():
+        with details(st, "Details"):
+            finding(st, "We compared the same model with and without a trained adapter, then changed how it extracts conditions.",
+                    "Training improved the score. The next gain came from finding evidence first and enforcing the output format in a second step.",
+                    "We chose the two-step method for its higher Core F1 and valid format. It uses the same trained adapter.")
+            fields = ("core_f1", "precision", "recall", "exact_match", "schema_validity", "field_f1")
+            table(st, ("Model", "Core F1", "Precision", "Recall", "Exact match", "Valid format", "Field F1"),
+                  [(name, *(f"{model[key]:.2f}%" for key in fields)) for name, model in models], widths=(24, 12, 13, 12, 14, 14, 11))
+            st.caption("Precision counts the share of extracted conditions that were right. Recall counts the share "
+                       "of required conditions found. Field F1 checks which facts the model selected. Exact match requires "
+                       "the whole extraction to agree with the reference. A valid format alone does not show whether the conditions are correct.")
+            if history:
+                st.caption("These examples are synthetic. Low loss does not prove accuracy on real tenders.")
+            _training_setup(t, paired["n"])
+            _alternatives(data)
+            _sources("E: Evidence first · G: Evidence reminder · H: Reminder and format check · "
+                     "V7-A: New model · V7-B: More training",
+                     paired["source"], method["source"], t["source"], data["retraining"]["source"], RUN,
+                     "results/v5/training_history.json · training_log.json, excluding the final reloaded checkpoint",
+                     "training_spec.json · run_info.json · results/v5/summary.json",
+                     f"Training loss {t['training_loss']:.7f}. Best validation loss {t['best_validation_loss']:.8f}.")
 
 
 QA_COLORS = {"Fully correct": BLUE, "Partly correct": "#9BC8CE",
@@ -686,66 +735,71 @@ def _answer_quality_tab():
     notices, long_docs = later["notice_set"], later["long_documents"]
     def full(block, i):
         return block["versions"][i]["F"]
-    st.subheader(f"Fully correct answers rose from {first['F']} to {final['F']} out of {progress['n']}")
+    st.subheader("Evaluating the Complete System")
     _legend(QA_COLORS.items())
     st.altair_chart(_qa_chart(data), width="stretch")
-    st.write(f"Wrong answers fell from {first['W']} to {final['W']}. "
+    st.write(f"Fully correct answers rose from {first['F']} to {final['F']} out of {progress['n']} "
+             f"development questions. Wrong answers fell from {first['W']} to {final['W']}. "
              f"The final version did better on later notices ({full(notices,-2)} to {full(notices,-1)} of "
              f"{notices['n']}), which is why we chose it over the version with {previous['F']} fully correct answers.")
     st.caption("The questions were used during development. An AI assistant proposed the grades and the team checked them.")
     heldout = _heldout()
     if heldout:
         _heldout_summary(heldout)
-    with details(st, "Details"):
-        if heldout:
-            _heldout_details(heldout)
-        finding(st, f"{len(versions)} versions on the same {progress['n']} questions.",
-                f"Fully correct answers rose from {first['F']} to {final['F']}. Wrong answers fell from {first['W']} to {final['W']}.",
-                f"We chose the final version. It scored lower here ({previous['F']} to {final['F']}) but improved on later notices "
-                f"({full(notices,-2)} to {full(notices,-1)} of {notices['n']}) and held steady on long documents "
-                f"({full(long_docs,-1)} of {long_docs['n']}).")
-        st.markdown("**Later documents**")
-        table(st, ("Set", "Previous version", "Final version"), [
-            (f"{block['documents']} {name}", f"{full(block,-2)} / {block['n']}", f"{full(block,-1)} / {block['n']}")
-            for block, name in ((notices, "notices"), (long_docs, "long tender documents"))
-        ])
-        st.caption(f"We had already examined the {notices['n']} questions on later notices when we scored the final version.")
-        early = data["first_system"]
-        st.write(f"On a different earlier set of {early['n']} questions, the first system scored "
-                 f"{full(early,0)} fully correct answers and the document knowledge base scored {full(early,1)}.")
-        st.markdown("**Read these numbers with care**")
-        st.write(f"The system knew which document to search. It gave a wrong answer to {progress['wrong_absent']} "
-                 f"of the {progress['absent']} questions with no answer in the document.")
-        st.write("In the GPU demo, “Use the generative model directly” is on by default, so the language model answers "
-                 "and skips the measured final version. With it off, or in CPU mode, the app tries the final verification path first.")
-        table(st, ("Version", "Stage", "Source"), [(v["name"], v["stage"], v["source"]) for v in versions])
-        st.caption("The first row comes from a local provisional score file. These live checks use current evidence and do not replay saved answers.")
-        for block in (progress, notices, early):
-            st.caption(block["source"])
-        st.caption("app/flow_page.py · app/answer_panel.py · app/live_scoped_qa.py")
+    if show_details():
+        with details(st, "Details"):
+            if heldout:
+                _heldout_details(heldout)
+            finding(st, f"{len(versions)} versions on the same {progress['n']} questions.",
+                    f"Fully correct answers rose from {first['F']} to {final['F']}. Wrong answers fell from {first['W']} to {final['W']}.",
+                    f"We chose the final version. It scored lower here ({previous['F']} to {final['F']}) but improved on later notices "
+                    f"({full(notices,-2)} to {full(notices,-1)} of {notices['n']}) and held steady on long documents "
+                    f"({full(long_docs,-1)} of {long_docs['n']}).")
+            st.markdown("**Later documents**")
+            table(st, ("Set", "Previous version", "Final version"), [
+                (f"{block['documents']} {name}", f"{full(block,-2)} / {block['n']}", f"{full(block,-1)} / {block['n']}")
+                for block, name in ((notices, "notices"), (long_docs, "long tender documents"))
+            ])
+            st.caption(f"We had already examined the {notices['n']} questions on later notices when we scored the final version.")
+            early = data["first_system"]
+            st.write(f"On a different earlier set of {early['n']} questions, the first system scored "
+                     f"{full(early,0)} fully correct answers and the document knowledge base scored {full(early,1)}.")
+            st.markdown("**Read these numbers with care**")
+            st.write(f"The system knew which document to search. It gave a wrong answer to {progress['wrong_absent']} "
+                     f"of the {progress['absent']} questions with no answer in the document.")
+            st.write("In the GPU demo, “Use the generative model directly” is on by default, so the language model answers "
+                     "and skips the measured final version. With it off, or in CPU mode, the app tries the final verification path first.")
+            table(st, ("Version", "Stage", "Source"), [(v["name"], v["stage"], v["source"]) for v in versions])
+            st.caption("The first row comes from a local provisional score file. These live checks use current evidence and do not replay saved answers.")
+            for block in (progress, notices, early):
+                st.caption(block["source"])
+            st.caption("app/flow_page.py · app/answer_panel.py · app/live_scoped_qa.py")
 
 
 def _examples_tab():
     examples = _load("results/examples.json", "Examples")
     if not examples:
         return
-    st.subheader("What works and what fails")
+    st.subheader("Understanding Successes and Failures")
+    st.write("These examples show correctly retrieved financial requirements, improved structured extraction, "
+             "and incomplete or unsupported model outputs.")
     by_id = {r["id"]: r for r in examples}
     table(st, ("Outcome", "Question or excerpt", "System output", "Correct answer"), [
         (r["outcome"], r["question"], r["output"], r["correct"])
         for r in (by_id[key] for key in EXAMPLE_IDS)
     ], widths=(14, 26, 30, 30), highlight=GOOD_OUTCOMES, alert=FAILED_OUTCOMES)
     st.caption("These examples come from different runs. They illustrate individual cases and cannot estimate accuracy.")
-    with details(st, "Details"):
-        finding(st, "Recorded answers and extracted conditions against their source pages.",
-                "The model found some thresholds but also missed an alternative and named a winner without evidence.",
-                "Show the source for review. Check whether search found the page that answers the question.")
-        table(st, ("Outcome", "Question or excerpt", "System output", "Correct answer", "Why"), [
-            (r["outcome"], r["question"], r["output"], r["correct"], r["why"]) for r in examples
-        ], widths=(14, 21, 24, 21, 20), highlight=GOOD_OUTCOMES, alert=FAILED_OUTCOMES)
-        st.write("Answers are excerpts. Structured model outputs are shown in plain English.")
-        table(st, ("Example", "Source", "Record"), [(r["id"], r["source"], r["record"]) for r in examples],
-              widths=(15, 45, 40))
+    if show_details():
+        with details(st, "Details"):
+            finding(st, "Recorded answers and extracted conditions against their source pages.",
+                    "The model found some thresholds but also missed an alternative and named a winner without evidence.",
+                    "Show the source for review. Check whether search found the page that answers the question.")
+            table(st, ("Outcome", "Question or excerpt", "System output", "Correct answer", "Why"), [
+                (r["outcome"], r["question"], r["output"], r["correct"], r["why"]) for r in examples
+            ], widths=(14, 21, 24, 21, 20), highlight=GOOD_OUTCOMES, alert=FAILED_OUTCOMES)
+            st.write("Answers are excerpts. Structured model outputs are shown in plain English.")
+            table(st, ("Example", "Source", "Record"), [(r["id"], r["source"], r["record"]) for r in examples],
+                  widths=(15, 45, 40))
 
 
 def render(st, page="Results"):

@@ -108,6 +108,7 @@ class ExtractionPresetTests(unittest.TestCase):
             return False
 
     @unittest.skipUnless(importlib.util.find_spec('streamlit'), 'streamlit is not installed')
+    @patch.dict('os.environ', {'TENDERAI_ADDITIONAL_TOOLS': '1'})
     def test_missing_v3_is_disabled_and_base_only_is_available(self):
         from app import extraction_page
         with tempfile.TemporaryDirectory() as temp, patch.object(extraction_page, 'V3_ADAPTER', temp):

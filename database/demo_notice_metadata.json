@@ -1,0 +1,54 @@
+[
+  {
+    "procedure_id": "EUROHPC/2026/OP/0004",
+    "official_reference": "EUROHPC/2026/OP/0004",
+    "notice_number": "172873-2026",
+    "title": "Acquisition, Development, Hosting and Support of the EuroHPC JU Access Calls Peer-Review Platform",
+    "buyer": "European High-Performance Computing Joint Undertaking",
+    "buyer_country": "Luxembourg",
+    "published": "2026-03-12",
+    "deadline": "2026-05-13 17:00 CEST",
+    "estimated_value_eur": 1800000,
+    "notice_url": "https://ted.europa.eu/en/notice/-/detail/172873-2026",
+    "xml_url": "https://ted.europa.eu/en/notice/172873-2026/xml",
+    "deadline_source": "https://www.eurohpc-ju.europa.eu/eurohpc-peer-review-platform-0_en",
+    "document_sources": {
+      "56950d230faf8e176b8c0d7c5f79fb8d5314593c8a8f8856f50fbc8a1c5a7729": "https://www.eurohpc-ju.europa.eu/document/download/315d19b1-1816-4464-88d2-b3e61047674f_en?filename=Tender+Specifications+-+Administrative+Part.pdf",
+      "522a82f6adc499d03ec00c1d97845a30c3cc9f4d84bf077f5dceb4f4191eb6cc": "https://www.eurohpc-ju.europa.eu/document/download/7ac44b38-89f7-44c8-bf35-5da82dc39c89_en?filename=Tender+Specifications-Technical+Part.pdf"
+    },
+    "deadline_note": "Deadline on the buyer's procedure page. The original competition notice listed 30 April 2026."
+  },
+  {
+    "procedure_id": "EUSPA/OP/04/25",
+    "official_reference": "EUSPA/PRG/2025/OP/0008",
+    "notice_number": "779608-2025",
+    "title": "Provision of ICT Support Services to the European Union Agency for the Space Programme",
+    "buyer": "European Union Agency for the Space Programme",
+    "buyer_country": "Czechia",
+    "published": "2025-11-25",
+    "deadline": "2026-02-03",
+    "estimated_value_eur": 40000000,
+    "notice_url": "https://ted.europa.eu/en/notice/-/detail/779608-2025",
+    "xml_url": "https://ted.europa.eu/en/notice/779608-2025/xml",
+    "deadline_source": "https://www.euspa.europa.eu/opportunities/procurement-grants/procurements/euspaop0425-ict-support-services",
+    "document_sources": {
+      "12e49df2b1c4b6ab3517dee1710af6dd4fe201d44865ddf702b8d07f4cc2a831": "https://www.euspa.europa.eu/sites/default/files/documents/Annex%20I%20-%20Tender%20Specifications_after%20Corrigendum%202_V1.pdf"
+    },
+    "deadline_note": "Extended deadline on the buyer's procedure page. The original competition notice listed 15 January 2026."
+  },
+  {
+    "procedure_id": "OP/2024/OP/0024",
+    "official_reference": "EC-OP/2024/OP/0024",
+    "notice_number": "480852-2024",
+    "title": "Provision of software development services related to the Publications Office Information Technology (IT) Systems",
+    "buyer": "European Commission, Publications Office",
+    "buyer_country": "Luxembourg",
+    "published": "2024-08-09",
+    "deadline": "2024-10-29",
+    "estimated_value_eur": 27000000,
+    "notice_url": "https://ted.europa.eu/en/notice/-/detail/480852-2024",
+    "xml_url": "https://ted.europa.eu/en/notice/480852-2024/xml",
+    "deadline_source": "https://op.europa.eu/en/web/public-procurement/procurement-details/-/procurement/6cf3f598-764c-4615-9b35-5f61e76b1d01",
+    "deadline_note": "Deadline on the Publications Office procedure page. The original competition notice listed 2 October 2024."
+  }
+]

@@ -3,6 +3,7 @@
 Pure functions, no Streamlit import, so they can be unit-tested offline. Wording follows AGENTS.md:
 results describe examined criteria; nothing here states eligibility or a chance of winning.
 """
+from app.presentation_mode import show_details
 from copy import deepcopy
 from html import escape
 
@@ -17,6 +18,7 @@ STATUS = {
 
 REVIEW = {
     'human_verified': 'Human reviewed',
+    'summary_reviewed': 'Human-reviewed summary · rule pending',
     'machine_extracted': 'AI draft (not human reviewed)',
     'candidate': 'Candidate (not human reviewed)',
     'draft': 'Draft (not human reviewed)',
@@ -24,7 +26,8 @@ REVIEW = {
     'procedure_matched_lot_unverified': 'Procedure matched, lot unverified (not human reviewed)',
 }
 
-OPS = {'ge': '≥', 'gt': '>', 'le': '≤', 'lt': '<', 'eq': '=', 'contains': 'contains'}
+OPS = {'ge': '≥', 'gt': '>', 'le': '≤', 'lt': '<', 'eq': '=', 'contains': 'contains',
+       'cefr_ge': '≥ CEFR'}
 
 FIELD_LABELS = {
     'turnover_average': 'average annual turnover',
@@ -63,18 +66,22 @@ def render_criteria(st, evaluated):
                                   if n or s != 'not_applicable'))
     drafts = sum(is_draft(req.get('verification_status')) for req, _ in evaluated)
     if drafts:
-        st.caption(f'{drafts} / {len(evaluated)} criteria are Draft (not human reviewed). Results for these criteria are provisional.')
-    st.caption('Draft check applies the unreviewed rule to the company facts. It is not a decision.')
-    rows = ''.join(
-        f'<tr><td>{escape(req["original_text"] or "")}</td><td>{marked_status(r["status"])}</td>'
-        f'<td>{escape(draft_check(r.get("preview_status")))}</td>'
-        f'<td>{escape(str(req.get("page") or "Unknown"))}</td>'
-        f'<td>{escape(review_label(req.get("verification_status")))}</td></tr>'
-        for req, r in evaluated)
-    st.html('<table class="tenderai-table"><colgroup><col style="width:42%"><col style="width:14%">'
-            '<col style="width:19%"><col style="width:7%"><col style="width:18%"></colgroup><thead><tr>'
-            '<th>Criterion</th><th>Status</th><th>Draft check</th><th>Page</th><th>Review status</th>'
-            f'</tr></thead><tbody>{rows}</tbody></table>')
+        st.caption(f'{drafts} / {len(evaluated)} criteria await full rule review. Results for these criteria are provisional.')
+        st.caption('Draft check applies the unreviewed rule to the company facts. It is not a decision.')
+    rows = []
+    for req, result in evaluated:
+        cells = [escape(req['original_text'] or ''), marked_status(result['status'])]
+        if drafts:
+            cells.append(escape(draft_check(result.get('preview_status'))))
+        cells.extend((escape(str(req.get('page') or 'Unknown')),
+                      escape(review_label(req.get('verification_status')))))
+        rows.append('<tr>' + ''.join(f'<td>{cell}</td>' for cell in cells) + '</tr>')
+    widths = (42, 14, 19, 7, 18) if drafts else (52, 15, 9, 24)
+    headings = ['Criterion', 'Status'] + (['Draft check'] if drafts else []) + ['Page', 'Review status']
+    columns = ''.join(f'<col style="width:{width}%">' for width in widths)
+    headers = ''.join(f'<th>{heading}</th>' for heading in headings)
+    st.html(f'<table class="tenderai-table"><colgroup>{columns}</colgroup><thead><tr>{headers}'
+            f'</tr></thead><tbody>{"".join(rows)}</tbody></table>')
 
 
 def draft_check(preview_status):
@@ -90,13 +97,29 @@ def review_label(status):
     return REVIEW.get(status or '', f'{status} (not human reviewed)' if status else 'Unknown (not human reviewed)')
 
 
+def render_review_context(st, requirement):
+    """Show review scope on presentation screens without identifying the reviewer."""
+    review = requirement.get('human_review') or requirement.get('summary_review')
+    if not review:
+        return
+    st.caption('Human-reviewed summary · structured rule pending' if requirement.get('summary_review')
+               else 'Human-reviewed rule')
+    notes = review.get('notes') or ''
+    if review.get('reviewer'):
+        notes = notes.replace(review['reviewer'], '').strip()
+    if notes:
+        st.write(notes)
+
+
 def is_draft(status):
-    return status != 'human_verified'
+    return status not in ('human_verified', 'rejected')
 
 
 def reason_label(result, requirement, facts):
     """Explain a result in plain English from what is actually missing."""
     reason = result.get('reason')
+    if reason == 'reviewed summary; structured rule pending':
+        return 'The summary was reviewed. The full structured rule and its qualifiers still need review.'
     if reason == 'missing source evidence':
         return 'Source document, page, or quotation is missing; the result does not count as evidence.'
     if reason == 'invalid source expression':
@@ -130,6 +153,28 @@ def expression_fields(expr):
     return [expr['field']] if expr.get('field') else []
 
 
+def fact_template(expr):
+    """Show the input shape for a reviewed rule without supplying evidence."""
+    if not isinstance(expr, dict):
+        return {}
+    if expr.get('op') in ('and', 'or'):
+        template = {}
+        for child in expr.get('args', []):
+            template.update(fact_template(child))
+        return template
+    field = expr.get('field')
+    if not field or expr.get('applicable') is False:
+        return {}
+    fact = {'value': None}
+    for key in ('unit', 'currency', 'target', 'role', 'language', 'domain', 'window_years',
+                'priority', 'insurance_type', 'criterion', 'leading_role'):
+        if expr.get(key) is not None:
+            fact[key] = expr[key]
+    if expr.get('requires_reviewed_evidence'):
+        fact.update(evidence_reviewed=False, evidence='')
+    return {field: fact}
+
+
 def missing_fields(expr, facts):
     seen = []
     for field in expression_fields(expr):
@@ -161,6 +206,14 @@ def describe_expression(expr):
         extras.append(f"{expr['window_years']} years")
     if expr.get('role'):
         extras.append(f"role: {expr['role']}")
+    if expr.get('language'):
+        extras.append(f"language: {expr['language']}")
+    if expr.get('criterion'):
+        extras.append(f"scope: {expr['criterion']}")
+    if expr.get('requires_reviewed_evidence'):
+        extras.append('reviewed evidence required')
+    if expr.get('applicable') is False:
+        extras.append('optional recommendation')
     if expr.get('equivalent_accepted'):
         extras.append('equivalent accepted')
     return text + (f" ({', '.join(extras)})" if extras else '')
@@ -173,13 +226,15 @@ def form_defaults(facts):
     currency = 'EUR'
     for field in MONEY_FIELDS:
         fact = facts.get(field)
-        out[field] = fact.get('value') if isinstance(fact, dict) and isinstance(fact.get('value'), (int, float)) else None
+        value = fact.get('value') if isinstance(fact, dict) else None
+        out[field] = float(value) if type(value) in (int, float) else None
         if isinstance(fact, dict) and fact.get('currency'):
             currency = fact['currency']
     out['currency'] = currency
     for field in COUNT_FIELDS:
         fact = facts.get(field)
-        out[field] = fact.get('value') if isinstance(fact, dict) and isinstance(fact.get('value'), (int, float)) else None
+        value = fact.get('value') if isinstance(fact, dict) else None
+        out[field] = int(value) if type(value) is int or (type(value) is float and value.is_integer()) else None
     certs = (facts.get('certifications') or {}).get('value') if isinstance(facts.get('certifications'), dict) else None
     out['certifications'] = ', '.join(certs) if isinstance(certs, (list, tuple)) else ''
     return out
@@ -284,17 +339,18 @@ def render_scenarios(st, output):
     if unchanged:
         with st.expander('Unchanged criteria' if labels else 'Current criteria'):
             table(st, headings, unchanged, widths=(46, 23, 23, 8))
-    with st.expander('Details · status counts and draft previews'):
-        for name in ['Baseline', *labels]:
-            result = output['results'][name]
-            counts = {s: sum(op['counts'].get(s, 0) for op in result['opportunities']) for s in STATUS}
-            st.write(name, '·', result['opportunity_count'], 'procedures/lots')
-            st.caption(' · '.join(f'{status_label(s)} {n}' for s, n in counts.items()))
-            if name in output['deltas']:
-                delta = output['deltas'][name]
-                st.markdown(f"**Newly satisfied criteria:** {len(delta['criteria_newly_met'])} · **Still not satisfied:** {len(delta['criteria_still_unmet'])} · **Unknown:** {len(delta['criteria_still_unknown'])}")
-        if rows:
-            st.dataframe(rows, width='stretch', hide_index=True)
+    if show_details():
+        with st.expander('Details · status counts and draft previews'):
+            for name in ['Baseline', *labels]:
+                result = output['results'][name]
+                counts = {s: sum(op['counts'].get(s, 0) for op in result['opportunities']) for s in STATUS}
+                st.write(name, '·', result['opportunity_count'], 'procedures/lots')
+                st.caption(' · '.join(f'{status_label(s)} {n}' for s, n in counts.items()))
+                if name in output['deltas']:
+                    delta = output['deltas'][name]
+                    st.markdown(f"**Newly satisfied criteria:** {len(delta['criteria_newly_met'])} · **Still not satisfied:** {len(delta['criteria_still_unmet'])} · **Unknown:** {len(delta['criteria_still_unknown'])}")
+            if rows:
+                st.dataframe(rows, width='stretch', hide_index=True)
     for conflict in output['results'].get('Combined scenario', {}).get('conflicts', []):
         st.warning(f"Conflicting values for {conflict['field']} in the combined scenario: {', '.join(conflict['scenario_names'])}. Conflicting values were treated as Unknown.")
 
@@ -365,5 +421,6 @@ def render_rerank_comparison(st, before, after, names):
                          hit['page'], rank, 'New'))
         table(st, ('Rank before', 'Document', 'Page', 'Rank after', 'Change'), rows,
               widths=(15, 43, 9, 14, 19))
-        with st.expander('Details · search scores'):
-            st.dataframe(rerank_comparison_rows(before, after, names), width='stretch', hide_index=True)
+        if show_details():
+            with st.expander('Details · search scores'):
+                st.dataframe(rerank_comparison_rows(before, after, names), width='stretch', hide_index=True)

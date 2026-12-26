@@ -1,4 +1,5 @@
 """Streamlit page: fine-tuned requirement extraction -> schema check -> facts -> deterministic assessment."""
+from app.presentation_mode import show_details
 import json
 import pathlib
 
@@ -29,12 +30,13 @@ def render_runs(st, runs):
                 st.error('Schema error: ' + '; '.join(run['errors']))
             else:
                 valid.append(title)
-            with st.expander('Details · raw JSON'):
-                if run.get('seconds') is not None:
-                    st.caption(f"{run['model']} · {run['seconds']} seconds")
-                st.code(run['raw'], language='json')
-                if parsed is not None:
-                    st.json(parsed)
+            if show_details():
+                with st.expander('Details · raw JSON'):
+                    if run.get('seconds') is not None:
+                        st.caption(f"{run['model']} · {run['seconds']} seconds")
+                    st.code(run['raw'], language='json')
+                    if parsed is not None:
+                        st.json(parsed)
     if valid:
         st.caption('Format valid: ' + ' · '.join(valid))
 
@@ -120,13 +122,15 @@ def render(st):
     if text != default:
         source = {'document_id': 'user_input', 'page': 0}
     if pick in ex and text == default:
-        with st.expander('Details · excerpt source'):
-            st.caption(pick)
+        if show_details():
+            with st.expander('Details · excerpt source'):
+                st.caption(pick)
     with st.expander('Model settings'):
         preset = st.selectbox('Extraction model', ['Default / environment', 'Colab V3', 'Custom adapter', 'Base model only'])
-        with st.expander('Details · model and adapter paths'):
-            base = st.text_input('Base model', V3_BASE if preset == 'Colab V3' else DEFAULT_BASE,
-                             key=f'extraction_base_{preset}')
+        base = V3_BASE if preset == 'Colab V3' else DEFAULT_BASE
+        if show_details():
+            with st.expander('Details · model and adapter paths'):
+                base = st.text_input('Base model', base, key=f'extraction_base_{preset}')
         device_options = ['CUDA', 'Automatic', 'CPU', 'MPS'] if demo_mode else ['Automatic', 'CPU', 'MPS', 'CUDA']
         device_choice = st.selectbox('Model device', device_options)
         device = {'Automatic': None, 'CPU': 'cpu', 'MPS': 'mps', 'CUDA': 'cuda'}[device_choice]
@@ -135,15 +139,16 @@ def render(st):
         if preset == 'Colab V3':
             adapter = V3_ADAPTER
         elif preset == 'Custom adapter':
-            with st.expander('Details · custom adapter path'):
+            with (st.expander('Details · custom adapter path') if show_details() else st.container()):
                 adapter = st.text_input('Adapter folder', DEFAULT_ADAPTER, key='extraction_custom_adapter').strip()
         elif preset == 'Base model only':
             adapter = None
         else:
             adapter = DEFAULT_ADAPTER or None
         if adapter:
-            with st.expander('Details · selected adapter'):
-                st.caption(f'Adapter folder · {adapter}')
+            if show_details():
+                with st.expander('Details · selected adapter'):
+                    st.caption(f'Adapter folder · {adapter}')
         elif preset == 'Base model only' or preset == 'Default / environment':
             st.caption('The base model only will be used.')
         compare = st.checkbox('Compare with base model', value=True)

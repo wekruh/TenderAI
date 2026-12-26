@@ -66,6 +66,7 @@ class ExtractionAppTest(unittest.TestCase):
             self.assertEqual(_fact_label(fact), label)
             self.assertEqual(fact, original)
 
+    @patch.dict('os.environ', {'TENDERAI_ADDITIONAL_TOOLS': '1'})
     def test_saved_extraction_layout_without_loading_weights(self):
         app = AppTest.from_string("""
 import json

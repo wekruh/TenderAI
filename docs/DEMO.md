@@ -24,10 +24,12 @@ from the status used in the counts.
 
 ## Before the room
 
-- Use the local Windows demo data. The launcher refuses startup below 5 GiB RAM, stops at 80% RAM or below 3 GiB, and needs about 35 GiB free disk.
+- Use the local Windows demo data. The launcher stops below 1 GiB available RAM and needs about 35 GiB free disk.
 - From the repository root, run `scripts/start_demo.ps1` in PowerShell. Open `http://127.0.0.1:8501` (or Streamlit's printed port). Load the model by asking the first sample question before presenting; that took about 11 seconds on the recorded machine.
 - Stop with Ctrl+C in the launcher terminal. State is `%LOCALAPPDATA%\TenderAI-live-demo-state`; the seed is copied only when that folder is absent. Rename/remove it only after stopping the app to reset the demo.
 - Backup: `scripts/start_demo.ps1 -Cpu`. It forces CPU and scoped-only output; expect slower operation and no generated short answer.
+- Use `START_DEMO_TOOLS.bat` for questions if you want Review, Company and scenario, and Upload document visible under Additional tools. `START_DEMO.bat` keeps these sidebar links hidden. Both use the same demo state and accept `-Cpu` and `-Port 8502`.
+- The tools launcher also shows technical Details sections. The standard launcher keeps the main controls and cited source passages visible.
 - The launcher disables model downloads (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`), not TED requests. The live TED search can use the internet.
 
 ## Walkthrough

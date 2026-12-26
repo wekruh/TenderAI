@@ -326,3 +326,53 @@ first with reranking on and off.
 ## Teammate Windows demo setup — 2026-12-23
 
 Added `scripts/setup_demo.ps1` (one-command installer, checks, idempotent steps), `START_DEMO_SETUP.bat` and `START_DEMO.bat`, exact pins in `requirements-demo/`, an assets zip builder, `docs/TEAMMATE_SETUP.md` and `tests/test_demo_setup.py`. The offline checks pass. A test install into a separate folder on the reference PC completed steps 1 to 5 and the small model downloads, then was stopped during the Qwen download. It showed a parallel-download error on Windows without symlink rights (fixed and retested) and a dropped PyTorch download (one retry added). Steps 7 and 8 and the demo from a new install have not run.
+
+## Offline demo startup
+
+The launcher and setup check no longer require 5 GiB of free RAM to start.
+The full demo still checks the runtime resource limits before launch and during
+execution, including less than 1 GiB available RAM, commit, GPU
+temperature and disk reserve. Mocked launcher tests cover startup with 4 GiB
+and rejection at the existing limits. The regression suite passed 751 tests
+(28 skipped) and task validation reported zero errors. No desktop or model
+launch was performed for this change.
+
+## Presentation copy
+
+Presentation pages, Results tabs, Live demo steps and Tools headers now use
+speaker-friendly English descriptions. Existing charts, detailed evidence and
+interactive controls remain available. The Advanced RAG page distinguishes
+the earlier Run 2 chart from the current app's development-set Recall@3.
+
+With the project venv, app/retrieval package paths and `PYTHONUTF8=1`,
+`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` and
+`CUDA_VISIBLE_DEVICES=-1`, `python -m unittest discover -s tests` ran
+760 tests with three skipped and no failures. `python scripts/validate_tasks.py`
+reported 38 tasks, 14 requirements and zero errors. Presentation navigation
+was checked with Streamlit AppTest. A GPU or projector walkthrough was not run.
+## Source-linked requirement review
+
+The Review page can link a human decision to a stored requirement and its exact
+document, page, procedure, lot, version and excerpt. Requirements and Scenario
+use the latest linked decision. Unlinked candidates and incomplete expressions
+remain unknown. Original extracted rows and review events are retained.
+
+The local demo records the user's review of EuroHPC F1's numerical threshold
+on administrative page 17. The consolidated basis and audited-account evidence
+still require separate examination. The local demo now has 23 source-linked
+reviewed rules across six procedures. Earlier summary decisions remain in the
+review history. Rules with complex conditions require scoped facts and, where
+marked, separately reviewed evidence. The optional training recommendation
+does not count as a mandatory barrier. Entity aggregation and actual evidence
+require separate review.
+Presentation views omit reviewer names while the review history retains them.
+
+## Presentation notice metadata
+
+The three demo procedures use a separately seeded public metadata catalog in
+`database/demo_notice_metadata.json`. Notice numbers, publication dates, buyers,
+buyer countries and estimated values come from the linked TED XML notices.
+Deadline sources and differences from the original notices are recorded in the
+catalog. The Notice view shows linked source documents and moves lot, version
+and document review status into Details. The 300-notice sample and existing
+review events remain unchanged.

@@ -31,9 +31,10 @@ def resource_sample(original, disk):
     return sample
 
 
-def resource_stop(sample):
+def resource_stop(sample, *, ram_percent_limit=80, min_available_gib=3):
     gib = 1024 ** 3
-    if sample['ram_percent'] >= 80 or sample['available_bytes'] < 3 * gib:
+    if ((ram_percent_limit is not None and sample['ram_percent'] >= ram_percent_limit)
+            or sample['available_bytes'] < min_available_gib * gib):
         return 'physical RAM reserve'
     if sample['commit_percent'] >= 80:
         return 'commit reserve'
