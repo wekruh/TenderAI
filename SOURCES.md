@@ -1,6 +1,6 @@
 # Kaynaklar
 
-Erişim: 8 Aralık 2026. Ürün kaynakları kendi iddialarıdır; özellikler bağımsız denenmedi. Hoca belgesi: https://chatgpt.com/library?file_id=libfile_a98322b211288191a037241c30c7f26d&account_id=personal
+Erişim: 8 Aralık 2026. Ürün kaynakları kendi iddialarıdır; özellikler bağımsız denenmedi. Hoca belgesi: 12 sayfalık Generative AI – Final Project PDF (depoda yok).
 
 1. GetBidRadar, ürün özellikleri: https://www.getbidradar.com/
 2. İhaleZeka, ilan/uygunluk: https://www.ihalezeka.com/

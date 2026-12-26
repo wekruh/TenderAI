@@ -29,7 +29,7 @@ This guide sets up the offline TenderAI demo on a Windows PC. It is written so t
 - 16 GB of RAM (the demo needs at least 5 GiB free to start).
 - About 60 GiB of free disk space on the drive that holds `%LOCALAPPDATA%`. The demo itself stops below 35 GiB free.
 - About 10 GB of download.
-- Access to the private repository and to the release `demo-assets-v1`.
+- Access to the repository and to the release `demo-assets-v1`.
 
 ## Quick setup (4 steps)
 
@@ -114,7 +114,9 @@ The repository itself is not changed by the uninstall.
 ## Licence note
 
 - The base model Qwen2.5-3B-Instruct is distributed under the **Qwen RESEARCH LICENSE AGREEMENT**. It is for non-commercial research use. The LICENSE and NOTICE files are kept with the adapter.
-- The TenderAI adapter and the assets zip are for the team. **Do not publish the zip.**
+- The assets zip may be shared for non-commercial research and evaluation. Keep the LICENSE and NOTICE files with the adapter. The adapter was made by fine-tuning Qwen2.5-3B-Instruct (Improved using Qwen).
+- The zip also holds text extracted from nine public tender documents. That text belongs to its publishers; check their terms before you reuse it.
+- The README inside version 1 of the zip still says "Do not publish this zip". This note replaces it.
 - The tender documents are public. Your profile and scenario data are not public, and the demo labels them as synthetic.
 
 ## What has not been tested
@@ -129,4 +131,4 @@ The repository itself is not changed by the uninstall.
 - **Ne yapılır:** Depoyu alın, `TenderAI-demo-assets.zip` dosyasını release sayfasından indirin, `START_DEMO_SETUP.bat` dosyasını çift tıklayın, sonra `START_DEMO.bat` ile demoyu başlatın ve tarayıcıda http://127.0.0.1:8501 adresini açın.
 - **Gereksinimler:** Windows 10/11 (64 bit), NVIDIA GPU (8 GB önerilir), güncel sürücü (CUDA 12.8), 16 GB RAM ve yaklaşık 60 GiB boş disk.
 - **Yapılmayanlar:** Kurulum baştan sona henüz denenmedi: ilk 5 adım ve küçük modellerin indirilmesi çalıştı, büyük modelin indirilmesinden sonrası denenmedi. Takılırsa `setup.log` dosyasını ekibe gönderin. Başka GPU ve bilgisayarlar da test edilmedi.
-- **Lisans:** Qwen2.5-3B-Instruct modeli yalnızca akademik, ticari olmayan araştırma içindir. Zip dosyasını yayımlamayın.
+- **Lisans:** Zip dosyası ticari olmayan araştırma ve değerlendirme için paylaşılabilir. Qwen2.5-3B-Instruct modeli Qwen Research License kapsamındadır. Zip içindeki dokuz kamu ihale belgesinden çıkarılmış metin yayıncılarına aittir; yeniden kullanmadan önce koşulları kontrol edin. Sürüm 1 zip dosyasındaki README hâlâ "Do not publish this zip" diyor; bu not onun yerini alır.

@@ -1,68 +1,124 @@
 # TenderAI
 
-TenderAI is an academic prototype that helps software SMEs inspect public tenders and explore hypothetical investments against **examined historical requirements**. TenderGrowth does not establish legal eligibility or predict contract wins. This is a work in progress: [project status](docs/PROJECT_STATUS.md), [known issues](docs/KNOWN_ISSUES.md), [roadmap](ROADMAP.md).
+TenderAI is an academic prototype that helps people inspect public tender documents and compare hypothetical company changes with examined requirements.
 
-## Demo
+Public tenders can spread requirements across notices and long PDF specifications. Finding the right passage is difficult, and a missing fact cannot be treated as proof that a company qualifies. TenderAI links answers and extracted requirements back to their sources so people can inspect them.
 
-For the live demo setup, Flow walkthrough, and troubleshooting, see [Demo instructions](docs/DEMO.md). To install the Windows demo on a new PC, see [Teammate setup](docs/TEAMMATE_SETUP.md) (also in Turkish at the end).
+This project was built for SENG 378 Generative AI at OSTIM Technical University, December 2026. It is not legal advice and does not make eligibility decisions.
 
-## Windows V5 / F extraction
+## Screenshot
 
-The optional V5 + F extractor uses Qwen2.5-3B-Instruct and a locally supplied
-V5 adapter, CUDA, bitsandbytes and xgrammar. See the [Windows setup and
-verification guide](docs/DEMO.md#windows-v5--f-extraction) for the pinned base
-revision and configuration. Model weights and source PDFs are not committed.
-The default app settings remain available without the V5 adapter.
+![TenderAI live answer with cited source passages](docs/figures/fig5_live_answer.png)
 
-## Team setup
+*A live answer with source citations for the reader to check.*
 
-After accepting the GitHub invitation, clone the private repository and use Python 3.12:
+## What it does
+
+- Answers questions about tender documents and shows cited pages and passages.
+- Suggests structured requirements from document excerpts for human review.
+- Compares hypothetical company investments with examined historical criteria in TenderGrowth. Unknown facts remain unknown.
+- Searches current TED notices through the live TED service.
+
+## How it works
+
+![TenderAI system architecture](docs/figures/fig1_architecture.svg)
+
+The diagram shows the current application architecture: local documents and indexes support retrieval, while models generate answers or suggest requirement structure. Fixed rules handle scenario comparisons and evidence checks.
+
+- **Interface:** Streamlit, with presentation pages and workflow tools.
+- **Storage and retrieval:** SQLite, Chroma, sentence-transformer embeddings, hybrid search, page context, and optional reranking.
+- **Answering:** The default/earlier model is Qwen2.5-1.5B-Instruct. The Windows GPU demo uses Qwen2.5-3B-Instruct in 4-bit, without an adapter, with retrieved source text and citation checks.
+- **Requirement extraction:** The default/earlier model is Qwen2.5-1.5B-Instruct. The Windows GPU demo uses Qwen2.5-3B-Instruct in 4-bit with the adapter; a deterministic engine evaluates known facts.
+- **Notice search:** TED API.
+
+## Results
+
+| Experiment | Result | Source |
+| --- | --- | --- |
+| Retrieval, 19 development questions: dense fixed chunks → app settings | Recall@3: 0.632 → 0.947; MRR@5: 0.605 → 0.842 | [app settings retrieval results](results/retrieval/app_settings.json) |
+| Notice questions, same 100 questions: Document knowledge base → final evidence verification | Fully correct: 59 → 76; wrong: 7 → 3 | [QA summary](results/qa/summary.json) |
+| Fine-tuning, same 22 real excerpts examined during development | Qwen2.5-3B-Instruct core F1: 19.35% base → 59.09% fine-tuned → 71.11% with evidence step and enforced format | [V5 summary](results/v5/summary.json) |
+| Held-out test, 29 answerable questions | 16 fully correct, 1 wrong, 0 invented | [held-out summary](results/heldout/summary.json) |
+
+These are small samples. Most sets were used during development. An AI assistant proposed the grades and wrote the held-out test; the team checked both. The held-out test is small, so it is a first check, not an accuracy claim.
+
+## Quick start
+
+Use Python 3.12. Bootstrap downloads nine public PDFs, checks their recorded hashes, and builds local data and indexes. The source PDFs, model weights, and trained adapter are not stored in Git.
+
+macOS or Linux:
 
 ```bash
-git clone https://github.com/wekruh/TenderAI.git
-cd TenderAI
-python -m venv .venv
-```
-
-Activate it with `source .venv/bin/activate` on macOS/Linux, or `.venv\Scripts\Activate.ps1` in Windows PowerShell. On macOS, use `python3` if `python` is unavailable. Then:
-
-```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/bootstrap.py
-python -m unittest discover -s tests -v
 streamlit run app/main.py
 ```
 
-Bootstrap downloads nine public source PDFs, checks their recorded hashes, builds a local review queue/database and indexes two chunk sets. It downloads embedding models and takes time and disk space. It preserves existing data and stops if a source changes; see [data setup and limitations](docs/DATA_ACCESS.md). Source documents and personal company/review data stay outside Git, so collaborators' review decisions are **not automatically shared**. The review screen exports and imports trusted CSV/JSONL files without overwriting conflicting local decisions; see [team data exchange](docs/DATA_ACCESS.md).
+Windows PowerShell:
 
-For a demonstration with labelled fine-tuning excerpts in the requirements view and TenderGrowth, run `python scripts/bootstrap.py --with-draft-requirements` or `python scripts/import_draft_requirements.py` after bootstrap. These records remain marked `machine_extracted` (AI drafts, not human reviewed) and come from the real fine-tuning test set, including one excerpt excluded from its scoring set. **Do not use these imported rows for training.** See [data access notes](docs/DATA_ACCESS.md).
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python scripts/bootstrap.py
+streamlit run app/main.py
+```
 
-Answer generation and fine-tuned requirement extraction run on Windows, Linux and macOS (CPU or CUDA) with `python -m pip install -r requirements-model.txt`; the first use downloads Qwen2.5-1.5B-Instruct (~3 GB). Put the fine-tuned adapter in `models/tenderai-adapter/` ([finetune/README.md](finetune/README.md)). Fine-tuning itself runs on a Kaggle T4 notebook.
+Search, the interface, and fixed-rule scenario comparison can run without a GPU. For model-based answers, install `python -m pip install -r requirements-model.txt`; model weights download on first use. The optional 4-bit Qwen2.5-3B extraction path requires an NVIDIA GPU. See [demo instructions](docs/DEMO.md), [data access notes](docs/DATA_ACCESS.md), and [teammate setup](docs/TEAMMATE_SETUP.md). The full installer has not been tested end to end.
 
-For the Colab V3 extraction adapter, place its configuration and weights in
-`models/tenderai-v3/` and select **Colab V3** under the extraction page's
-model settings. The loader requires the locally cached Qwen revision
-`989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. Populate it with
-`python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-1.5B-Instruct', revision='989aa7980e4cf806f80c7fef2b1adb7bc71aa306')"`
-if needed. The default adapter and `TENDERAI_ADAPTER` remain available under
-the default setting.
-Select **MPS** under model device to use the Apple GPU. An unavailable device
-stops loading with an error. MPS uses float32 weights and requires sufficient
-unified memory.
+## Reproduce the experiments
 
-**Experiments.** No local setup needed: `scripts/kaggle_run2.ipynb` runs the RAG comparisons (incl. the procedure scope filter) and the fine-tuning comparison (base, few-shot, QLoRA v2) in one Kaggle GPU session (upload the zip from `python scripts/package_kaggle_run.py` as a dataset, Internet on, Save & Run All); results land in `results/run2/`. The run-1 notebooks `scripts/kaggle_rag_experiments.ipynb` and `finetune/kaggle_finetune.ipynb` remain for reference. Locally: `python scripts/validate_eval.py` checks the evaluation set; `python scripts/run_rag_experiments.py [--generate]` runs the chunking, advanced-RAG, reranking and prompt comparisons and writes `results/rag/summary.md`. **Live TED API:** the *Notices* page has a live search (CPV codes, date range) that can save notices to the database.
+These commands use scripts present in the repository. They may need local data or model files produced by bootstrap or an earlier experiment.
 
-**TenderGrowth comparisons.** On *Company and scenario*, save a company profile and hypothetical investments, select one or more investments, then compare the baseline, each investment alone and all selected investments together against locally stored requirements. Opportunities are unique by procedure and lot; missing facts or source evidence remain unknown, and only an opportunity whose every examined criterion is satisfied is counted as such. The page retains document/page and review status. Results cover only available reviewed or extracted requirements, do not establish complete eligibility or predict winning, and do not imply investment return.
+```bash
+python scripts/validate_eval.py
+python scripts/run_rag_experiments.py
+python scripts/run_rag_experiments.py --generate
+python scripts/package_kaggle_run.py
+```
 
-## Submission review
+`run_rag_experiments.py` writes results under `results/rag/` by default. Fine-tuning instructions and the training command are in [finetune/README.md](finetune/README.md); training requires suitable GPU resources. Existing result files document completed runs and their limits.
 
-The [six-page report](output/pdf/TenderAI-submission-report.pdf) is a review draft.
-The editable source is [docs/SUBMISSION_REPORT.md](docs/SUBMISSION_REPORT.md).
-To rebuild it, install `requirements-report.txt` and run
-`python scripts/build_submission_report.py`. The
-[readiness inventory](docs/validation/READINESS-2026-12-16.md) records remaining
-independent checks and approval requirements.
+## Tests
 
-## Work together
+```bash
+python -m unittest discover -s tests -v
+```
 
-Read [AGENTS.md](AGENTS.md), [onboarding](docs/AI_ONBOARDING.md), [team quickstart](docs/CONTRIBUTOR_QUICKSTART.md) and [contributing](CONTRIBUTING.md). Pick an unassigned [issue](https://github.com/wekruh/TenderAI/issues), check its dependencies, work on a task branch and request review through a pull request. Never mark machine-extracted requirements as human-reviewed. Tests and CI do not establish assignment completion; see [assignment requirements](docs/ASSIGNMENT_REQUIREMENTS.md), [RAG plan](docs/RAG_PIPELINE.md) and [evaluation plan](docs/EVALUATION_PLAN.md).
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| `app/` | Streamlit pages and interface components |
+| `core/` | Retrieval, generation, and comparison logic |
+| `database/` | Local storage and review records |
+| `docs/` | Setup, design, evaluation, and project notes |
+| `finetune/` | Fine-tuning data tools, scripts, and instructions |
+| `results/` | Saved experiment summaries and metrics |
+| `scripts/` | Bootstrap, evaluation, and experiment commands |
+| `tests/` | Automated tests |
+
+## Limitations
+
+- Sources and extracted requirements can be incomplete, outdated, or ambiguous. Check the cited document and page.
+- Model answers and extraction outputs can be wrong. A citation does not prove that a claim follows from its source.
+- Draft requirements are not human-reviewed records. Unknown evidence cannot establish eligibility.
+- TenderGrowth compares only the criteria available to it. It does not establish complete eligibility, estimate winning chances, or predict contract awards.
+- Results use small samples, and most evaluation sets were involved in development. The held-out evaluation is also small and its questions and grades were AI-assisted and checked by the team.
+- TED access and source PDF availability depend on external services and publishers.
+
+## Use of AI tools
+
+Claude and Codex helped write code, tests, and documentation. The team is responsible for the result.
+
+## Data and licences
+
+TED notices and tender documents belong to their publishers. Check the applicable source terms before reuse or redistribution. Qwen2.5-3B-Instruct is under the Qwen Research License, which is non-commercial. No licence has been chosen for the code yet.
+
+## Authors
+
+Mehmet Yiğit Er
+
+Mohammed Mustafa Kareem Kareem

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "test": "Ten EU tender documents not used before. 36 questions (29 answerable, 7 without an answer) and 36 extraction clauses.",
-  "annotation": "Questions, labels and grades were made by an AI assistant without human review.",
+  "annotation": "Questions, labels and grades were made by an AI assistant. The team checked them and changed no grade.",
   "locked_before_model_ran": true,
   "questions": {
     "total": 36,

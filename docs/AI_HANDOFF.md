@@ -17,8 +17,7 @@ senaryo karşılaştırır. Kazanma olasılığı veya tam hukuki uygunluk verme
 
 İnceleme sırasında dal `codex/EVAL-004-submission-evidence`, HEAD `6ca7c53`
 idi. Çalışma ağacında başkalarına ait değiştirilmiş ve izlenmeyen dosyalar vardı.
-`docs/PROJECT_STATUS.md` ve `output/pdf/TenderAI-submission-report.pdf`
-değişmişti. Genel `git diff --check` durum dosyasında son boş satır ve PDF'nin
+`docs/PROJECT_STATUS.md` değişmişti. Genel `git diff --check` durum dosyasında son boş satır ve PDF'nin
 metin olarak görülmesinden kaynaklanan boşluk uyarıları verdi. Bu devir için
 bu dosyalara dokunulmadı. İzlenmeyen belgeler ve kod yalnız yerel olabilir.
 Yeni oturum `git status --short`, `git branch --show-current` ve `git log`
