@@ -150,21 +150,21 @@ RETRIEVAL_ROWS = [
 
 
 def retrieval(data):
-    d = Drawing(480, 238)
-    left, top, scale = 140, 186, 330
-    text(d, 0, 230, 'Recall@5 and MRR@5 on 19 retrieval questions (higher is better)', size=9, bold=True)
-    d.add(Rect(0, 212, 8, 7, fillColor=BLUE, strokeColor=None))
-    text(d, 12, 213, 'Recall@5', size=7.5)
-    d.add(Rect(70, 212, 8, 7, fillColor=LIGHT, strokeColor=None))
-    text(d, 82, 213, 'MRR@5', size=7.5)
+    d = Drawing(480, 190)
+    left, top, scale = 140, 140, 330
+    text(d, 0, 182, 'Recall@5 and MRR@5 on 19 retrieval questions (higher is better)', size=9, bold=True)
+    d.add(Rect(0, 164, 8, 7, fillColor=BLUE, strokeColor=None))
+    text(d, 12, 165, 'Recall@5', size=7.5)
+    d.add(Rect(70, 164, 8, 7, fillColor=LIGHT, strokeColor=None))
+    text(d, 82, 165, 'MRR@5', size=7.5)
     for i, (label, key) in enumerate(RETRIEVAL_ROWS):
-        y = top - i * 24
+        y = top - i * 17
         text(d, left - 6, y - 1, label, size=8, anchor='end')
         for j, (metric, colour) in enumerate((('recall@5', BLUE), ('mrr@5', LIGHT))):
             value = data[key][metric]
-            bar_y = y + 9 - j * 9
-            d.add(Rect(left, bar_y - 6, value * scale, 7, fillColor=colour, strokeColor=None))
-            text(d, left + value * scale + 3, bar_y - 5, f'{value:.3f}', size=7)
+            bar_y = y + 7 - j * 7
+            d.add(Rect(left, bar_y - 6, value * scale, 6, fillColor=colour, strokeColor=None))
+            text(d, left + value * scale + 3, bar_y - 5, f'{value:.3f}', size=6.5)
     d.add(Line(left, 30, left, top + 14, strokeColor=INK, strokeWidth=0.8))
     for tick in (0, 0.25, 0.5, 0.75, 1.0):
         x = left + tick * scale
