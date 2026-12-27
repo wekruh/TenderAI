@@ -135,26 +135,28 @@ def architecture():
 
 
 # ----------------------------------------------------------------------------
-# Figure 2: five retrieval configurations that carry the argument.
+# Figure 2: the seven app-settings configurations (results/retrieval/app_settings.json).
 # ----------------------------------------------------------------------------
 
-RETRIEVAL_ROWS = (
+RETRIEVAL_ROWS = [
     ('Dense, fixed chunks', 'dense_fixed'),
     ('Dense, section chunks', 'dense_section'),
-    ('Hybrid + parent page', 'hybrid_parent_fixed'),
-    ('+ reranker', 'hybrid_parent_rerank_fixed'),
-    ('+ procedure filter, no reranker', 'hybrid_parent_fixed_scoped'),
-)
+    ('Hybrid, fixed chunks', 'hybrid_fixed'),
+    ('+ parent page', 'hybrid_parent'),
+    ('+ criterion focus', 'focus_no_reranker'),
+    ('+ reranker alone', 'reranker_replaces_order'),
+    ('+ reranker fused (app)', 'app_default_fused'),
+]
 
 
 def retrieval(data):
-    d = Drawing(480, 190)
-    left, top, scale = 140, 138, 330
-    text(d, 0, 182, 'Recall@5 and MRR@5 on 19 retrieval questions (higher is better)', size=9, bold=True)
-    d.add(Rect(0, 164, 8, 7, fillColor=BLUE, strokeColor=None))
-    text(d, 12, 165, 'Recall@5', size=7.5)
-    d.add(Rect(70, 164, 8, 7, fillColor=LIGHT, strokeColor=None))
-    text(d, 82, 165, 'MRR@5', size=7.5)
+    d = Drawing(480, 238)
+    left, top, scale = 140, 186, 330
+    text(d, 0, 230, 'Recall@5 and MRR@5 on 19 retrieval questions (higher is better)', size=9, bold=True)
+    d.add(Rect(0, 212, 8, 7, fillColor=BLUE, strokeColor=None))
+    text(d, 12, 213, 'Recall@5', size=7.5)
+    d.add(Rect(70, 212, 8, 7, fillColor=LIGHT, strokeColor=None))
+    text(d, 82, 213, 'MRR@5', size=7.5)
     for i, (label, key) in enumerate(RETRIEVAL_ROWS):
         y = top - i * 24
         text(d, left - 6, y - 1, label, size=8, anchor='end')
@@ -281,7 +283,7 @@ def finetuning(summary, history):
 
 def figure_drawings():
     """Return {file name: Drawing} for every chart in the report."""
-    retrieval_data = load('results/run2/rag/retrieval_summary.json')
+    retrieval_data = {row['id']: row for row in load('results/retrieval/app_settings.json')['rows']}
     qa = load('results/qa/summary.json')['progression']['versions']
     summary = load('results/v5/summary.json')
     history = load('results/v5/training_history.json')
