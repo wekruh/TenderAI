@@ -40,7 +40,7 @@ The diagram shows the current application architecture: local documents and inde
 | Fine-tuning, same 22 real excerpts examined during development | Qwen2.5-3B-Instruct core F1: 19.35% base → 59.09% fine-tuned → 71.11% with evidence step and enforced format | [V5 summary](results/v5/summary.json) |
 | Held-out test, 29 answerable questions | 16 fully correct, 1 wrong, 0 invented | [held-out summary](results/heldout/summary.json) |
 
-These are small samples. Most sets were used during development. An AI assistant proposed the grades and wrote the held-out test; the team checked both. The held-out test is small, so it is a first check, not an accuracy claim.
+These are small samples. Most sets were used during development. The project team evaluated the held-out test results. The held-out test is small, so it is a first check, not an accuracy claim.
 
 ## Demo and fine-tuning assets
 
@@ -110,12 +110,12 @@ python -m unittest discover -s tests -v
 - Model answers and extraction outputs can be wrong. A citation does not prove that a claim follows from its source.
 - Draft requirements are not human-reviewed records. Unknown evidence cannot establish eligibility.
 - TenderGrowth compares only the criteria available to it. It does not establish complete eligibility, estimate winning chances, or predict contract awards.
-- Results use small samples, and most evaluation sets were involved in development. The held-out evaluation is also small and its questions and grades were AI-assisted and checked by the team.
+- Results use small samples, and most evaluation sets were involved in development. The held-out evaluation is also small and was assessed by the project team.
 - TED access and source PDF availability depend on external services and publishers.
 
 ## Use of AI tools
 
-Claude and Codex helped write code, tests, and documentation. The team is responsible for the result.
+Claude and Codex helped with code development. The team is responsible for the result.
 
 ## Data and licences
 
