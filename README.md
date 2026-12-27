@@ -42,6 +42,10 @@ The diagram shows the current application architecture: local documents and inde
 
 These are small samples. Most sets were used during development. An AI assistant proposed the grades and wrote the held-out test; the team checked both. The held-out test is small, so it is a first check, not an accuracy claim.
 
+## Demo and fine-tuning assets
+
+The [demo release](https://github.com/wekruh/TenderAI/releases/tag/demo-assets-v1) includes the trained QLoRA adapter and prepared data for the Windows demo. Follow the [Windows setup guide](docs/TEAMMATE_SETUP.md) and [live demonstration guide](docs/DEMO.md). The adapter is for non-commercial research and evaluation.
+
 ## Quick start
 
 Use Python 3.12. Bootstrap downloads nine public PDFs, checks their recorded hashes, and builds local data and indexes. The source PDFs, model weights, and trained adapter are not stored in Git.

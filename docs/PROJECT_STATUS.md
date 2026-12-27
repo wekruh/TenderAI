@@ -1,6 +1,6 @@
 # Current project status
 
-This document reports observed prototype capabilities, not completion of the university assignment. The canonical live work status is GitHub Issues; [tasks.json](tasks/tasks.json) is a checked-in dependency/status snapshot and can become stale. Check each issue and its assignee before starting. Phase and final validations remain open.
+This document reports observed prototype capabilities, not completion of the university assignment. The [task manifest](tasks/tasks.json) records the initial development plan and dependency/status snapshot. The GitHub issue tracker was retired on 2026-12-27 for academic submission. Phase and final validations remain open in the recorded validation process.
 
 | Area | Implementation and evidence | What remains |
 |---|---|---|
@@ -376,3 +376,7 @@ Deadline sources and differences from the original notices are recorded in the
 catalog. The Notice view shows linked source documents and moves lot, version
 and document review status into Details. The 300-notice sample and existing
 review events remain unchanged.
+
+## Public submission documentation check
+
+On 2026-12-27 the repository was made public and its development issue tracker retired. The task manifest retains its original task IDs, dependency states and validation requirements. The demo release remains available with the same asset checksum. The documentation link audit checked relative file targets across 198 Markdown files and found no missing tracked targets; no direct deleted-issue URLs remain in tracked Markdown/JSON/YAML. The local project environment ran `python -m unittest discover -s tests -q` (777 tests, 3 skipped, no failures) and `python scripts/validate_tasks.py` (38 tasks, 14 requirements, zero errors). `python scripts/validate_eval.py --no-pdf` passed structure validation with 22 source-quote checks skipped by that option. These checks cover documentation and regression tests, and do not replace independent final validation.

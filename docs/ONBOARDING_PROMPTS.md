@@ -2,11 +2,11 @@
 
 ## First contact
 
-> Read AGENTS.md and follow the onboarding order. Explain the current implementation and identify tasks that are ready after checking live issue status. Do not edit files until assigned.
+> Read AGENTS.md and follow the onboarding order. Explain the current implementation and identify tasks that are ready after checking prerequisites and current evidence. Do not edit files until assigned.
 
 ## Implementation
 
-> Follow AGENTS.md and inspect task CORE-003 and its GitHub Issue. Check dependencies and whether anyone is assigned. If it is available, create a task branch, implement only its scope, run the relevant tests and prepare a linked PR with actual results and limitations. Do not claim human review.
+> Follow AGENTS.md and inspect task CORE-003 in the task manifest. Check dependencies and whether anyone is assigned. If it is available, create a task branch, implement only its scope, run the relevant tests and prepare a PR with actual results and limitations. Do not claim human review.
 
 ## Phase validation
 
