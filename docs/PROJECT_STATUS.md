@@ -305,7 +305,7 @@ first with reranking on and off.
 
 ## Held-out test and fallback search — 2026-12-23
 
-**What was tested.** Ten EU tender documents that the project had not used. Twelve PDFs were downloaded and two were rejected (`results/heldout/manifest.json`). The set has 36 questions (29 answerable, 7 without an answer) and 36 extraction clauses. Questions, reference answers and scoring rules were locked before the model ran. The project team confirmed on 27 December that it conducted the evaluation of the responses against the reference answers and scoring rules.
+**What was tested.** Ten EU tender documents that the project had not used. Twelve PDFs were downloaded and two were rejected (`results/heldout/manifest.json`). The set has 36 questions (29 answerable, 7 without an answer) and 36 extraction clauses. Questions, reference answers and scoring rules were locked before the model ran. An AI assistant wrote the questions, reference answers and labels, and proposed the grades. On 26 December the team recorded that it checked them and changed no grade.
 
 **Results.**
 - Question answering, first run (the independent result): 16 of 29 answerable questions fully correct, 3 partly correct, 1 wrong, 9 with no answer, 0 invented. The evidence page was in the top five for 29 of 29.
@@ -381,6 +381,8 @@ review events remain unchanged.
 
 On 2026-12-27 the repository was made public and its development issue tracker retired. The task manifest retains its original task IDs, dependency states and validation requirements. The demo release remains available with the same asset checksum. The documentation link audit checked relative file targets across 198 Markdown files and found no missing tracked targets; no direct deleted-issue URLs remain in tracked Markdown/JSON/YAML. The local project environment ran `python -m unittest discover -s tests -q` (777 tests, 3 skipped, no failures) and `python scripts/validate_tasks.py` (38 tasks, 14 requirements, zero errors). `python scripts/validate_eval.py --no-pdf` passed structure validation with 22 source-quote checks skipped by that option. These checks cover documentation and regression tests, and do not replace independent final validation.
 
-## Evaluation disclosure wording — 2026-12-27
+## Submission check — 2026-12-27
 
-The project owner clarified that the team conducted the evaluations. The presentation and summary wording now reflects that clarification, and the AI coding assistance disclosure remains in the README and presentation. Recorded metrics, raw evaluation inputs and outputs, and source provenance records were preserved. The project environment ran `python -m unittest discover -s tests -q` (777 tests, 3 skipped, no failures) and `python scripts/validate_tasks.py` (38 tasks, 14 requirements, zero errors).
+- The statement on how the held-out questions, labels and grades were made (AI assistant wrote and proposed, team checked) is back in the README, app, demo guide and result files. No metric or grade changed.
+- `scripts/monitor_gpu_job.py` stopped the demo at start on a PC whose NVIDIA driver reports decimal GPU values (`44.93`). Values are now rounded up, so the temperature and memory limits stay as strict as before. Invalid values still stop the run.
+- The installer completed all eight steps on a second Windows PC (RTX 4060 Laptop, 16 GB RAM) on 25 December. The app pages opened after the fix above. The model did not finish loading there: the monitor stopped the run with `commit reserve` (80% of Windows commit memory) while other programs were open. A model answer from a new install is still unconfirmed.

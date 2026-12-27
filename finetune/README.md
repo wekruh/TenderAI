@@ -1,4 +1,29 @@
-# Generative fine-tuning (FT-001 – FT-003)
+# Generative fine-tuning
+
+## Current model: V5 (used in the Windows GPU demo)
+
+| Item | Value |
+|---|---|
+| Base model | `Qwen/Qwen2.5-3B-Instruct`, chosen because it follows instructions, has open weights for research use and fits an 8 GB GPU in 4-bit |
+| Method | QLoRA, 4-bit NF4 with double quantization; LoRA rank 16, alpha 32, dropout 0.05 |
+| Data | Synthetic: 2,010 training and 46 validation examples. No real excerpt was used for training |
+| Settings | learning rate 1e-4 (cosine), batch 1 with 8 accumulation steps, 2 epochs (502 steps), checkpoint 400 selected by validation loss |
+| Training | 4,554.7 s on an RTX 4060 8 GB; training loss 0.0200, best validation loss 0.00132 |
+| Script | [`train_v5.py`](train_v5.py); evidence: [training](../docs/validation/V5-WINDOWS-TRAINING-2026-12-17.md), [history](../results/v5/training_history.json) |
+| Adapter | in the [demo release](https://github.com/wekruh/TenderAI/releases/tag/demo-assets-v1) |
+
+Base and fine-tuned model on the same examples:
+
+| Test | Core F1, base | Core F1, fine-tuned | With evidence step and enforced format | Source |
+|---|---:|---:|---:|---|
+| 22 real excerpts, examined during development | 19.35% | 59.09% | 71.11% | [V5 summary](../results/v5/summary.json) |
+| 36 clauses from ten tender documents not used before | 15.8% | 81.2% | 77.1% | [held-out summary](../results/heldout/summary.json) |
+
+The held-out clause labels were written by an AI assistant and checked by the team. Neither fine-tuned version extracted the weight in the six award-weight clauses. Both tests are small.
+
+The rest of this file records the earlier Qwen2.5-1.5B-Instruct runs (FT-001 to FT-003) and data versions. It is kept as history.
+
+# Earlier runs: Qwen2.5-1.5B-Instruct (FT-001 – FT-003)
 
 **Task.** Turn one tender excerpt into structured requirement JSON: `type`, `scope` (company/staff/product/consortium/contract/unknown), `mandatory` and a checkable `expression` in the decision-engine grammar (`and`/`or`, `ge`/`gt`/`le`/`lt`/`eq`/`contains`) with a controlled field vocabulary; `null` when no checkable condition is stated. Schema and prompt: [`schema.py`](schema.py). The model only *suggests* structure for human review; eligibility is still decided by the deterministic engine.
 

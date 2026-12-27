@@ -2,7 +2,7 @@
 
 This guide sets up the offline TenderAI demo on a Windows PC. It is written so that a person or an AI assistant (Claude Code, Codex, ChatGPT) can follow it.
 
-**Status:** steps 1 to 5 and the small model downloads in step 6 ran in a separate folder on the reference PC. The rest of the installer has not run end to end, so the first install on a new PC is also its first full test. See "What has not been tested".
+**Status:** steps 1 to 5 and the small model downloads in step 6 ran in a separate folder on the reference PC. All eight steps completed on a second PC on 25 December 2026. See "What has not been tested".
 
 ## For the AI assistant
 
@@ -90,6 +90,7 @@ Draft requirements are not human-approved. Do not present the counts as verified
 | `exists and does not match the assets` or `was not created by this setup` | A folder with the same name exists and is not from this setup | Rename or move that folder, then run the installer again. Nothing was deleted. |
 | `Total RAM is ... 16 GB is recommended` | Less RAM than recommended | Close other programs. The demo has only been run on a 16 GB PC; a smaller PC is untested. |
 | The launcher stops during use: free RAM below 1 GiB | Resource guard | Close other programs and start the demo again. This is a protection, not a bug. |
+| `Monitor stopped owned job: commit reserve` | Windows commit memory (RAM plus page file) is above 80% | Restart the PC, close browsers and chat apps, and start the demo again with one browser tab. This is a protection, not a bug. |
 | `Free disk ... GiB; ... GiB are needed` | Disk reserve | Free disk space. The demo stops when less than 35 GiB is free. |
 | `Port 8501 is already in use` | Another Streamlit app is running | Stop it, or start the demo on another port: `scripts\start_demo.ps1 -Port 8502`. |
 | Blank first page for 1 to 2 minutes | The model is loading | Wait. Then ask the first sample question. |
@@ -120,7 +121,7 @@ The repository itself is not changed by the uninstall.
 
 ## What has not been tested
 
-- The full install. The test on 23 December 2026 was stopped during the Qwen download (step 6). Finishing that download, resharding (step 7), unpacking the assets and the final check (step 8), and starting the demo from a new install have not run. The zip contents match their manifest.
+- A model answer from a new install. On 25 December 2026 all eight steps completed on a second PC (RTX 4060 Laptop, 16 GB RAM) and the app pages opened, but the monitor stopped the run with `commit reserve` while the model was loading and other programs were open.
 - GPUs other than the NVIDIA GeForce RTX 4060 (8 GB) on the reference PC. A 6 GB GPU is untested.
 - Other Windows PCs, other drivers and other antivirus products.
 - The download and reshard steps on a second machine.
@@ -129,5 +130,5 @@ The repository itself is not changed by the uninstall.
 
 - **Ne yapılır:** Depoyu alın, `TenderAI-demo-assets.zip` dosyasını release sayfasından indirin, `START_DEMO_SETUP.bat` dosyasını çift tıklayın, sonra `START_DEMO.bat` ile demoyu başlatın ve tarayıcıda http://127.0.0.1:8501 adresini açın.
 - **Gereksinimler:** Windows 10/11 (64 bit), NVIDIA GPU (8 GB önerilir), güncel sürücü (CUDA 12.8), 16 GB RAM ve yaklaşık 60 GiB boş disk.
-- **Yapılmayanlar:** Kurulum baştan sona henüz denenmedi: ilk 5 adım ve küçük modellerin indirilmesi çalıştı, büyük modelin indirilmesinden sonrası denenmedi. Takılırsa `setup.log` dosyasını ekibe gönderin. Başka GPU ve bilgisayarlar da test edilmedi.
+- **Yapılmayanlar:** Kurulumun 8 adımı ikinci bir bilgisayarda tamamlandı ve uygulama açıldı. Yeni kurulumda model cevabı henüz doğrulanmadı: model yüklenirken `commit reserve` koruması devreye girdi. Takılırsa `setup.log` dosyasını ekibe gönderin. Başka GPU ve bilgisayarlar da test edilmedi.
 - **Lisans:** Zip dosyası ticari olmayan araştırma ve değerlendirme için paylaşılabilir. Qwen2.5-3B-Instruct modeli Qwen Research License kapsamındadır. Zip içindeki dokuz kamu ihale belgesinden çıkarılmış metin yayıncılarına aittir; yeniden kullanmadan önce koşulları kontrol edin. Sürüm 1 zip dosyasındaki README hâlâ "Do not publish this zip" diyor; bu not onun yerini alır.

@@ -264,7 +264,7 @@ def _limitations_page():
     st.markdown(
         "- **Prototype** · An academic demo. It gives no legal advice or eligibility decision.\n"
         "- **Small tests** · The test sets are small. Most were used during development; one small set used unused tenders.\n"
-        "- **Coding assistance** · Claude and Codex helped with code development.\n"
+        "- **Team-checked grades** · An AI assistant proposed the answer grades and wrote the test on unused tenders. The team checked both.\n"
         "- **Small models** · They can miss conditions or invent facts.\n"
         "- **Check the source** · A person must check the source page before acting on a result."
     )
@@ -742,7 +742,7 @@ def _answer_quality_tab():
              f"development questions. Wrong answers fell from {first['W']} to {final['W']}. "
              f"The final version did better on later notices ({full(notices,-2)} to {full(notices,-1)} of "
              f"{notices['n']}), which is why we chose it over the version with {previous['F']} fully correct answers.")
-    st.caption("The questions were used during development. The project team evaluated the answers.")
+    st.caption("The questions were used during development. An AI assistant proposed the grades and the team checked them.")
     heldout = _heldout()
     if heldout:
         _heldout_summary(heldout)

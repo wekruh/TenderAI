@@ -4,6 +4,7 @@ import ctypes
 from ctypes import wintypes
 from datetime import datetime, timedelta, timezone
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -24,7 +25,7 @@ def telemetry(disk_path):
     )
     devices = []
     for line in result.stdout.strip().splitlines():
-        temp, used, total = [int(x.strip()) for x in line.split(',')]
+        temp, used, total = [math.ceil(float(x.strip())) for x in line.split(',')]
         if temp <= 0 or used < 0 or total <= 0 or used > total:
             raise ValueError('Invalid GPU telemetry')
         devices.append({'temperature_c': temp, 'used_mib': used, 'total_mib': total})
