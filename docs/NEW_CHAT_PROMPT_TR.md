@@ -7,7 +7,7 @@ TenderAI projesinde devam ediyoruz. Önce AGENTS.md, docs/AI_HANDOFF.md,
 docs/AI_ONBOARDING.md, docs/tasks/tasks.json, docs/PROJECT_STATUS.md ve
 docs/ASSIGNMENT_REQUIREMENTS.md dosyalarını oku. İlgili kodu ve V10 kanıtlarını
 kontrol et. Git dalını, HEAD'i, çalışma ağacını ve erişilebiliyorsa ilgili
-GitHub issue durumlarını doğrula. Mevcut değişikliklere dokunma.
+görev bağımlılıklarını ve güncel kanıtları doğrula. Mevcut değişikliklere dokunma.
 
 İlk aşama yalnızca salt okunur denetim olsun. V10 sonuçlarını C+ ve base-direct
 ile aynı metriklerde karşılaştır. Varsayılan UI yolunu koddan doğrula. Eksikleri,

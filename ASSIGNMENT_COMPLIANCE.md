@@ -1,4 +1,6 @@
-# Ödev uyumluluğu
+# Ödev uyumluluğu — ilk planlama notları
+
+Bu belge ilk fizibilite aşamasına aittir. Sonraki uygulama ve deney kanıtları için [proje durumu](docs/PROJECT_STATUS.md), [gereksinim izlenebilirliği](docs/ASSIGNMENT_REQUIREMENTS.md) ve [README](README.md) dosyalarına bakın.
 
 Kaynak: hocanın 12 sayfalık Generative AI – Final Project PDF'i. Durumlar mevcut araştırmayı ve önerilen uygulamayı ayırır. 'Uygulanabilir' yapılmış demek değildir.
 

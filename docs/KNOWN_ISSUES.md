@@ -5,8 +5,8 @@
 - Local SQLite, Chroma, PDFs and model weights are excluded from Git. Bootstrap downloads official files; a changed document hash or unavailable source can block it. Existing review decisions are local.
 - Review exports/imports are manual, compare IDs/source text and report conflicts without overwriting. Reviewer identity is not authenticated and simultaneous shared-DB editing is unverified. Only import a trusted teammate's export.
 - The Streamlit prototype is not a validated full user journey and lacks access controls. CI checks and page startup do not establish end-to-end usability.
-- The Akış interface uses form fields for common company facts and scenarios (JSON stays available for other facts), Turkish status labels, per-criterion details and a before/after scenario table (UI-003, issue #53). It is still a single-user prototype; layout was checked at 1366×768 only.
-- The ten-step MLX LoRA run was a smoke test with too little data; Windows CUDA training/inference remains unverified. The separate v2 PEFT adapter passed a local CPU integration smoke test.
+- The Akış interface uses form fields for common company facts and scenarios (JSON stays available for other facts), Turkish status labels, per-criterion details and a before/after scenario table (UI-003). It is still a single-user prototype; layout was checked at 1366×768 only.
+- The initial ten-step MLX LoRA run was a smoke test with too little data. The later Windows CUDA V5 QLoRA training and application inference were exercised on an RTX 4060; quality and hardware generalization remain limited. See [training evidence](validation/V5-WINDOWS-TRAINING-2026-12-17.md) and [browser rehearsal](validation/FINAL-BROWSER-REHEARSAL-2026-12-19.md).
 - Thirty evaluation cases were human-verified and run 2 contains comparative experiments. Independent review of end-to-end quality and phase reports remains pending. No final assignment validation has passed.
 - Earlier research may include host-specific links and reflects previous test dates; do not treat it as current implementation evidence without checking.
 

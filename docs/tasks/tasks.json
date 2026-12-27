@@ -1,5 +1,5 @@
 {
-  "status_source": "GitHub Issues; local dependency readiness snapshot, synchronized at repository setup",
+  "status_source": "Archived development dependency/status snapshot from repository setup; GitHub issue tracker retired on 2026-12-27. See docs/PROJECT_STATUS.md for implementation evidence.",
   "tasks": [
     {
       "id": "RES-001",
@@ -45,8 +45,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/1"
+      ]
     },
     {
       "id": "INFRA-001",
@@ -91,8 +90,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/2"
+      ]
     },
     {
       "id": "INFRA-002",
@@ -138,8 +136,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/3"
+      ]
     },
     {
       "id": "DATA-001",
@@ -185,8 +182,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/4"
+      ]
     },
     {
       "id": "DATA-002",
@@ -234,8 +230,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/5"
+      ]
     },
     {
       "id": "DATA-003",
@@ -282,8 +277,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/6"
+      ]
     },
     {
       "id": "DATA-004",
@@ -329,8 +323,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/7"
+      ]
     },
     {
       "id": "DATA-005",
@@ -377,8 +370,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/8"
+      ]
     },
     {
       "id": "CORE-001",
@@ -425,8 +417,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/9"
+      ]
     },
     {
       "id": "CORE-002",
@@ -474,8 +465,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/10"
+      ]
     },
     {
       "id": "CORE-003",
@@ -521,8 +511,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/11"
+      ]
     },
     {
       "id": "RAG-001",
@@ -569,8 +558,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/12"
+      ]
     },
     {
       "id": "RAG-002",
@@ -617,8 +605,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/13"
+      ]
     },
     {
       "id": "RAG-003",
@@ -665,8 +652,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/14"
+      ]
     },
     {
       "id": "RAG-004",
@@ -715,8 +701,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/15"
+      ]
     },
     {
       "id": "RAG-005",
@@ -763,8 +748,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/16"
+      ]
     },
     {
       "id": "RAG-006",
@@ -813,8 +797,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/17"
+      ]
     },
     {
       "id": "RAG-007",
@@ -862,8 +845,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/18"
+      ]
     },
     {
       "id": "FT-001",
@@ -909,8 +891,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/19"
+      ]
     },
     {
       "id": "FT-002",
@@ -959,8 +940,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/20"
+      ]
     },
     {
       "id": "FT-003",
@@ -1008,8 +988,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/21"
+      ]
     },
     {
       "id": "UI-001",
@@ -1058,8 +1037,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/22"
+      ]
     },
     {
       "id": "UI-002",
@@ -1108,8 +1086,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/23"
+      ]
     },
     {
       "id": "EVAL-001",
@@ -1157,8 +1134,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/24"
+      ]
     },
     {
       "id": "EVAL-002",
@@ -1209,8 +1185,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/25"
+      ]
     },
     {
       "id": "EVAL-003",
@@ -1259,8 +1234,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/26"
+      ]
     },
     {
       "id": "EVAL-004",
@@ -1309,8 +1283,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/27"
+      ]
     },
     {
       "id": "DOC-001",
@@ -1360,8 +1333,7 @@
       ],
       "validation_evidence_required": [
         "Commands, actual results, revision and required reviewer approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/28"
+      ]
     },
     {
       "id": "VAL-PHASE-00",
@@ -1406,8 +1378,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/29"
+      ]
     },
     {
       "id": "VAL-PHASE-01",
@@ -1453,8 +1424,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/30"
+      ]
     },
     {
       "id": "VAL-PHASE-02",
@@ -1503,8 +1473,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/31"
+      ]
     },
     {
       "id": "VAL-PHASE-03",
@@ -1551,8 +1520,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/32"
+      ]
     },
     {
       "id": "VAL-PHASE-04",
@@ -1603,8 +1571,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/33"
+      ]
     },
     {
       "id": "VAL-PHASE-05",
@@ -1651,8 +1618,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/34"
+      ]
     },
     {
       "id": "VAL-PHASE-06",
@@ -1698,8 +1664,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/35"
+      ]
     },
     {
       "id": "VAL-PHASE-07",
@@ -1747,8 +1712,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/36"
+      ]
     },
     {
       "id": "VAL-PHASE-08",
@@ -1793,8 +1757,7 @@
       ],
       "validation_evidence_required": [
         "Actual commands, results, revision, review and report"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/37"
+      ]
     },
     {
       "id": "VAL-FINAL",
@@ -1861,8 +1824,7 @@
       ],
       "validation_evidence_required": [
         "Per-requirement evidence, test output and human approval"
-      ],
-      "github_issue": "https://github.com/wekruh/TenderAI/issues/38"
+      ]
     }
   ]
 }

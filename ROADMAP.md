@@ -1,6 +1,6 @@
 # Task-based roadmap
 
-Task details, dependencies and status are authoritative in [tasks.json](docs/tasks/tasks.json). GitHub Issues become the status source once synchronized. No phase is validated merely because implementation exists.
+This roadmap and [task manifest](docs/tasks/tasks.json) describe the initial development plan and dependency snapshot. The issue tracker was retired at submission. See [project status](docs/PROJECT_STATUS.md) for observed implementation and validation evidence.
 
 ## Phase 0
 
