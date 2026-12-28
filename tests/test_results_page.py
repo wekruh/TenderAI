@@ -458,14 +458,14 @@ class ResultsPageTests(unittest.TestCase):
     def test_navigation_pages_open_without_exception(self):
         import database.store as store
 
-        with patch.object(store, "seed", lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0'}):
+        with patch.object(store, "seed", lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0', 'TENDERAI_DEMO_STATE': 'test-demo'}):
             app = AppTest.from_file(str(ROOT / "app/main.py"), default_timeout=30).run()
         self.assertFalse(app.exception, [error.message for error in app.exception])
         self.assertTrue(any("TenderAI – AI-Powered Tender Intelligence" == item.value for item in app.title))
         self.assertFalse(any(item.proto.label == 'Additional tools' for item in app.expander))
         self.assertEqual(
             [item.proto.page for item in app.get('page_link')],
-            ['', 'architecture', 'live-demo', 'results', 'limitations', 'source-search', 'notices',
+            ['', 'architecture', 'live-demo', 'results', 'limitations', 'notices',
              'requirement-extraction'],
         )
         source = (ROOT / "app/main.py").read_text(encoding="utf-8")
@@ -479,7 +479,7 @@ class ResultsPageTests(unittest.TestCase):
     def test_tools_launcher_shows_additional_navigation(self):
         import database.store as store
 
-        with patch.object(store, 'seed', lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'}):
+        with patch.object(store, 'seed', lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1', 'TENDERAI_DEMO_STATE': 'test-demo'}):
             app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=30).run()
         self.assertFalse(app.exception, [error.message for error in app.exception])
         self.assertEqual(

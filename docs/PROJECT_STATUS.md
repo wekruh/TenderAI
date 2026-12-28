@@ -388,3 +388,9 @@ The project owner clarified that the team conducted the evaluations. The present
 ## Extraction presentation layout — 2026-12-28
 
 The standard offline demo now shows extraction results and source warnings without the company-fact entry and preliminary assessment. The additional-tools launcher retains these controls. With `PYTHONUTF8=1`, `python -m unittest discover -s tests -q` ran 778 tests (3 skipped, no failures), and `python scripts/validate_tasks.py` reported 38 tasks, 14 requirements and zero errors. The new UI regression test covers both launcher modes with a simulated extraction; the live model was rehearsed before the layout change. Human review is pending.
+
+## Saved scenario form — 2026-12-28
+
+The Live demo comparison selector loads the last selected scenario into the edit form, including its changed facts and investment cost. Comparison continues to use all selected saved scenarios. A headless browser test against a temporary copy of the live demo database loaded the average-turnover, ISO 27001 and latest-year-turnover scenarios, cleared prior fields, and displayed the comparison. `PYTHONUTF8=1` and `python -m unittest discover -s tests -q` ran 779 tests (3 skipped, no failures); the four focused `test_app_flow.py` tests passed again after adding a company-switch check. `python scripts/validate_tasks.py` reported zero errors. Human review is pending.
+
+The standard demo's Tools menu now contains Notices and Requirement extraction. Source search remains available through the additional-tools launcher, and the Question tab remains part of Live demo. The 25 results/navigation tests and the full suite of 779 tests (3 skipped, no failures) passed after the sidebar adjustment. Task manifest validation passed.
