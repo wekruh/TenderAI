@@ -47,6 +47,8 @@ from the status used in the counts.
 | 11:00-12:00 | Open **Notices**. The live request starts on this page when you click **Search TED**; to persist returned notices click **Save these notices to the database**. The launcher permits the network request, so report success or connection failure accurately. |
 | 12:00-15:00 | Open **Requirement extraction**. From **Example (real specification excerpts)** choose the EC_OP_2024_OP_0024 excerpt on page 20 about average yearly turnover of at least EUR 12,000,000 during the past two financial years. Check `ec_f1` under **Details · excerpt source**. Under **Model settings**, turn on **Compare with base model** and **Two-stage + schema (F, experimental)**. The recorded tuned result is `turnover_average >= 12,000,000 EUR`, with a 2-year window. The base result is `turnover_latest_year >= 12,000,000`, without currency or window. |
 
+The standard demo launcher displays the extraction comparison and source warnings. Use `START_DEMO_TOOLS.bat` to also enter company facts for provisional assessment.
+
 ### Graded topics
 
 | Topic | Demo moment |
