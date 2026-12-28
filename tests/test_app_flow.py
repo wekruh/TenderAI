@@ -236,6 +236,52 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(len(saved), 37)
         self.assertEqual(saved, facts)
 
+    def test_saved_scenario_selection_prefills_form_and_clears_previous_values(self):
+        c = self.conn
+        c.execute("insert into companies values ('Demo', 'Demo', '{}', 1)")
+        c.execute("insert into companies values ('Other', 'Other', '{}', 1)")
+        changes = {'turnover_average': {'value': 12000000, 'currency': 'EUR', 'window_years': 2},
+                   'other': {'value': True}}
+        c.executemany('insert into scenarios values (?, ?, ?, ?, ?, ?)', [
+            ('Demo:Average', 'Demo', 'Average', json.dumps(changes), 1234, 'USD'),
+            ('Demo:ISO', 'Demo', 'ISO', json.dumps({'certifications': {'value': ['ISO 27001']}}), 0, 'EUR'),
+        ])
+        c.commit()
+        self.app.run()
+        next(x for x in self.app.selectbox if x.label == 'Select or create a profile').select('Demo (synthetic)').run()
+        def select_scenarios(names):
+            next(x for x in self.app.multiselect if x.key == 'flow_selected_scenarios').set_value(names).run()
+            self.assertFalse(self.app.exception)
+        def value(key):
+            return self.app.session_state[key]
+        select_scenarios(['Average'])
+        self.assertEqual(value('flow_scenario_name'), 'Average')
+        self.assertEqual(value('flow_scenario_form_tavg'), 12000000.0)
+        self.assertEqual(value('flow_scenario_cost'), 1234.0)
+        self.assertEqual(value('flow_scenario_currency'), 'USD')
+        self._click('Save scenario')
+        self.assertEqual(json.loads(c.execute("select changes_json from scenarios where id='Demo:Average'").fetchone()[0]), changes)
+        next(x for x in self.app.number_input if x.key == 'flow_scenario_form_tavg').set_value(13000000.0)
+        self._click('Save scenario')
+        changes['turnover_average']['value'] = 13000000.0
+        self.assertEqual(json.loads(c.execute("select changes_json from scenarios where id='Demo:Average'").fetchone()[0]), changes)
+        select_scenarios(['Average', 'ISO'])
+        self.assertEqual(value('flow_scenario_name'), 'ISO')
+        self.assertEqual(value('flow_scenario_form_certs'), 'ISO 27001')
+        self.assertIsNone(value('flow_scenario_form_tavg'))
+        self._click('Compare scenarios')
+        self.assertEqual(value('flow_growth_scenario_names'), ['Average', 'ISO'])
+        select_scenarios(['Average'])
+        self.assertEqual(value('flow_scenario_form_certs'), '')
+        self.assertEqual(value('flow_scenario_form_tavg'), 13000000.0)
+        select_scenarios([])
+        self.assertIsNone(value('flow_scenario_form_tavg'))
+        select_scenarios(['ISO'])
+        next(x for x in self.app.selectbox if x.label == 'Select or create a profile').select('Other (synthetic)').run()
+        self.assertFalse(self.app.exception)
+        self.assertEqual(value('flow_selected_scenarios'), [])
+        self.assertEqual(value('flow_scenario_form_certs'), '')
+
 
 if __name__ == '__main__':
     unittest.main()
