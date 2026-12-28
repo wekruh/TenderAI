@@ -2,6 +2,7 @@
 from __future__ import annotations
 from app.presentation_mode import show_details
 
+from collections import Counter
 from html import escape
 import json
 from pathlib import Path
@@ -147,6 +148,8 @@ def _problem_page():
     st.subheader("Business Value")
     st.write("Help companies identify missing capabilities and explore how potential investments "
              "could improve their ability to meet examined tender requirements.")
+    st.write("A search engine only finds pages. Our language models also answer questions with sources "
+             "and turn tender clauses into structured requirements.")
     st.caption("TenderAI does not decide eligibility or predict who will win.")
     if show_details():
         with details(st, "Details"):
@@ -225,9 +228,11 @@ def _architecture_page():
                     "- **Structured database** · SQLite for tenders, requirements and company profiles.")
     with right:
         st.subheader("AI Pipeline")
-        st.markdown("- **Embedding** · MiniLM converts text into searchable vectors stored in Chroma.\n"
+        st.markdown("- **Embedding** · MiniLM converts text into searchable vectors stored in Chroma. "
+                    "We chose MiniLM because it is small, runs quickly on a CPU and suits our English documents.\n"
                     "- **Retrieval** · Hybrid search, parent page retrieval and reranking.\n"
-                    "- **Generation** · Qwen2.5-3B produces answers with source citations.\n"
+                    "- **Generation** · Qwen2.5-3B produces answers with source citations. "
+                    "We chose Qwen2.5-3B because it fits on our 8 GB GPU in 4-bit and can be fine-tuned locally.\n"
                     "- **Fine-tuning** · A trained LoRA adapter extracts structured requirements.")
     _legend((("Model", BLUE), ("Rules, search and storage", GRAY)))
     st.markdown(_architecture_svg(), unsafe_allow_html=True)
@@ -266,7 +271,8 @@ def _limitations_page():
         "- **Small tests** · The test sets are small. Most were used during development; one small set used unused tenders.\n"
         "- **Coding assistance** · Claude and Codex helped with code development.\n"
         "- **Small models** · They can miss conditions or invent facts.\n"
-        "- **Check the source** · A person must check the source page before acting on a result."
+        "- **Check the source** · A person must check the source page before acting on a result.\n"
+        "- **Privacy** · The models run locally. The demo uses public documents and synthetic company data."
     )
     st.subheader("Final Message")
     st.write("TenderAI demonstrates how advanced RAG, generative-model fine-tuning and structured data "
@@ -319,11 +325,13 @@ def _chunking_tab():
               ("Hybrid + page + reranking", RERANK, "hybrid_parent_rerank_section")]
     st.subheader("Comparing Two Chunking Strategies")
     st.write("Fixed-size chunks use 900 characters with 150-character overlap. "
-             "Section-based chunks follow the document's paragraph structure.")
+             "Section-based chunks group paragraphs within a page, up to 900 characters, without overlap.")
     _, fixed, section = groups[1]
     _pairs([("First correct page ranks higher (MRR@5)", data[section]["mrr@5"], data[fixed]["mrr@5"]),
             ("More correct pages found (Recall@5)", data[section]["recall@5"], data[fixed]["recall@5"])],
            ("Sections", "Fixed chunks"), x_title="Higher is better")
+    st.write("Section-based chunks ranked the first correct page higher, "
+             "but fixed-size chunks found more correct pages.")
     st.write("We selected fixed-size chunking because it retrieved more relevant evidence pages "
              "in the earlier full-pipeline experiment.")
     _current_app([("dense_fixed", "dense, fixed chunks"), ("dense_section", "dense, section chunks")])
@@ -444,6 +452,8 @@ def _retrieval_tab():
     st.markdown("- Hybrid search combines semantic similarity with exact keyword matching.\n"
                 "- Parent page retrieval provides additional context to the language model.\n"
                 "- Procedure filtering helps keep evidence within the selected tender.")
+    st.write("Tender clauses contain exact codes, amounts and certificate names, so keyword matching matters. "
+             "A condition and its exceptions can also be on different parts of the same page.")
     configs = [("Dense search", "dense_fixed"), ("+ Hybrid search", "hybrid_fixed"),
                ("+ Parent page context", PARENT), ("+ Procedure filter", SCOPE)]
     st.altair_chart(_bar_chart([dict(label=name, value=data[key]["mrr@5"], chosen=key == SCOPE)
@@ -519,6 +529,8 @@ def _prompts_tab():
             for name, key in (("Correct page cited · higher is better", "cites"),
                               ("Unsupported citation · lower is better", "unsupported"))],
            ("Baseline", "Advanced"), percent=True)
+    st.write("The advanced prompt treats documents only as evidence, says “Insufficient evidence” when needed "
+             "and returns the answer with citations in JSON.")
     st.write("We evaluated baseline and advanced prompts on the same 20 questions per setup. "
              "The advanced prompt improved citation performance, while answer coverage decreased.")
     st.write("We prioritize transparent, source-grounded answers.")
@@ -627,6 +639,11 @@ def _fine_tuning_tab():
     st.write(f"Base model: {t['base_model']}. Method: {t['quantization']}. "
              f"Dataset: {t['training_examples']:,} training and {t['validation_examples']} validation examples, "
              f"all synthetic. Training: {t['epochs']} epochs on an {t['gpu']} {t['gpu_gb']} GB GPU.")
+    st.write(f"Settings: LoRA rank {t['rank']}, learning rate {t['learning_rate']}, and batch size {t['batch']} "
+             f"with {t['accumulation']} gradient accumulation steps.")
+    st.write("The training examples were generated from templates. The real excerpts were not used for training.")
+    st.write("Fine-tuning helps the model return structured requirements with the correct field, value, "
+             "currency and period.")
     st.write(f"Fine-tuning raised Core F1 from {paired['base']['core_f1']:.2f}% to "
              f"{paired['fine_tuned']['core_f1']:.2f}% on {paired['n']} development excerpts. "
              f"Two-step extraction reached {method['core_f1']:.2f}%.")
@@ -746,6 +763,12 @@ def _answer_quality_tab():
     heldout = _heldout()
     if heldout:
         _heldout_summary(heldout)
+    cases = _load(CASES, "Test cases")
+    if cases:
+        level = Counter(case["difficulty"] for case in cases)
+        combined = sum({"document", "database"} <= set(case["sources"]) for case in cases)
+        st.write(f"We also prepared {len(cases)} checked test cases: {level['easy']} easy, {level['medium']} medium "
+                 f"and {level['hard']} hard. {combined} of them combine a PDF requirement with company facts.")
     if show_details():
         with details(st, "Details"):
             if heldout:
