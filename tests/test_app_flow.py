@@ -96,6 +96,7 @@ class AppFlowTests(unittest.TestCase):
         self.addCleanup(mode.stop)
         self.app.run()
         self.assertIn('Live demo', [heading.value for heading in self.app.title])
+        self.assertEqual(next(x for x in self.app.text_input if x.key == 'flow_question').proto.placeholder, '')
         # Create a company.
         self.app.text_input[0].set_value('FlowCo')
         self.app.text_area[0].set_value('{"iso27001": {"value": true}}')

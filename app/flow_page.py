@@ -366,7 +366,7 @@ def render(st, conn):
         entry, action = st.columns([4, 1], vertical_alignment='bottom')
         st.caption('Ask a question and inspect the evidence behind the answer.')
         st.caption('Search covers the selected procedure only. Answers are optional. Citations are checked against retrieved pages.')
-        question = entry.text_input('Your question', key='flow_question', placeholder='What is the minimum annual turnover required?')
+        question = entry.text_input('Your question', key='flow_question')
         with st.expander('Advanced search settings'):
             strategy = st.selectbox('Chunking strategy', ['fixed','section'], format_func=lambda x:'Fixed' if x=='fixed' else 'Section', key='flow_strategy')
             hybrid = st.checkbox('Hybrid search', True, key='flow_hybrid')
