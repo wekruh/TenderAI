@@ -421,10 +421,10 @@ def render(st, conn):
                     import os
                     scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
                     with st.expander('Answer settings'):
-                        direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4(), key='flow_direct_generator')
-                        short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4(), key='flow_short_answer')
+                        direct = not scoped_only and (st.checkbox('Use the generative model directly', value=demo_nf4(), key='flow_direct_generator') if show_details() else demo_nf4())
+                        short = not scoped_only and (st.checkbox('Generate short answer', value=demo_nf4(), key='flow_short_answer') if show_details() else demo_nf4())
                         combined = show_details() and st.checkbox('Experimental combined source answer (C+)', key='flow_combined')
-                        prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Advanced (citations and uncertainty)', 'advanced_v3':'Condition-focused (experimental)', 'baseline':'Baseline'}[value], key='flow_prompt', horizontal=True))
+                        prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'] if show_details() else ['advanced','baseline'], format_func=lambda value: {'advanced':'Advanced (citations and uncertainty)', 'advanced_v3':'Condition-focused (experimental)', 'baseline':'Baseline'}[value], key='flow_prompt', horizontal=True))
                     if generate_action.button('Generate answer', key='flow_generate', type='primary'):
                         try:
                             with st.spinner('Checking the retrieved sources…'):
