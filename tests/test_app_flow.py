@@ -145,7 +145,9 @@ class AppFlowTests(unittest.TestCase):
         self.assertTrue(any(x.key == 'flow_generate_answer' for x in self.app.checkbox))
         next(x for x in self.app.checkbox if x.key == 'flow_generate_answer').check().run()
         self.assertTrue(any(x.key == 'flow_generate' for x in self.app.button))
-        self.assertTrue(any(x.key == 'flow_combined' for x in self.app.checkbox))
+        for key in ('flow_direct_generator', 'flow_short_answer', 'flow_combined'):
+            self.assertTrue(any(x.key == key for x in self.app.checkbox))
+        self.assertEqual(len(next(x for x in self.app.radio if x.key == 'flow_prompt').options), 3)
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
         self.assertTrue(any(x.value == 'Verified test answer' for x in self.app.markdown))
         self.assertTrue(any('Citations matching sources: doc-1 p.3' in x.value for x in self.app.caption))
@@ -212,8 +214,10 @@ class AppFlowTests(unittest.TestCase):
         self._click('Search sources')
         self.assertTrue(any('Tender text excerpt' in x.value for x in self.app.text))
         next(x for x in self.app.checkbox if x.key == 'flow_generate_answer').check().run()
-        self.assertTrue(any(x.key == 'flow_short_answer' for x in self.app.checkbox))
-        self.assertFalse(any(x.key == 'flow_combined' for x in self.app.checkbox))
+        for key in ('flow_direct_generator', 'flow_short_answer', 'flow_combined'):
+            self.assertFalse(any(x.key == key for x in self.app.checkbox))
+        self.assertEqual(next(x for x in self.app.radio if x.key == 'flow_prompt').options,
+                         ['Advanced (citations and uncertainty)', 'Baseline'])
         next(x for x in self.app.button if x.key == 'flow_generate').click().run()
         self.assertTrue(any('Citations matching sources: doc-1 p.3' in x.value for x in self.app.caption))
         self.assertFalse(self.app.exception, [x.message for x in self.app.exception])
