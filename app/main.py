@@ -294,5 +294,7 @@ _sections = {
 # only when the tools launcher is selected.
 nav = st.navigation([page for pages in _sections.values() for page in pages], position='hidden')
 from app.sidebar_navigation import render_sidebar
-render_sidebar(st, _sections, show_additional=os.environ.get('TENDERAI_ADDITIONAL_TOOLS') == '1')
+if os.environ.get('TENDERAI_DEMO_STATE') and not show_details():
+    _sections['Tools'] = [_pages[name] for name in ('Notices', 'Requirement extraction')]
+render_sidebar(st, _sections, show_additional=show_details())
 nav.run()

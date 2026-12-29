@@ -279,30 +279,57 @@ def render(st, conn):
         if not company:
             st.info('Save a profile in step 1, Company, first.')
         else:
+            if st.session_state.get('flow_scenario_company') != company['id']:
+                st.session_state['flow_selected_scenarios'] = []
+                st.session_state['flow_scenario_company'] = company['id']
+            saved = {r['id']: dict(r) for r in conn.execute('select * from scenarios where company_id=? order by name,id', (company['id'],))}
+            choices, action = st.columns([3, 1], vertical_alignment='bottom')
+            selected_ids = choices.multiselect('Scenarios to compare', list(saved), format_func=lambda ident: saved[ident]['name'], key='flow_selected_scenarios')
+            selected_scenarios = [saved[ident] for ident in selected_ids]
+            loaded = selected_scenarios[-1] if selected_scenarios else None
+            loaded_signature = json.dumps([company['id'], loaded], sort_keys=True, ensure_ascii=False)
+            base_changes = _parse_json_object(loaded['changes_json'], 'Changes') if loaded else {}
+            defaults = form_defaults(base_changes)
+            if not any(field in base_changes for field in ('turnover_average', 'turnover_latest_year')):
+                defaults['currency'] = form_defaults(profile).get('currency', 'EUR')
+            default_name = loaded['name'] if loaded else 'Scenario 1'
+            default_cost = float(loaded['cost_amount'] or 0) if loaded else 0.0
+            default_currency = (loaded['cost_currency'] or 'EUR') if loaded else 'EUR'
+            default_changes = json.dumps(base_changes, ensure_ascii=False)
+            if st.session_state.get('flow_loaded_scenario') != loaded_signature:
+                st.session_state.update({
+                    'flow_scenario_name': default_name, 'flow_scenario_cost': default_cost,
+                    'flow_scenario_currency': default_currency, 'flow_scenario_changes': default_changes,
+                    'flow_scenario_form_tavg': defaults['turnover_average'],
+                    'flow_scenario_form_tlast': defaults['turnover_latest_year'],
+                    'flow_scenario_form_cur': defaults['currency'],
+                    'flow_scenario_form_certs': defaults['certifications'],
+                    'flow_scenario_form_proj': defaults['similar_projects'],
+                    'flow_scenario_form_staff': defaults['staff_count'],
+                })
+                st.session_state['flow_loaded_scenario'] = loaded_signature
+            if loaded:
+                st.caption(f"Editing scenario: {loaded['name']}. Compare uses saved values.")
             name_col, cost_col, currency_col = st.columns([2, 2, 1])
-            scenario_name = name_col.text_input('Scenario name', 'Scenario 1', key='flow_scenario_name')
+            scenario_name = name_col.text_input('Scenario name', default_name, key='flow_scenario_name')
             st.caption('Only populated fields will change.')
-            empty = {'currency': form_defaults(profile).get('currency', 'EUR')}
-            scenario_values = _fact_inputs(st, empty, 'flow_scenario_form')
-            cost = cost_col.number_input('Hypothetical investment cost', min_value=0.0, key='flow_scenario_cost')
-            currency = currency_col.text_input('Cost currency', 'EUR', key='flow_scenario_currency')
+            scenario_values = _fact_inputs(st, defaults, 'flow_scenario_form')
+            cost = cost_col.number_input('Hypothetical investment cost', min_value=0.0, value=default_cost, key='flow_scenario_cost')
+            currency = currency_col.text_input('Cost currency', default_currency, key='flow_scenario_currency')
             save, advanced = st.columns([1, 3])
-            changes_text = '{}'
+            changes_text = default_changes
             if show_details():
                 with advanced.expander('Details · enter changes as JSON'):
-                    changes_text = st.text_area('Hypothetical changes JSON', '{}', key='flow_scenario_changes')
+                    changes_text = st.text_area('Hypothetical changes JSON', changes_text, key='flow_scenario_changes')
             if save.button('Save scenario', key='flow_save_scenario'):
                 try:
-                    changes = facts_from_form(_parse_json_object(changes_text, 'Changes'), scenario_values, empty)
+                    changes = facts_from_form(_parse_json_object(changes_text, 'Changes'), scenario_values, defaults)
                     if not scenario_name.strip(): raise ValueError('Scenario name is required')
                     if not changes: raise ValueError('Enter at least one change')
                     ident = company['id'] + ':' + scenario_name.strip()
                     conn.execute('insert into scenarios(id,company_id,name,changes_json,cost_amount,cost_currency) values(?,?,?,?,?,?) on conflict(id) do update set changes_json=excluded.changes_json,cost_amount=excluded.cost_amount,cost_currency=excluded.cost_currency', (ident, company['id'], scenario_name.strip(), json.dumps(changes, ensure_ascii=False), cost, currency))
                     conn.commit(); st.success('Scenario saved.'); st.rerun()
                 except (ValueError, TypeError) as exc: st.error(str(exc))
-            saved = [dict(r) for r in conn.execute('select * from scenarios where company_id=? order by name,id', (company['id'],))]
-            choices, action = st.columns([3, 1], vertical_alignment='bottom')
-            selected_scenarios = choices.multiselect('Scenarios to compare', saved, format_func=lambda x:x['name'], key='flow_selected_scenarios')
             selection_signature = json.dumps([(x['id'], x['changes_json']) for x in selected_scenarios], ensure_ascii=False)
             if st.session_state.get('flow_growth_selection') != selection_signature:
                 st.session_state.pop('flow_growth_outputs', None)
@@ -339,7 +366,7 @@ def render(st, conn):
         entry, action = st.columns([4, 1], vertical_alignment='bottom')
         st.caption('Ask a question and inspect the evidence behind the answer.')
         st.caption('Search covers the selected procedure only. Answers are optional. Citations are checked against retrieved pages.')
-        question = entry.text_input('Your question', key='flow_question', placeholder='What is the minimum annual turnover required?')
+        question = entry.text_input('Your question', key='flow_question')
         with st.expander('Advanced search settings'):
             strategy = st.selectbox('Chunking strategy', ['fixed','section'], format_func=lambda x:'Fixed' if x=='fixed' else 'Section', key='flow_strategy')
             hybrid = st.checkbox('Hybrid search', True, key='flow_hybrid')
@@ -394,10 +421,10 @@ def render(st, conn):
                     import os
                     scoped_only = os.environ.get('TENDERAI_SCOPED_ONLY') == '1'
                     with st.expander('Answer settings'):
-                        direct = False if scoped_only else st.checkbox('Use the generative model directly', value=demo_nf4(), key='flow_direct_generator')
-                        short = not scoped_only and st.checkbox('Generate short answer', value=demo_nf4(), key='flow_short_answer')
-                        combined = st.checkbox('Experimental combined source answer (C+)', key='flow_combined')
-                        prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'], format_func=lambda value: {'advanced':'Advanced (citations and uncertainty)', 'advanced_v3':'Condition-focused (experimental)', 'baseline':'Baseline'}[value], key='flow_prompt', horizontal=True))
+                        direct = not scoped_only and (st.checkbox('Use the generative model directly', value=demo_nf4(), key='flow_direct_generator') if show_details() else demo_nf4())
+                        short = not scoped_only and (st.checkbox('Generate short answer', value=demo_nf4(), key='flow_short_answer') if show_details() else demo_nf4())
+                        combined = show_details() and st.checkbox('Experimental combined source answer (C+)', key='flow_combined')
+                        prompt = ('advanced' if combined else st.radio('Prompt', ['advanced','advanced_v3','baseline'] if show_details() else ['advanced','baseline'], format_func=lambda value: {'advanced':'Advanced (citations and uncertainty)', 'advanced_v3':'Condition-focused (experimental)', 'baseline':'Baseline'}[value], key='flow_prompt', horizontal=True))
                     if generate_action.button('Generate answer', key='flow_generate', type='primary'):
                         try:
                             with st.spinner('Checking the retrieved sources…'):

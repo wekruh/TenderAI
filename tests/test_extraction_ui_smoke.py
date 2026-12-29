@@ -52,6 +52,31 @@ class DeviceTests(unittest.TestCase):
 
 @unittest.skipIf(AppTest is None, 'Streamlit is unavailable')
 class ExtractionAppTest(unittest.TestCase):
+    def test_demo_hides_company_facts_but_preserves_source_warnings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder)
+            (path / 'adapter_config.json').write_text('{}')
+            (path / 'adapter_model.safetensors').touch()
+            for details in ('0', '1'):
+                with self.subTest(details=details), patch.dict('os.environ', {
+                    'TENDERAI_DEMO_STATE': folder, 'TENDERAI_ADDITIONAL_TOOLS': details,
+                    'TENDERAI_DEMO_NF4': '0',
+                }), patch('app.extraction_page.DEFAULT_ADAPTER', folder), \
+                     patch('app.extraction_page._extractor') as extractor:
+                    extractor.return_value.has_adapter = False
+                    parsed = {'type': 'financial_turnover', 'scope': 'company', 'mandatory': 'mandatory',
+                              'expression': {'field': 'turnover_average', 'op': 'gt', 'value': 12000000,
+                                             'currency': 'EUR', 'window_years': 2}}
+                    extractor.return_value.extract.return_value = {
+                        'model': 'fine-tuned', 'parsed': parsed, 'raw': json.dumps(parsed), 'errors': []}
+                    app = AppTest.from_string('import streamlit as st\nfrom app.extraction_page import render\nrender(st)').run()
+                    app.text_area[0].set_value('Average annual turnover of at least EUR 12,000,000 over the past two years.').run()
+                    app.button[0].click().run()
+                    self.assertFalse(app.exception)
+                    self.assertTrue(app.warning)
+                    self.assertEqual(any('Company facts' in x.value for x in app.subheader), details == '1')
+                    self.assertEqual(any('Average annual turnover' in x.label for x in app.text_input), details == '1')
+
     def test_qualified_fact_labels_preserve_keys_and_currency(self):
         from app.extraction_page import _fact_label
         from core.extraction.model_extractor import required_facts

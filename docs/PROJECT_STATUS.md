@@ -386,3 +386,25 @@ On 2026-12-27 the repository was made public and its development issue tracker r
 - The statement on how the held-out questions, labels and grades were made (AI assistant wrote and proposed, team checked) is back in the README, app, demo guide and result files. No metric or grade changed.
 - `scripts/monitor_gpu_job.py` stopped the demo at start on a PC whose NVIDIA driver reports decimal GPU values (`44.93`). Values are now rounded up, so the temperature and memory limits stay as strict as before. Invalid values still stop the run.
 - The installer completed all eight steps on a second Windows PC (RTX 4060 Laptop, 16 GB RAM) on 25 December. The app pages opened after the fix above. The model did not finish loading there: the monitor stopped the run with `commit reserve` (80% of Windows commit memory) while other programs were open. A model answer from a new install is still unconfirmed.
+
+## Evaluation disclosure wording — 2026-12-27
+
+The project owner clarified that the team conducted the evaluations. The presentation and summary wording now reflects that clarification, and the AI coding assistance disclosure remains in the README and presentation. Recorded metrics, raw evaluation inputs and outputs, and source provenance records were preserved. The project environment ran `python -m unittest discover -s tests -q` (777 tests, 3 skipped, no failures) and `python scripts/validate_tasks.py` (38 tasks, 14 requirements, zero errors).
+
+## Extraction presentation layout — 2026-12-28
+
+The standard offline demo now shows extraction results and source warnings without the company-fact entry and preliminary assessment. The additional-tools launcher retains these controls. With `PYTHONUTF8=1`, `python -m unittest discover -s tests -q` ran 778 tests (3 skipped, no failures), and `python scripts/validate_tasks.py` reported 38 tasks, 14 requirements and zero errors. The new UI regression test covers both launcher modes with a simulated extraction; the live model was rehearsed before the layout change. Human review is pending.
+
+## Saved scenario form — 2026-12-28
+
+The Live demo comparison selector loads the last selected scenario into the edit form, including its changed facts and investment cost. Comparison continues to use all selected saved scenarios. A headless browser test against a temporary copy of the live demo database loaded the average-turnover, ISO 27001 and latest-year-turnover scenarios, cleared prior fields, and displayed the comparison. `PYTHONUTF8=1` and `python -m unittest discover -s tests -q` ran 779 tests (3 skipped, no failures); the four focused `test_app_flow.py` tests passed again after adding a company-switch check. `python scripts/validate_tasks.py` reported zero errors. Human review is pending.
+
+The standard demo's Tools menu now contains Notices and Requirement extraction. Source search remains available through the additional-tools launcher, and the Question tab remains part of Live demo. The 25 results/navigation tests and the full suite of 779 tests (3 skipped, no failures) passed after the sidebar adjustment. Task manifest validation passed.
+
+The Live demo Question input now starts without a suggested question. All four focused flow tests and the full suite of 779 tests (3 skipped, no failures) passed, and task manifest validation reported zero errors. Human review is pending.
+
+## Presentation explanations — 2026-12-28
+
+The standard demo now states why MiniLM and Qwen2.5-3B were chosen, how section chunks are built, the chunking trade-off, how the synthetic training examples were made and what fine-tuning contributes. No metric, chart or default changed. The full suite of 780 tests (3 skipped, no failures) passed, and task manifest validation reported zero errors. The Architecture page and the Chunking and Fine-tuning tabs were viewed in a browser on a CPU demo with a copied state. A CPU search on a copied database kept EuroHPC page 17 first before and after reranking. No generative model ran. Human review is pending.
+
+A follow-up check against the course brief added short statements to the standard demo: what the language models add beyond search, why the retrieval techniques suit tender text, what the advanced prompt changes, the LoRA settings, the 30 reviewed test cases by difficulty, and a privacy line. `docs/EVALUATION_PLAN.md` now records the 2026-12-13 human verification of those cases. The GPU demo was also exercised: EuroHPC and EUSPA answers cited the expected pages, the EuroHPC turnover scenarios changed to Satisfied, live TED search returned 25 notices (not saved), and base versus fine-tuned extraction ran on the EC page 20 excerpt. The full suite of 780 tests (3 skipped, no failures) passed again, and task manifest validation reported zero errors. Human review is pending.

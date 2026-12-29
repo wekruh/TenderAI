@@ -1,6 +1,7 @@
 """Streamlit page: fine-tuned requirement extraction -> schema check -> facts -> deterministic assessment."""
 from app.presentation_mode import show_details
 import json
+import os
 import pathlib
 
 from app.flow_ui import FIELD_LABELS, describe_expression, marked_status, preview_label
@@ -197,6 +198,8 @@ def render(st):
     needed = required_facts(best['parsed'].get('expression'))
     if not needed:
         st.info('This excerpt contains no checkable condition (expression: null).')
+        return
+    if os.environ.get('TENDERAI_DEMO_STATE') and not show_details():
         return
     st.subheader('Company facts (required for this criterion)')
     facts = {}

@@ -458,14 +458,14 @@ class ResultsPageTests(unittest.TestCase):
     def test_navigation_pages_open_without_exception(self):
         import database.store as store
 
-        with patch.object(store, "seed", lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0'}):
+        with patch.object(store, "seed", lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '0', 'TENDERAI_DEMO_STATE': 'test-demo'}):
             app = AppTest.from_file(str(ROOT / "app/main.py"), default_timeout=30).run()
         self.assertFalse(app.exception, [error.message for error in app.exception])
         self.assertTrue(any("TenderAI – AI-Powered Tender Intelligence" == item.value for item in app.title))
         self.assertFalse(any(item.proto.label == 'Additional tools' for item in app.expander))
         self.assertEqual(
             [item.proto.page for item in app.get('page_link')],
-            ['', 'architecture', 'live-demo', 'results', 'limitations', 'source-search', 'notices',
+            ['', 'architecture', 'live-demo', 'results', 'limitations', 'notices',
              'requirement-extraction'],
         )
         source = (ROOT / "app/main.py").read_text(encoding="utf-8")
@@ -479,7 +479,7 @@ class ResultsPageTests(unittest.TestCase):
     def test_tools_launcher_shows_additional_navigation(self):
         import database.store as store
 
-        with patch.object(store, 'seed', lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1'}):
+        with patch.object(store, 'seed', lambda connection: None), patch.dict(os.environ, {'TENDERAI_ADDITIONAL_TOOLS': '1', 'TENDERAI_DEMO_STATE': 'test-demo'}):
             app = AppTest.from_file(str(ROOT / 'app/main.py'), default_timeout=30).run()
         self.assertFalse(app.exception, [error.message for error in app.exception])
         self.assertEqual(
@@ -584,6 +584,40 @@ class ResultsPageTests(unittest.TestCase):
                       "in the earlier full-pipeline experiment.",
                       [c.args[0] for c in ui.write.call_args_list])
 
+    def test_presentation_explains_model_chunking_and_training_choices(self):
+        expected = {
+            "Problem & value": (
+                "A search engine only finds pages. Our language models also answer questions with sources "
+                "and turn tender clauses into structured requirements.",),
+            "Limitations": (
+                "The models run locally. The demo uses public documents and synthetic company data.",),
+            "Architecture": (
+                "We chose MiniLM because it is small, runs quickly on a CPU and suits our English documents.",
+                "We chose Qwen2.5-3B because it fits on our 8 GB GPU in 4-bit and can be fine-tuned locally."),
+            "Results": (
+                "Tender clauses contain exact codes, amounts and certificate names, so keyword matching matters. "
+                "A condition and its exceptions can also be on different parts of the same page.",
+                "The advanced prompt treats documents only as evidence, says “Insufficient evidence” when needed "
+                "and returns the answer with citations in JSON.",
+                "Settings: LoRA rank 16, learning rate 0.0001, and batch size 1 with 8 gradient accumulation steps.",
+                "We also prepared 30 checked test cases: 10 easy, 13 medium and 7 hard. "
+                "4 of them combine a PDF requirement with company facts.",
+                "Section-based chunks group paragraphs within a page, up to 900 characters, without overlap.",
+                "Section-based chunks ranked the first correct page higher, but fixed-size chunks found more correct pages.",
+                "The training examples were generated from templates. The real excerpts were not used for training.",
+                "Fine-tuning helps the model return structured requirements with the correct field, value, currency and period."),
+        }
+        with patch.dict("os.environ", {"TENDERAI_ADDITIONAL_TOOLS": "0"}):
+            for page, sentences in expected.items():
+                app = AppTest.from_string(
+                    "import streamlit as st\nfrom app.results_page import render\n"
+                    f"render(st, {page!r})"
+                ).run()
+                self.assertFalse(app.exception, [error.message for error in app.exception])
+                text = " ".join(item.value for item in app.markdown)
+                for sentence in sentences:
+                    self.assertIn(sentence, text)
+
     def test_problem_architecture_and_limitations_keep_tables_in_details(self):
         for page in ("Problem & value", "Architecture", "Limitations"):
             with self.subTest(page=page):
@@ -598,7 +632,7 @@ class ResultsPageTests(unittest.TestCase):
                 self.assertFalse([h for h in visible_html(app, details) if "<table" in h])
                 if page == "Limitations":
                     bullets = [m.value for m in app.markdown if m.value.startswith("- **")]
-                    self.assertEqual(len(bullets[0].splitlines()), 5)
+                    self.assertEqual(len(bullets[0].splitlines()), 6)
                     self.assertIn("one small set used unused tenders.", bullets[0])
                     limits = " ".join(x.proto.body for x in details.get("html"))
                     self.assertIn("One test used ten unused EU tenders", limits)
