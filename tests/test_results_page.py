@@ -651,7 +651,7 @@ class ResultsPageTests(unittest.TestCase):
         text = " ".join(m.value for m in tab.markdown)
         self.assertIn(f"{before['no_answer']} answerable questions got no answer", text)
         self.assertIn(f"the same questions gave {after['fully_correct']} of {n}", text)
-        self.assertIn("The questions were used during development. The project team evaluated the answers.",
+        self.assertIn("The questions were used during development. An AI assistant proposed the grades and the team checked them.",
                       [c.value for c in tab.caption])
         table_html = " ".join(x.proto.body for x in tab.expander[0].get("html"))
         self.assertIn(f"<td>{before['fully_correct']} ({round(100 * before['fully_correct'] / n)}%)</td>", table_html)
